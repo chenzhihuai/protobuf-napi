@@ -1,0 +1,5 @@
+#!/bin/sh
+CUR_DIR=$(cd "$(dirname "$BASH_SOURCE[0]")" && pwd)
+echo "protoc-gen-napi directory: $CUR_DIR" >&2
+python $CUR_DIR/main.py "$@"
+echo "Script execution completed." >&2
