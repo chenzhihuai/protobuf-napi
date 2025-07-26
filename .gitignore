@@ -14,3 +14,4 @@ wheels/
 .vscode
 
 **/*.napi.cpp
+**/.DS_Store
