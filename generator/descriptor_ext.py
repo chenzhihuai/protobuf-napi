@@ -1,0 +1,34 @@
+from __future__ import annotations
+from typing import Iterator, Tuple
+from google.protobuf.descriptor_pb2 import DescriptorProto, FieldDescriptorProto, FileDescriptorProto
+
+
+class ProtoFile:
+    def __init__(self, fd: FileDescriptorProto, opts):
+        self.fd = fd
+        self.opts = opts
+
+    @property
+    def cc_module_name(self) -> str:
+        # 例：foo/bar.proto -> foo.bar.pb.h
+        return self.fd.name.replace("/", ".").replace(".proto", ".pb.h")
+
+    @property
+    def cc_napi_name(self) -> str:
+        # 例：foo/bar.proto -> foo.bar.napi.h
+        return self.fd.name.replace("/", ".").replace(".proto", ".napi.h")
+
+    def iter_extensions(self) -> Iterator[Tuple[FieldDescriptorProto, str]]:
+        """
+        遍历文件级扩展（顶层扩展 + 嵌套扩展）
+        """
+        for ext in self.fd.extension:
+            yield ext, "file"
+        for msg in self.fd.message_type:
+            yield from self._iter_msg_extensions(msg, prefix=msg.name)
+
+    def _iter_msg_extensions(self, msg: DescriptorProto, prefix: str) -> Iterator[Tuple[FieldDescriptorProto, str]]:
+        for ext in msg.extension:
+            yield ext, prefix
+        for nested in msg.nested_type:
+            yield from self._iter_msg_extensions(nested, prefix=f"{prefix}.{nested.name}")

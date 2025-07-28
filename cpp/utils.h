@@ -5,14 +5,16 @@
 #include <string>
 #include <vector>
 
+#include "google/protobuf/message_lite.h"
 #include "napi/native_api.h"
 
 namespace NapiUtils {
-napi_value ObtainThis(napi_env env, napi_callback_info info);
-napi_value ObtainUndefined(napi_env env);
+napi_value GetThis(napi_env env, napi_callback_info info);
+std::vector<napi_value> GetArgs(napi_env env, napi_callback_info info, size_t argc);
+std::tuple<napi_value, std::vector<napi_value>> GetThisAndArgs(napi_env env, napi_callback_info info, size_t argc);
+napi_value CreateUndefined(napi_env env);
 template <typename T>
-napi_value ObtainPrimitiveValue(napi_env env, T value)
-{
+napi_value CreateScalarValue(napi_env env, T value) {
     napi_value result = nullptr;
     if constexpr (std::is_same_v<T, int32_t>) {
         if (napi_create_int32(env, value, &result) != napi_ok) {
@@ -54,11 +56,10 @@ napi_value ObtainPrimitiveValue(napi_env env, T value)
     }
     return result;
 }
-napi_value ObtainUInt8Array(napi_env env, const uint8_t* data, size_t length);
-napi_value ObtainArray(napi_env env, const std::vector<napi_value>& elements);
+napi_value CreateUInt8Array(napi_env env, const char *data, size_t length);
+napi_value CreateArray(napi_env env, const std::vector<napi_value> &elements);
 template <typename T>
-T ExtractFromNapiPrimitiveValue(napi_env env, napi_value value)
-{
+T GetScalarValue(napi_env env, napi_value value) {
     T result;
     if constexpr (std::is_same_v<T, int32_t>) {
         if (napi_get_value_int32(env, value, &result) != napi_ok) {
@@ -71,12 +72,14 @@ T ExtractFromNapiPrimitiveValue(napi_env env, napi_value value)
             return 0;
         }
     } else if constexpr (std::is_same_v<T, int64_t>) {
-        if (napi_get_value_bigint_int64(env, value, &result) != napi_ok) {
+        bool lossless = true;
+        if (napi_get_value_bigint_int64(env, value, &result, &lossless)) {
             napi_throw_error(env, nullptr, "Failed to extract int64 from napi_value");
             return 0;
         }
     } else if constexpr (std::is_same_v<T, uint64_t>) {
-        if (napi_get_value_bigint_uint64(env, value, &result) != napi_ok) {
+        bool lossless = true;
+        if (napi_get_value_bigint_uint64(env, value, &result, &lossless) != napi_ok) {
             napi_throw_error(env, nullptr, "Failed to extract uint64 from napi_value");
             return 0;
         }
@@ -108,7 +111,19 @@ T ExtractFromNapiPrimitiveValue(napi_env env, napi_value value)
     }
     return result;
 }
-std::string ExtractFromNapiUInt8Array(napi_env env, napi_value value);
+std::string GetUInt8ArrayValue(napi_env env, napi_value value);
+napi_value FromBinary(napi_env env, napi_callback_info info, google::protobuf::MessageLite *impl, napi_ref ctorRef,
+                      napi_finalize finalizer);
+template <typename T>
+napi_value ToBinary(napi_env env, napi_callback_info info) {
+    static_assert(std::is_base_of_v<google::protobuf::MessageLite, T>,
+                  "T must inherit from google::protobuf::MessageLite");
+    auto thisArg = NapiUtils::GetThis(env, info);
+    T *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    auto bin = impl->SerializeAsString();
+    return NapiUtils::CreateUInt8Array(env, bin.data(), bin.size());
+}
 } // namespace NapiUtils
 
 #endif // NAPI_UTILS_H

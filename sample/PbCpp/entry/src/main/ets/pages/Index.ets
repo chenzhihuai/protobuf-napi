@@ -22,7 +22,9 @@ struct Index {
         .onClick(() => {
           hilog.warn(0, "XXX", "....1");
           let start = systemDateTime.getTime(true);
-          let example = new Example(this.randomStr, 999);
+          let example =
+            new Example(this.randomStr, 9, 99n, 999, 9999n, 99999, 999999n, 9999999, 99999999n, 88.0, 888.0, true,
+              encodeStringToUint8Array(this.randomStr));
           // hilog.warn(0, "XXX", "....2");
           let bin = example.toBinary();
           let binSize = bin.length;
@@ -30,18 +32,21 @@ struct Index {
           let temp = Example.fromBinary(bin);
           let end = systemDateTime.getTime(true);
           hilog.warn(0, "XXX", "....4");
-          if (temp.name === example.name && temp.id == example.id) {
+          if (temp.name === example.name && temp.i32 == example.i32 && temp.i64 == example.i64 &&
+            temp.ui32 == example.ui32 && temp.ui64 == example.ui64 && temp.fi32 == example.fi32 &&
+            temp.fi64 == example.fi64 && temp.sfi32 == example.sfi32 && temp.sfi64 == example.sfi64 &&
+            temp.b == example.b && areEqual(temp.bin!, example.bin!)) {
+            this.message = `ok, cost: ${(end - start).toLocaleString("en-US")}ns`;
             hilog.warn(0, "XXX", "....5");
-            this.message = `ok, cost: ${end-start}ns`;
           } else {
             this.fontSize = "16fp";
             this.message = `error
             bin=${bin}
             binSize=${binSize}
             temp.name=${temp.name}
-            temp.id=${temp.id}
+            temp.i32=${temp.i32}
             example.name=${example.name}
-            example.id=${example.id}`;
+            example.i32=${example.i32}`;
           }
         })
     }
@@ -49,12 +54,25 @@ struct Index {
     .width('100%')
   }
 }
+
 function generateRandomString(length: number): string {
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789`-=[]\\;',./~!@#$%^&*()_+{}|:\"<>?";
   let result = '';
   for (let i = 0; i < length; i++) {
-    const idx = Math.floor(Math.random()*chars.length);
+    const idx = Math.floor(Math.random() * chars.length);
     result += chars.charAt(idx);
   }
   return result;
+}
+
+function encodeStringToUint8Array(str: string): Uint8Array {
+  const array = new Uint8Array(str.length);
+  for (let i = 0; i < str.length; i++) {
+    array[i] = str.charCodeAt(i);
+  }
+  return array;
+}
+
+function areEqual(array1: Uint8Array, array2: Uint8Array): boolean {
+  return array1.length === array2.length && array1.every((value, index) => value === array2[index]);
 }

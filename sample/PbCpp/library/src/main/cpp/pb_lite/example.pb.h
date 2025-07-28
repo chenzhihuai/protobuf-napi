@@ -195,32 +195,20 @@ class Example final : public ::google::protobuf::MessageLite
 
   // accessors -------------------------------------------------------
   enum : int {
-    kTagsFieldNumber = 3,
     kNameFieldNumber = 1,
-    kIdFieldNumber = 2,
+    kBinFieldNumber = 13,
+    kI64FieldNumber = 3,
+    kI32FieldNumber = 2,
+    kUi32FieldNumber = 4,
+    kUi64FieldNumber = 5,
+    kFi64FieldNumber = 7,
+    kFi32FieldNumber = 6,
+    kSfi32FieldNumber = 8,
+    kSfi64FieldNumber = 9,
+    kF64FieldNumber = 11,
+    kF32FieldNumber = 10,
+    kBFieldNumber = 12,
   };
-  // repeated string tags = 3;
-  int tags_size() const;
-  private:
-  int _internal_tags_size() const;
-
-  public:
-  void clear_tags() ;
-  const std::string& tags(int index) const;
-  std::string* PROTOBUF_NONNULL mutable_tags(int index);
-  template <typename Arg_ = const std::string&, typename... Args_>
-  void set_tags(int index, Arg_&& value, Args_... args);
-  std::string* PROTOBUF_NONNULL add_tags();
-  template <typename Arg_ = const std::string&, typename... Args_>
-  void add_tags(Arg_&& value, Args_... args);
-  const ::google::protobuf::RepeatedPtrField<std::string>& tags() const;
-  ::google::protobuf::RepeatedPtrField<std::string>* PROTOBUF_NONNULL mutable_tags();
-
-  private:
-  const ::google::protobuf::RepeatedPtrField<std::string>& _internal_tags() const;
-  ::google::protobuf::RepeatedPtrField<std::string>* PROTOBUF_NONNULL _internal_mutable_tags();
-
-  public:
   // string name = 1;
   void clear_name() ;
   const std::string& name() const;
@@ -236,22 +224,137 @@ class Example final : public ::google::protobuf::MessageLite
   std::string* PROTOBUF_NONNULL _internal_mutable_name();
 
   public:
-  // int32 id = 2;
-  void clear_id() ;
-  ::int32_t id() const;
-  void set_id(::int32_t value);
+  // bytes bin = 13;
+  void clear_bin() ;
+  const std::string& bin() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_bin(Arg_&& arg, Args_... args);
+  std::string* PROTOBUF_NONNULL mutable_bin();
+  [[nodiscard]] std::string* PROTOBUF_NULLABLE release_bin();
+  void set_allocated_bin(std::string* PROTOBUF_NULLABLE value);
 
   private:
-  ::int32_t _internal_id() const;
-  void _internal_set_id(::int32_t value);
+  const std::string& _internal_bin() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_bin(const std::string& value);
+  std::string* PROTOBUF_NONNULL _internal_mutable_bin();
+
+  public:
+  // int64 i64 = 3;
+  void clear_i64() ;
+  ::int64_t i64() const;
+  void set_i64(::int64_t value);
+
+  private:
+  ::int64_t _internal_i64() const;
+  void _internal_set_i64(::int64_t value);
+
+  public:
+  // int32 i32 = 2;
+  void clear_i32() ;
+  ::int32_t i32() const;
+  void set_i32(::int32_t value);
+
+  private:
+  ::int32_t _internal_i32() const;
+  void _internal_set_i32(::int32_t value);
+
+  public:
+  // uint32 ui32 = 4;
+  void clear_ui32() ;
+  ::uint32_t ui32() const;
+  void set_ui32(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_ui32() const;
+  void _internal_set_ui32(::uint32_t value);
+
+  public:
+  // uint64 ui64 = 5;
+  void clear_ui64() ;
+  ::uint64_t ui64() const;
+  void set_ui64(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_ui64() const;
+  void _internal_set_ui64(::uint64_t value);
+
+  public:
+  // fixed64 fi64 = 7;
+  void clear_fi64() ;
+  ::uint64_t fi64() const;
+  void set_fi64(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_fi64() const;
+  void _internal_set_fi64(::uint64_t value);
+
+  public:
+  // fixed32 fi32 = 6;
+  void clear_fi32() ;
+  ::uint32_t fi32() const;
+  void set_fi32(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_fi32() const;
+  void _internal_set_fi32(::uint32_t value);
+
+  public:
+  // sfixed32 sfi32 = 8;
+  void clear_sfi32() ;
+  ::int32_t sfi32() const;
+  void set_sfi32(::int32_t value);
+
+  private:
+  ::int32_t _internal_sfi32() const;
+  void _internal_set_sfi32(::int32_t value);
+
+  public:
+  // sfixed64 sfi64 = 9;
+  void clear_sfi64() ;
+  ::int64_t sfi64() const;
+  void set_sfi64(::int64_t value);
+
+  private:
+  ::int64_t _internal_sfi64() const;
+  void _internal_set_sfi64(::int64_t value);
+
+  public:
+  // double f64 = 11;
+  void clear_f64() ;
+  double f64() const;
+  void set_f64(double value);
+
+  private:
+  double _internal_f64() const;
+  void _internal_set_f64(double value);
+
+  public:
+  // float f32 = 10;
+  void clear_f32() ;
+  float f32() const;
+  void set_f32(float value);
+
+  private:
+  float _internal_f32() const;
+  void _internal_set_f32(float value);
+
+  public:
+  // bool b = 12;
+  void clear_b() ;
+  bool b() const;
+  void set_b(bool value);
+
+  private:
+  bool _internal_b() const;
+  void _internal_set_b(bool value);
 
   public:
   // @@protoc_insertion_point(class_scope:example.Example)
  private:
   class _Internal;
   friend class ::google::protobuf::internal::TcParser;
-  static const ::google::protobuf::internal::TcParseTable<2, 3,
-                                   0, 32,
+  static const ::google::protobuf::internal::TcParseTable<4, 13,
+                                   0, 36,
                                    2>
       _table_;
 
@@ -272,9 +375,19 @@ class Example final : public ::google::protobuf::MessageLite
         const Example& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::RepeatedPtrField<std::string> tags_;
     ::google::protobuf::internal::ArenaStringPtr name_;
-    ::int32_t id_;
+    ::google::protobuf::internal::ArenaStringPtr bin_;
+    ::int64_t i64_;
+    ::int32_t i32_;
+    ::uint32_t ui32_;
+    ::uint64_t ui64_;
+    ::uint64_t fi64_;
+    ::uint32_t fi32_;
+    ::int32_t sfi32_;
+    ::int64_t sfi64_;
+    double f64_;
+    float f32_;
+    bool b_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -364,92 +477,333 @@ inline void Example::set_allocated_name(std::string* PROTOBUF_NULLABLE value) {
   // @@protoc_insertion_point(field_set_allocated:example.Example.name)
 }
 
-// int32 id = 2;
-inline void Example::clear_id() {
+// int32 i32 = 2;
+inline void Example::clear_i32() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.id_ = 0;
-  _impl_._has_bits_[0] &= ~0x00000002u;
+  _impl_.i32_ = 0;
+  _impl_._has_bits_[0] &= ~0x00000008u;
 }
-inline ::int32_t Example::id() const {
-  // @@protoc_insertion_point(field_get:example.Example.id)
-  return _internal_id();
+inline ::int32_t Example::i32() const {
+  // @@protoc_insertion_point(field_get:example.Example.i32)
+  return _internal_i32();
 }
-inline void Example::set_id(::int32_t value) {
-  _internal_set_id(value);
-  _impl_._has_bits_[0] |= 0x00000002u;
-  // @@protoc_insertion_point(field_set:example.Example.id)
+inline void Example::set_i32(::int32_t value) {
+  _internal_set_i32(value);
+  _impl_._has_bits_[0] |= 0x00000008u;
+  // @@protoc_insertion_point(field_set:example.Example.i32)
 }
-inline ::int32_t Example::_internal_id() const {
+inline ::int32_t Example::_internal_i32() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.id_;
+  return _impl_.i32_;
 }
-inline void Example::_internal_set_id(::int32_t value) {
+inline void Example::_internal_set_i32(::int32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.id_ = value;
+  _impl_.i32_ = value;
 }
 
-// repeated string tags = 3;
-inline int Example::_internal_tags_size() const {
-  return _internal_tags().size();
-}
-inline int Example::tags_size() const {
-  return _internal_tags_size();
-}
-inline void Example::clear_tags() {
+// int64 i64 = 3;
+inline void Example::clear_i64() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.tags_.Clear();
+  _impl_.i64_ = ::int64_t{0};
+  _impl_._has_bits_[0] &= ~0x00000004u;
 }
-inline std::string* PROTOBUF_NONNULL Example::add_tags()
+inline ::int64_t Example::i64() const {
+  // @@protoc_insertion_point(field_get:example.Example.i64)
+  return _internal_i64();
+}
+inline void Example::set_i64(::int64_t value) {
+  _internal_set_i64(value);
+  _impl_._has_bits_[0] |= 0x00000004u;
+  // @@protoc_insertion_point(field_set:example.Example.i64)
+}
+inline ::int64_t Example::_internal_i64() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.i64_;
+}
+inline void Example::_internal_set_i64(::int64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.i64_ = value;
+}
+
+// uint32 ui32 = 4;
+inline void Example::clear_ui32() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.ui32_ = 0u;
+  _impl_._has_bits_[0] &= ~0x00000010u;
+}
+inline ::uint32_t Example::ui32() const {
+  // @@protoc_insertion_point(field_get:example.Example.ui32)
+  return _internal_ui32();
+}
+inline void Example::set_ui32(::uint32_t value) {
+  _internal_set_ui32(value);
+  _impl_._has_bits_[0] |= 0x00000010u;
+  // @@protoc_insertion_point(field_set:example.Example.ui32)
+}
+inline ::uint32_t Example::_internal_ui32() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.ui32_;
+}
+inline void Example::_internal_set_ui32(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.ui32_ = value;
+}
+
+// uint64 ui64 = 5;
+inline void Example::clear_ui64() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.ui64_ = ::uint64_t{0u};
+  _impl_._has_bits_[0] &= ~0x00000020u;
+}
+inline ::uint64_t Example::ui64() const {
+  // @@protoc_insertion_point(field_get:example.Example.ui64)
+  return _internal_ui64();
+}
+inline void Example::set_ui64(::uint64_t value) {
+  _internal_set_ui64(value);
+  _impl_._has_bits_[0] |= 0x00000020u;
+  // @@protoc_insertion_point(field_set:example.Example.ui64)
+}
+inline ::uint64_t Example::_internal_ui64() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.ui64_;
+}
+inline void Example::_internal_set_ui64(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.ui64_ = value;
+}
+
+// fixed32 fi32 = 6;
+inline void Example::clear_fi32() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.fi32_ = 0u;
+  _impl_._has_bits_[0] &= ~0x00000080u;
+}
+inline ::uint32_t Example::fi32() const {
+  // @@protoc_insertion_point(field_get:example.Example.fi32)
+  return _internal_fi32();
+}
+inline void Example::set_fi32(::uint32_t value) {
+  _internal_set_fi32(value);
+  _impl_._has_bits_[0] |= 0x00000080u;
+  // @@protoc_insertion_point(field_set:example.Example.fi32)
+}
+inline ::uint32_t Example::_internal_fi32() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.fi32_;
+}
+inline void Example::_internal_set_fi32(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.fi32_ = value;
+}
+
+// fixed64 fi64 = 7;
+inline void Example::clear_fi64() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.fi64_ = ::uint64_t{0u};
+  _impl_._has_bits_[0] &= ~0x00000040u;
+}
+inline ::uint64_t Example::fi64() const {
+  // @@protoc_insertion_point(field_get:example.Example.fi64)
+  return _internal_fi64();
+}
+inline void Example::set_fi64(::uint64_t value) {
+  _internal_set_fi64(value);
+  _impl_._has_bits_[0] |= 0x00000040u;
+  // @@protoc_insertion_point(field_set:example.Example.fi64)
+}
+inline ::uint64_t Example::_internal_fi64() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.fi64_;
+}
+inline void Example::_internal_set_fi64(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.fi64_ = value;
+}
+
+// sfixed32 sfi32 = 8;
+inline void Example::clear_sfi32() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.sfi32_ = 0;
+  _impl_._has_bits_[0] &= ~0x00000100u;
+}
+inline ::int32_t Example::sfi32() const {
+  // @@protoc_insertion_point(field_get:example.Example.sfi32)
+  return _internal_sfi32();
+}
+inline void Example::set_sfi32(::int32_t value) {
+  _internal_set_sfi32(value);
+  _impl_._has_bits_[0] |= 0x00000100u;
+  // @@protoc_insertion_point(field_set:example.Example.sfi32)
+}
+inline ::int32_t Example::_internal_sfi32() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.sfi32_;
+}
+inline void Example::_internal_set_sfi32(::int32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.sfi32_ = value;
+}
+
+// sfixed64 sfi64 = 9;
+inline void Example::clear_sfi64() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.sfi64_ = ::int64_t{0};
+  _impl_._has_bits_[0] &= ~0x00000200u;
+}
+inline ::int64_t Example::sfi64() const {
+  // @@protoc_insertion_point(field_get:example.Example.sfi64)
+  return _internal_sfi64();
+}
+inline void Example::set_sfi64(::int64_t value) {
+  _internal_set_sfi64(value);
+  _impl_._has_bits_[0] |= 0x00000200u;
+  // @@protoc_insertion_point(field_set:example.Example.sfi64)
+}
+inline ::int64_t Example::_internal_sfi64() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.sfi64_;
+}
+inline void Example::_internal_set_sfi64(::int64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.sfi64_ = value;
+}
+
+// float f32 = 10;
+inline void Example::clear_f32() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.f32_ = 0;
+  _impl_._has_bits_[0] &= ~0x00000800u;
+}
+inline float Example::f32() const {
+  // @@protoc_insertion_point(field_get:example.Example.f32)
+  return _internal_f32();
+}
+inline void Example::set_f32(float value) {
+  _internal_set_f32(value);
+  _impl_._has_bits_[0] |= 0x00000800u;
+  // @@protoc_insertion_point(field_set:example.Example.f32)
+}
+inline float Example::_internal_f32() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.f32_;
+}
+inline void Example::_internal_set_f32(float value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.f32_ = value;
+}
+
+// double f64 = 11;
+inline void Example::clear_f64() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.f64_ = 0;
+  _impl_._has_bits_[0] &= ~0x00000400u;
+}
+inline double Example::f64() const {
+  // @@protoc_insertion_point(field_get:example.Example.f64)
+  return _internal_f64();
+}
+inline void Example::set_f64(double value) {
+  _internal_set_f64(value);
+  _impl_._has_bits_[0] |= 0x00000400u;
+  // @@protoc_insertion_point(field_set:example.Example.f64)
+}
+inline double Example::_internal_f64() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.f64_;
+}
+inline void Example::_internal_set_f64(double value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.f64_ = value;
+}
+
+// bool b = 12;
+inline void Example::clear_b() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.b_ = false;
+  _impl_._has_bits_[0] &= ~0x00001000u;
+}
+inline bool Example::b() const {
+  // @@protoc_insertion_point(field_get:example.Example.b)
+  return _internal_b();
+}
+inline void Example::set_b(bool value) {
+  _internal_set_b(value);
+  _impl_._has_bits_[0] |= 0x00001000u;
+  // @@protoc_insertion_point(field_set:example.Example.b)
+}
+inline bool Example::_internal_b() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.b_;
+}
+inline void Example::_internal_set_b(bool value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.b_ = value;
+}
+
+// bytes bin = 13;
+inline void Example::clear_bin() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.bin_.ClearToEmpty();
+  _impl_._has_bits_[0] &= ~0x00000002u;
+}
+inline const std::string& Example::bin() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:example.Example.bin)
+  return _internal_bin();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void Example::set_bin(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  std::string* _s = _internal_mutable_tags()->Add();
-  // @@protoc_insertion_point(field_add_mutable:example.Example.tags)
+  _impl_._has_bits_[0] |= 0x00000002u;
+  _impl_.bin_.SetBytes(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:example.Example.bin)
+}
+inline std::string* PROTOBUF_NONNULL Example::mutable_bin()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_bin();
+  // @@protoc_insertion_point(field_mutable:example.Example.bin)
   return _s;
 }
-inline const std::string& Example::tags(int index) const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:example.Example.tags)
-  return _internal_tags().Get(index);
-}
-inline std::string* PROTOBUF_NONNULL Example::mutable_tags(int index)
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_mutable:example.Example.tags)
-  return _internal_mutable_tags()->Mutable(index);
-}
-template <typename Arg_, typename... Args_>
-inline void Example::set_tags(int index, Arg_&& value, Args_... args) {
-  ::google::protobuf::internal::AssignToString(*_internal_mutable_tags()->Mutable(index), std::forward<Arg_>(value),
-                        args... );
-  // @@protoc_insertion_point(field_set:example.Example.tags)
-}
-template <typename Arg_, typename... Args_>
-inline void Example::add_tags(Arg_&& value, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  ::google::protobuf::internal::AddToRepeatedPtrField(*_internal_mutable_tags(),
-                               std::forward<Arg_>(value),
-                               args... );
-  // @@protoc_insertion_point(field_add:example.Example.tags)
-}
-inline const ::google::protobuf::RepeatedPtrField<std::string>& Example::tags() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_list:example.Example.tags)
-  return _internal_tags();
-}
-inline ::google::protobuf::RepeatedPtrField<std::string>* PROTOBUF_NONNULL
-Example::mutable_tags() ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_mutable_list:example.Example.tags)
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _internal_mutable_tags();
-}
-inline const ::google::protobuf::RepeatedPtrField<std::string>&
-Example::_internal_tags() const {
+inline const std::string& Example::_internal_bin() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.tags_;
+  return _impl_.bin_.Get();
 }
-inline ::google::protobuf::RepeatedPtrField<std::string>* PROTOBUF_NONNULL
-Example::_internal_mutable_tags() {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return &_impl_.tags_;
+inline void Example::_internal_set_bin(const std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_._has_bits_[0] |= 0x00000002u;
+  _impl_.bin_.Set(value, GetArena());
+}
+inline std::string* PROTOBUF_NONNULL Example::_internal_mutable_bin() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_._has_bits_[0] |= 0x00000002u;
+  return _impl_.bin_.Mutable( GetArena());
+}
+inline std::string* PROTOBUF_NULLABLE Example::release_bin() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:example.Example.bin)
+  if ((_impl_._has_bits_[0] & 0x00000002u) == 0) {
+    return nullptr;
+  }
+  _impl_._has_bits_[0] &= ~0x00000002u;
+  auto* released = _impl_.bin_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.bin_.Set("", GetArena());
+  }
+  return released;
+}
+inline void Example::set_allocated_bin(std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    _impl_._has_bits_[0] |= 0x00000002u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000002u;
+  }
+  _impl_.bin_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.bin_.IsDefault()) {
+    _impl_.bin_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:example.Example.bin)
 }
 
 #ifdef __GNUC__

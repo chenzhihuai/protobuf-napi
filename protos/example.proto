@@ -3,6 +3,16 @@ package example;
 option optimize_for = LITE_RUNTIME;
 message Example {
   string name = 1;
-  int32 id = 2;
-  repeated string tags = 3;
+  int32 i32 = 2;
+  int64 i64 = 3;
+  uint32 ui32 = 4;
+  uint64 ui64 = 5;
+  fixed32 fi32 = 6;
+  fixed64 fi64 = 7;
+  sfixed32 sfi32 = 8;
+  sfixed64 sfi64 = 9;
+  float f32 = 10;
+  double f64 = 11;
+  bool b = 12;
+  bytes bin = 13;
 }
