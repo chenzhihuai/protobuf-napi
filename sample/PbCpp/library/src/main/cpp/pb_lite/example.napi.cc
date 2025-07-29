@@ -82,6 +82,7 @@ napi_value Example_Stub::Init(napi_env env, napi_value exports) {
         {"b", nullptr, nullptr, GetB, SetB, nullptr, napi_default, nullptr},
         {"bin", nullptr, nullptr, GetBin, SetBin, nullptr, napi_default, nullptr},
         {"nested", nullptr, nullptr, GetNested, SetNested, nullptr, napi_default, nullptr},
+        {"select", nullptr, nullptr, GetSelect, SetSelect, nullptr, napi_default, nullptr},
 
         {"toBinary", nullptr, ToBinary, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"fromBinary", nullptr, FromBinary, nullptr, nullptr, nullptr, napi_static, nullptr},
@@ -355,6 +356,61 @@ napi_value Example_Stub::SetNested(napi_env env, napi_callback_info info) {
     napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
     impl->mutable_nested()->CopyFrom(*NapiUtils::Unwrap<example::Example_Nested>(env, args[0]));
     return NapiUtils::CreateUndefined(env);
+}
+
+napi_value Example_Stub::GetSelect(napi_env env, napi_callback_info info) {
+    auto thisArg = NapiUtils::GetThis(env, info);
+    Example *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    napi_value case_ = nullptr;
+    napi_value value = nullptr;
+    switch (impl->select_case()) {
+    case Example::kSX: {
+        case_ = NapiUtils::CreateScalarValue<std::string>(env, "sX");
+        value = NapiUtils::CreateScalarValue<std::string>(env, impl->sx());
+        break;
+    }
+    case Example::kIX: {
+        case_ = NapiUtils::CreateScalarValue<std::string>(env, "i_x");
+        value = NapiUtils::CreateScalarValue<int32_t>(env, impl->i_x());
+        break;
+    }
+    case Example::SELECT_NOT_SET:
+        case_ = NapiUtils::CreateUndefined(env);
+    }
+    napi_value obj = nullptr;
+    napi_create_object(env, &obj);
+    napi_set_named_property(env, obj, "case", case_);
+    napi_set_named_property(env, obj, "value", value);
+    return obj;
+}
+
+napi_value Example_Stub::SetSelect(napi_env env, napi_callback_info info) {
+    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
+    Example *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+
+    napi_value case_ = nullptr;
+    napi_get_named_property(env, args[0], "case", &case_);
+    napi_valuetype caseType;
+    napi_typeof(env, case_, &caseType);
+    if (caseType == napi_undefined) {
+        return NapiUtils::CreateUndefined(env);
+    }
+    napi_value value = nullptr;
+    napi_get_named_property(env, args[0], "value", &value);
+    auto kase = NapiUtils::GetScalarValue<std::string>(env, case_);
+    napi_value undefined = NapiUtils::CreateUndefined(env);
+
+    if (kase == "sX") {
+        impl->set_sx(NapiUtils::GetScalarValue<std::string>(env, value));
+        return undefined;
+    }
+    if (kase == "i_x") {
+        impl->set_i_x(NapiUtils::GetScalarValue<int32_t>(env, value));
+        return undefined;
+    }
+    return undefined;
 }
 
 

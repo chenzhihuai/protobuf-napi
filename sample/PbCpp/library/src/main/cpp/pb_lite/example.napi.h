@@ -64,6 +64,9 @@ private:
     static napi_value GetNested(napi_env env, napi_callback_info info);
     static napi_value SetNested(napi_env env, napi_callback_info info);
 
+    static napi_value GetSelect(napi_env env, napi_callback_info info);
+    static napi_value SetSelect(napi_env env, napi_callback_info info);
+
 }; // class Example_Stub
 class Example_Nested_Stub {
 public:

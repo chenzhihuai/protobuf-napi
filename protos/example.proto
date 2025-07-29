@@ -19,4 +19,8 @@ message Example {
   bool b = 12;
   bytes bin = 13;
   Nested nested = 14;
+  oneof select {
+    string sX = 15;
+    int32 i_x = 16;
+  }
 }

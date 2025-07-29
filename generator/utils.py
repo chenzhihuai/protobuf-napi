@@ -52,36 +52,51 @@ def get_cpp_type(field: FieldDescriptorProto, pkg_name: str) -> str:
     return f"/* unsupported type {field.type_name} */"
 
 
-def split_fields(msg: DescriptorProto) -> tuple[list[FieldDescriptorProto], list[FieldDescriptorProto]]:
+def split_fields(
+    msg: DescriptorProto, include_oneof: bool = False
+) -> tuple[list[FieldDescriptorProto], list[FieldDescriptorProto]]:
     required_fields = []
     optional_fields = []
     for field in msg.field:
         if field.label == FieldDescriptorProto.Label.LABEL_REQUIRED:
             required_fields.append(field)
-        else:
+        elif include_oneof or not field.HasField("oneof_index"):
             optional_fields.append(field)
     return required_fields, optional_fields
 
 
+def collect_oneof_fields(msg: DescriptorProto) -> list[tuple[OneofDescriptorProto, list[FieldDescriptorProto]]]:
+    oneof_fields = []
+    for field in msg.field:
+        if field.HasField("oneof_index"):
+            if field.oneof_index >= len(oneof_fields):
+                oneof_fields.append((msg.oneof_decl[field.oneof_index], [field]))
+            else:
+                oneof_fields[field.oneof_index][1].append(field)
+    return oneof_fields
+
+
 def to_napi_value(field: FieldDescriptorProto, pkg_name: str):
     cpp_type = get_cpp_type(field, pkg_name)
+    field_name = field.name.lower()
     if is_scalar(field):
-        return f"NapiUtils::CreateScalarValue<{cpp_type}>(env, impl->{field.name}())"
+        return f"NapiUtils::CreateScalarValue<{cpp_type}>(env, impl->{field_name}())"
     elif is_bytes(field):
-        return f"NapiUtils::CreateUInt8Array(env, impl->{field.name}().data(), impl->{field.name}().size())"
+        return f"NapiUtils::CreateUInt8Array(env, impl->{field_name}().data(), impl->{field_name}().size())"
     elif is_message(field):
-        return f"NapiUtils::Wrap<{cpp_type}, {cpp_type}_Stub>(env, impl->{field.name}())"
+        return f"NapiUtils::Wrap<{cpp_type}, {cpp_type}_Stub>(env, impl->{field_name}())"
     else:
         return "NapiUtils::CreateUndefined(env)"
 
 
 def from_napi_value(field: FieldDescriptorProto, napi_value: str, pkg_name: str):
     cpp_type = get_cpp_type(field, pkg_name)
+    field_name = field.name.lower()
     if is_scalar(field):
-        return f"impl->set_{field.name}(NapiUtils::GetScalarValue<{cpp_type}>(env, {napi_value}))"
+        return f"impl->set_{field_name}(NapiUtils::GetScalarValue<{cpp_type}>(env, {napi_value}))"
     elif is_bytes(field):
-        return f"impl->set_{field.name}(NapiUtils::GetUInt8ArrayValue(env, {napi_value}))"
+        return f"impl->set_{field_name}(NapiUtils::GetUInt8ArrayValue(env, {napi_value}))"
     elif is_message(field):
-        return f"impl->mutable_{field.name}()->CopyFrom(*NapiUtils::Unwrap<{cpp_type}>(env, {napi_value}))"
+        return f"impl->mutable_{field_name}()->CopyFrom(*NapiUtils::Unwrap<{cpp_type}>(env, {napi_value}))"
     else:
-        return f"/* unsupported field {field.name} with type {field.type_name} */"
+        return f"/* unsupported field {field_name} with type {field.type_name} */"

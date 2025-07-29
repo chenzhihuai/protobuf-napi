@@ -28,8 +28,15 @@ class TemplateRenderer:
     static napi_value Set{field.name.capitalize()}(napi_env env, napi_callback_info info);
 """
             for field in msg.field
+            if not field.HasField("oneof_index")
         ]
-        oneofs = [f"// oneof {oneof.name}" for oneof in msg.oneof_decl]
+        oneofs = [
+            f"""\
+    static napi_value Get{field.name.capitalize()}(napi_env env, napi_callback_info info);
+    static napi_value Set{field.name.capitalize()}(napi_env env, napi_callback_info info);
+"""
+            for field in msg.oneof_decl
+        ]
         return [
             f"""\
 class {message_name}_Stub {{
@@ -64,7 +71,14 @@ private:
         fields = [
             f'        {{"{field.name}", nullptr, nullptr, Get{field.name.capitalize()}, Set{field.name.capitalize()}, nullptr, napi_default, nullptr}},'
             for field in msg.field
+            if not field.HasField("oneof_index")
         ]
+        fields.extend(
+            [
+                f'        {{"{field.name}", nullptr, nullptr, Get{field.name.capitalize()}, Set{field.name.capitalize()}, nullptr, napi_default, nullptr}},'
+                for field in msg.oneof_decl
+            ]
+        )
         return [
             f"""\
 napi_value {message_name}_Stub::Init(napi_env env, napi_value exports) {{
@@ -86,6 +100,10 @@ napi_value {message_name}_Stub::Init(napi_env env, napi_value exports) {{
         ]
 
     def message_ctor_stub(self, msg: DescriptorProto, parent_name: str = "", pkg_name: str = "") -> Sequence[str]:
+        """
+        生成消息的构造函数
+        消息的字段在构造函数中的排序为：required 字段、非 required 字段、oneof 字段，同类别中按照定义先后顺序排序
+        """
         message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
         required_fields, optional_fields = split_fields(msg)
         required_fields = [
@@ -93,14 +111,16 @@ napi_value {message_name}_Stub::Init(napi_env env, napi_value exports) {{
     {from_napi_value(field, f"args[{i}]", pkg_name)};\
 """
             for i, field in enumerate(required_fields)
+            if not field.HasField("oneof_index")
         ]
-        total = len(msg.field)
+        total = len([1 for field in msg.field if not field.HasField("oneof_index")])
         optional_fields = [
             f"""\
     case {total - i}: // fallthrough
         {from_napi_value(field, f"args[{total - i - 1}]", pkg_name)};\
 """
             for i, field in enumerate(reversed(optional_fields), len(required_fields))
+            if not field.HasField("oneof_index")
         ]
         return [
             f"""\
@@ -156,6 +176,8 @@ napi_value {message_name}_Stub::FromBinary(napi_env env, napi_callback_info info
 
     # ---------- 字段 ----------
     def field_stub(self, field: FieldDescriptorProto, msg_name: str, pkg_name: str) -> Sequence[str]:
+        if field.HasField("oneof_index"):
+            return []
         return [
             f"""\
 napi_value {msg_name}_Stub::Get{field.name.capitalize()}(napi_env env, napi_callback_info info) {{
@@ -177,12 +199,78 @@ napi_value {msg_name}_Stub::Set{field.name.capitalize()}(napi_env env, napi_call
         ]
 
     # ---------- oneof ----------
-    def oneof_stub(self, oneof: OneofDescriptorProto, parent) -> Sequence[str]:
-        return [f"# TODO(user): 生成 {oneof.name} 的 oneof 存根"]
+    def oneof_stub(
+        self, oneof: OneofDescriptorProto, fields: list[FieldDescriptorProto], msg_name: str, pkg_name: str
+    ) -> Sequence[str]:
+        cases_in_getter = [
+            f"""\
+    case {msg_name}::k{field.name.replace("_", "").upper()}: {{
+        case_ = NapiUtils::CreateScalarValue<std::string>(env, "{field.name}");
+        value = {to_napi_value(field, pkg_name)};
+        break;
+    }}\
+"""
+            for field in fields
+        ]
+        cases_in_setter = [
+            f"""\
+    if (kase == "{field.name}") {{
+        {from_napi_value(field, "value", pkg_name)};
+        return undefined;
+    }}\
+"""
+            for field in fields
+        ]
+        return [
+            f"""\
+napi_value {msg_name}_Stub::Get{oneof.name.capitalize()}(napi_env env, napi_callback_info info) {{
+    auto thisArg = NapiUtils::GetThis(env, info);
+    {msg_name} *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    napi_value case_ = nullptr;
+    napi_value value = nullptr;
+    switch (impl->{oneof.name}_case()) {{\
+""",
+            *cases_in_getter,
+            f"""\
+    case {msg_name}::{oneof.name.upper()}_NOT_SET:
+        case_ = NapiUtils::CreateUndefined(env);
+    }}
+    napi_value obj = nullptr;
+    napi_create_object(env, &obj);
+    napi_set_named_property(env, obj, "case", case_);
+    napi_set_named_property(env, obj, "value", value);
+    return obj;
+}}
+""",
+            f"""\
+napi_value {msg_name}_Stub::SetSelect(napi_env env, napi_callback_info info) {{
+    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
+    {msg_name} *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+
+    napi_value case_ = nullptr;
+    napi_get_named_property(env, args[0], "case", &case_);
+    napi_valuetype caseType;
+    napi_typeof(env, case_, &caseType);
+    if (caseType == napi_undefined) {{
+        return NapiUtils::CreateUndefined(env);
+    }}
+    napi_value value = nullptr;
+    napi_get_named_property(env, args[0], "value", &value);
+    auto kase = NapiUtils::GetScalarValue<std::string>(env, case_);
+    napi_value undefined = NapiUtils::CreateUndefined(env);
+""",
+            *cases_in_setter,
+            """\
+    return undefined;
+}
+""",
+        ]
 
     # ---------- 服务 ----------
     def service_stub(self, svc) -> Sequence[str]:
-        return [f"class {svc.name}Stub:", "    # TODO(user): 生成 RPC 方法存根"]
+        return [f"class {svc.name}Stub:", "    // TODO(user): 生成 RPC 方法存根"]
 
     # ---------- 扩展 ----------
     def extension_stub(self, ext) -> Sequence[str]:

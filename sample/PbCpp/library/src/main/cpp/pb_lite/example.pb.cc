@@ -70,7 +70,9 @@ inline constexpr Example::Impl_::Impl_(
         sfi64_{::int64_t{0}},
         f64_{0},
         f32_{0},
-        b_{false} {}
+        b_{false},
+        select_{},
+        _oneof_case_{} {}
 
 template <typename>
 PROTOBUF_CONSTEXPR Example::Example(::_pbi::ConstantInitialized)
@@ -359,6 +361,8 @@ class Example::_Internal {
       decltype(std::declval<Example>()._impl_._has_bits_);
   static constexpr ::int32_t kHasBitsOffset =
       8 * PROTOBUF_FIELD_OFFSET(Example, _impl_._has_bits_);
+  static constexpr ::int32_t kOneofCaseOffset =
+      PROTOBUF_FIELD_OFFSET(::example::Example, _impl_._oneof_case_);
 };
 
 Example::Example(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
@@ -377,7 +381,9 @@ PROTOBUF_NDEBUG_INLINE Example::Impl_::Impl_(
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
         name_(arena, from.name_),
-        bin_(arena, from.bin_) {}
+        bin_(arena, from.bin_),
+        select_{},
+        _oneof_case_{from._oneof_case_[0]} {}
 
 Example::Example(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -403,6 +409,16 @@ Example::Example(
            offsetof(Impl_, b_) -
                offsetof(Impl_, i64_) +
                sizeof(Impl_::b_));
+  switch (select_case()) {
+    case SELECT_NOT_SET:
+      break;
+      case kSX:
+        new (&_impl_.select_.sx_) decltype(_impl_.select_.sx_){arena, from._impl_.select_.sx_};
+        break;
+      case kIX:
+        _impl_.select_.i_x_ = from._impl_.select_.i_x_;
+        break;
+  }
 
   // @@protoc_insertion_point(copy_constructor:example.Example)
 }
@@ -411,7 +427,9 @@ PROTOBUF_NDEBUG_INLINE Example::Impl_::Impl_(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
         name_(arena),
-        bin_(arena) {}
+        bin_(arena),
+        select_{},
+        _oneof_case_{} {}
 
 inline void Example::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -433,8 +451,31 @@ inline void Example::SharedDtor(MessageLite& self) {
   this_._impl_.name_.Destroy();
   this_._impl_.bin_.Destroy();
   delete this_._impl_.nested_;
+  if (this_.has_select()) {
+    this_.clear_select();
+  }
   this_._impl_.~Impl_();
 }
+
+void Example::clear_select() {
+// @@protoc_insertion_point(one_of_clear_start:example.Example)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  switch (select_case()) {
+    case kSX: {
+      _impl_.select_.sx_.Destroy();
+      break;
+    }
+    case kIX: {
+      // No need to clear
+      break;
+    }
+    case SELECT_NOT_SET: {
+      break;
+    }
+  }
+  _impl_._oneof_case_[0] = SELECT_NOT_SET;
+}
+
 
 inline void* PROTOBUF_NONNULL Example::PlacementNew_(
     const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
@@ -475,16 +516,16 @@ const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL Example::GetClas
   return Example_class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<4, 14, 1, 36, 2>
+const ::_pbi::TcParseTable<4, 16, 1, 46, 2>
 Example::_table_ = {
   {
     PROTOBUF_FIELD_OFFSET(Example, _impl_._has_bits_),
     0, // no _extensions_
-    14, 120,  // max_field_number, fast_idx_mask
+    16, 120,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4294950912,  // skipmap
+    4294901760,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    14,  // num_field_entries
+    16,  // num_field_entries
     1,  // num_aux_entries
     offsetof(decltype(_table_), aux_entries),
     Example_class_data_.base(),
@@ -583,14 +624,21 @@ Example::_table_ = {
     // .example.Example.Nested nested = 14;
     {PROTOBUF_FIELD_OFFSET(Example, _impl_.nested_), _Internal::kHasBitsOffset + 2, 0,
     (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    // string sX = 15;
+    {PROTOBUF_FIELD_OFFSET(Example, _impl_.select_.sx_), _Internal::kOneofCaseOffset + 0, 0,
+    (0 | ::_fl::kFcOneof | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // int32 i_x = 16;
+    {PROTOBUF_FIELD_OFFSET(Example, _impl_.select_.i_x_), _Internal::kOneofCaseOffset + 0, 0,
+    (0 | ::_fl::kFcOneof | ::_fl::kInt32)},
   }},
   {{
       {::_pbi::TcParser::GetTable<::example::Example_Nested>()},
   }},
   {{
-    "\17\4\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+    "\17\4\0\0\0\0\0\0\0\0\0\0\0\0\0\2\0\0\0\0\0\0\0\0"
     "example.Example"
     "name"
+    "sX"
   }},
 };
 PROTOBUF_NOINLINE void Example::Clear() {
@@ -623,6 +671,7 @@ PROTOBUF_NOINLINE void Example::Clear() {
         reinterpret_cast<char*>(&_impl_.b_) -
         reinterpret_cast<char*>(&_impl_.fi32_)) + sizeof(_impl_.b_));
   }
+  clear_select();
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<std::string>();
 }
@@ -767,6 +816,23 @@ PROTOBUF_NOINLINE void Example::Clear() {
         stream);
   }
 
+  switch (this_.select_case()) {
+    case kSX: {
+      const std::string& _s = this_._internal_sx();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "example.Example.sX");
+      target = stream->WriteStringMaybeAliased(15, _s, target);
+      break;
+    }
+    case kIX: {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteInt32ToArray(
+          16, this_._internal_i_x(), target);
+      break;
+    }
+    default:
+      break;
+  }
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target = stream->WriteRaw(
         this_._internal_metadata_.unknown_fields<std::string>(::google::protobuf::internal::GetEmptyString).data(),
@@ -885,6 +951,23 @@ PROTOBUF_NOINLINE void Example::Clear() {
       }
     }
   }
+  switch (this_.select_case()) {
+    // string sX = 15;
+    case kSX: {
+      total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                      this_._internal_sx());
+      break;
+    }
+    // int32 i_x = 16;
+    case kIX: {
+      total_size += 2 + ::_pbi::WireFormatLite::Int32Size(
+                                      this_._internal_i_x());
+      break;
+    }
+    case SELECT_NOT_SET: {
+      break;
+    }
+  }
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     total_size += this_._internal_metadata_.unknown_fields<std::string>(::google::protobuf::internal::GetEmptyString).size();
   }
@@ -988,6 +1071,32 @@ void Example::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google:
     }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
+  if (const uint32_t oneof_from_case = from._impl_._oneof_case_[0]) {
+    const uint32_t oneof_to_case = _this->_impl_._oneof_case_[0];
+    const bool oneof_needs_init = oneof_to_case != oneof_from_case;
+    if (oneof_needs_init) {
+      if (oneof_to_case != 0) {
+        _this->clear_select();
+      }
+      _this->_impl_._oneof_case_[0] = oneof_from_case;
+    }
+
+    switch (oneof_from_case) {
+      case kSX: {
+        if (oneof_needs_init) {
+          _this->_impl_.select_.sx_.InitDefault();
+        }
+        _this->_impl_.select_.sx_.Set(from._internal_sx(), arena);
+        break;
+      }
+      case kIX: {
+        _this->_impl_.select_.i_x_ = from._impl_.select_.i_x_;
+        break;
+      }
+      case SELECT_NOT_SET:
+        break;
+    }
+  }
   _this->_internal_metadata_.MergeFrom<std::string>(from._internal_metadata_);
 }
 
@@ -1013,6 +1122,8 @@ void Example::InternalSwap(Example* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
       - PROTOBUF_FIELD_OFFSET(Example, _impl_.nested_)>(
           reinterpret_cast<char*>(&_impl_.nested_),
           reinterpret_cast<char*>(&other->_impl_.nested_));
+  swap(_impl_.select_, other->_impl_.select_);
+  swap(_impl_._oneof_case_[0], other->_impl_._oneof_case_[0]);
 }
 
 // @@protoc_insertion_point(namespace_scope)

@@ -13,6 +13,16 @@ export declare class Example {
   b?: boolean;
   bin?: Uint8Array;
   nested?: Example_Nested;
+  select?: {
+    case: "sX";
+    value: string;
+  } | {
+    case: "i_x";
+    value: number;
+  } | {
+    case: undefined;
+    value: undefined;
+  }
   // tags: string[];
   // constructor(name: string, id: number, tags: string[]);
   constructor(

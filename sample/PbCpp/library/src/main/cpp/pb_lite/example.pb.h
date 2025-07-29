@@ -298,6 +298,11 @@ class Example final : public ::google::protobuf::MessageLite
     return *reinterpret_cast<const Example*>(
         &_Example_default_instance_);
   }
+  enum SelectCase {
+    kSX = 15,
+    kIX = 16,
+    SELECT_NOT_SET = 0,
+  };
   static constexpr int kIndexInFileMessages = 1;
   friend void swap(Example& a, Example& b) { a.Swap(&b); }
   inline void Swap(Example* PROTOBUF_NONNULL other) {
@@ -398,6 +403,8 @@ class Example final : public ::google::protobuf::MessageLite
     kF64FieldNumber = 11,
     kF32FieldNumber = 10,
     kBFieldNumber = 12,
+    kSXFieldNumber = 15,
+    kIXFieldNumber = 16,
   };
   // string name = 1;
   void clear_name() ;
@@ -554,12 +561,45 @@ class Example final : public ::google::protobuf::MessageLite
   void _internal_set_b(bool value);
 
   public:
+  // string sX = 15;
+  bool has_sx() const;
+  void clear_sx() ;
+  const std::string& sx() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_sx(Arg_&& arg, Args_... args);
+  std::string* PROTOBUF_NONNULL mutable_sx();
+  [[nodiscard]] std::string* PROTOBUF_NULLABLE release_sx();
+  void set_allocated_sx(std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const std::string& _internal_sx() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_sx(const std::string& value);
+  std::string* PROTOBUF_NONNULL _internal_mutable_sx();
+
+  public:
+  // int32 i_x = 16;
+  bool has_i_x() const;
+  void clear_i_x() ;
+  ::int32_t i_x() const;
+  void set_i_x(::int32_t value);
+
+  private:
+  ::int32_t _internal_i_x() const;
+  void _internal_set_i_x(::int32_t value);
+
+  public:
+  void clear_select();
+  SelectCase select_case() const;
   // @@protoc_insertion_point(class_scope:example.Example)
  private:
   class _Internal;
+  void set_has_sx();
+  void set_has_i_x();
+  inline bool has_select() const;
+  inline void clear_has_select();
   friend class ::google::protobuf::internal::TcParser;
-  static const ::google::protobuf::internal::TcParseTable<4, 14,
-                                   1, 36,
+  static const ::google::protobuf::internal::TcParseTable<4, 16,
+                                   1, 46,
                                    2>
       _table_;
 
@@ -594,6 +634,13 @@ class Example final : public ::google::protobuf::MessageLite
     double f64_;
     float f32_;
     bool b_;
+    union SelectUnion {
+      constexpr SelectUnion() : _constinit_{} {}
+      ::google::protobuf::internal::ConstantInitialized _constinit_;
+      ::google::protobuf::internal::ArenaStringPtr sx_;
+      ::int32_t i_x_;
+    } select_;
+    ::uint32_t _oneof_case_[1];
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -1179,6 +1226,133 @@ inline void Example::set_allocated_nested(::example::Example_Nested* PROTOBUF_NU
   // @@protoc_insertion_point(field_set_allocated:example.Example.nested)
 }
 
+// string sX = 15;
+inline bool Example::has_sx() const {
+  return select_case() == kSX;
+}
+inline void Example::set_has_sx() {
+  _impl_._oneof_case_[0] = kSX;
+}
+inline void Example::clear_sx() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (select_case() == kSX) {
+    _impl_.select_.sx_.Destroy();
+    clear_has_select();
+  }
+}
+inline const std::string& Example::sx() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:example.Example.sX)
+  return _internal_sx();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void Example::set_sx(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (select_case() != kSX) {
+    clear_select();
+
+    set_has_sx();
+    _impl_.select_.sx_.InitDefault();
+  }
+  _impl_.select_.sx_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:example.Example.sX)
+}
+inline std::string* PROTOBUF_NONNULL Example::mutable_sx()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_sx();
+  // @@protoc_insertion_point(field_mutable:example.Example.sX)
+  return _s;
+}
+inline const std::string& Example::_internal_sx() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  if (select_case() != kSX) {
+    return ::google::protobuf::internal::GetEmptyStringAlreadyInited();
+  }
+  return _impl_.select_.sx_.Get();
+}
+inline void Example::_internal_set_sx(const std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (select_case() != kSX) {
+    clear_select();
+
+    set_has_sx();
+    _impl_.select_.sx_.InitDefault();
+  }
+  _impl_.select_.sx_.Set(value, GetArena());
+}
+inline std::string* PROTOBUF_NONNULL Example::_internal_mutable_sx() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (select_case() != kSX) {
+    clear_select();
+
+    set_has_sx();
+    _impl_.select_.sx_.InitDefault();
+  }
+  return _impl_.select_.sx_.Mutable( GetArena());
+}
+inline std::string* PROTOBUF_NULLABLE Example::release_sx() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:example.Example.sX)
+  if (select_case() != kSX) {
+    return nullptr;
+  }
+  clear_has_select();
+  return _impl_.select_.sx_.Release();
+}
+inline void Example::set_allocated_sx(std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (has_select()) {
+    clear_select();
+  }
+  if (value != nullptr) {
+    set_has_sx();
+    _impl_.select_.sx_.InitAllocated(value, GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:example.Example.sX)
+}
+
+// int32 i_x = 16;
+inline bool Example::has_i_x() const {
+  return select_case() == kIX;
+}
+inline void Example::set_has_i_x() {
+  _impl_._oneof_case_[0] = kIX;
+}
+inline void Example::clear_i_x() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (select_case() == kIX) {
+    _impl_.select_.i_x_ = 0;
+    clear_has_select();
+  }
+}
+inline ::int32_t Example::i_x() const {
+  // @@protoc_insertion_point(field_get:example.Example.i_x)
+  return _internal_i_x();
+}
+inline void Example::set_i_x(::int32_t value) {
+  if (select_case() != kIX) {
+    clear_select();
+    set_has_i_x();
+  }
+  _impl_.select_.i_x_ = value;
+  // @@protoc_insertion_point(field_set:example.Example.i_x)
+}
+inline ::int32_t Example::_internal_i_x() const {
+  if (select_case() == kIX) {
+    return _impl_.select_.i_x_;
+  }
+  return 0;
+}
+
+inline bool Example::has_select() const {
+  return select_case() != SELECT_NOT_SET;
+}
+inline void Example::clear_has_select() {
+  _impl_._oneof_case_[0] = SELECT_NOT_SET;
+}
+inline Example::SelectCase Example::select_case() const {
+  return Example::SelectCase(_impl_._oneof_case_[0]);
+}
 #ifdef __GNUC__
 #pragma GCC diagnostic pop
 #endif  // __GNUC__
