@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import pathlib
 from typing import Mapping
 from google.protobuf.compiler import plugin_pb2 as plugin
 from .options import parse_options
@@ -23,5 +24,12 @@ def generate_code(request: plugin.CodeGeneratorRequest) -> plugin.CodeGeneratorR
         header_name, cc_name = _output_filename(file_to_gen)
         response.file.add(name=header_name, content=header_content)
         response.file.add(name=cc_name, content=cc_content)
+
+    response.file.add(
+        name="napi_utils.h", content=(pathlib.Path(__file__).parent.parent / "cpp/napi_utils.h").read_text()
+    )
+    response.file.add(
+        name="napi_utils.cpp", content=(pathlib.Path(__file__).parent.parent / "cpp/napi_utils.cpp").read_text()
+    )
 
     return response

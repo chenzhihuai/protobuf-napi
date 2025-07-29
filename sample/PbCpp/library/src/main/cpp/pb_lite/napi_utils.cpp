@@ -1,4 +1,4 @@
-#include "utils.h"
+#include "napi_utils.h"
 
 napi_value NapiUtils::GetThis(napi_env env, napi_callback_info info) {
     napi_value thisArg;
@@ -79,7 +79,7 @@ std::string NapiUtils::GetUInt8ArrayValue(napi_env env, napi_value value) {
         OH_LOG_ERROR(LOG_APP, "Failed to extract UInt8Array from napi_value, status: %{public}d, actual type: %{public}d", status, type);
         return {};
     }
-    
+
     return std::string(reinterpret_cast<const char *>(data), byteLength);
 }
 

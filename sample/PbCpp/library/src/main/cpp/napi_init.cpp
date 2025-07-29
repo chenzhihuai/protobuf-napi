@@ -1,7 +1,7 @@
 #include <cstdint>
 
 #include "pb_lite/example.napi.h"
-#include "pb_lite/utils.h"
+#include "pb_lite/napi_utils.h"
 
 #include "napi/native_api.h"
 

@@ -141,7 +141,7 @@ def _generate_single_file_cc(proto: ProtoFile, file_map: Mapping[str, ProtoFile]
     for dep in proto.fd.dependency:
         lines.append(f'#include "{file_map[dep].cc_module_name}"')
     lines.append(f'#include "{file_map[proto.fd.name].cc_napi_name}"')
-    lines.append('#include "utils.h"')
+    lines.append('#include "napi_utils.h"')
     lines.append("")
 
     pkg_name = proto.fd.package

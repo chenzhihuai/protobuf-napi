@@ -1,4 +1,4 @@
-#include "utils.h"
+#include "napi_utils.h"
 
 napi_value NapiUtils::GetThis(napi_env env, napi_callback_info info) {
     napi_value thisArg;

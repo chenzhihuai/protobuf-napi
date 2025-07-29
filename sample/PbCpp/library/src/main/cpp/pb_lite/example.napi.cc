@@ -2,7 +2,7 @@
 // source: example.proto
 
 #include "example.napi.h"
-#include "utils.h"
+#include "napi_utils.h"
 
 namespace example {
 napi_ref Example_Stub::ctorRef = nullptr;
