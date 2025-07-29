@@ -36,10 +36,20 @@ def is_bytes(field: FieldDescriptorProto) -> bool:
     return field.type == FieldDescriptorProto.Type.TYPE_BYTES
 
 
-def get_cpp_type(field: FieldDescriptorProto) -> str:
+def is_message(field: FieldDescriptorProto) -> bool:
+    return field.type == FieldDescriptorProto.Type.TYPE_MESSAGE
+
+
+def is_enum(field: FieldDescriptorProto) -> bool:
+    return field.type == FieldDescriptorProto.Type.TYPE_ENUM
+
+
+def get_cpp_type(field: FieldDescriptorProto, pkg_name: str) -> str:
     if is_scalar(field, allow_bytes=True):
         return proto_scalar_types_mapping[field.type]
-    return "// TODO: 实现非标量类型的 C++ 类型映射"
+    if is_message(field):
+        return f"{pkg_name.replace('.', '::')}::{field.type_name[len(pkg_name)+2:].replace('.', '_')}"
+    return f"/* unsupported type {field.type_name} */"
 
 
 def split_fields(msg: DescriptorProto) -> tuple[list[FieldDescriptorProto], list[FieldDescriptorProto]]:
@@ -53,21 +63,25 @@ def split_fields(msg: DescriptorProto) -> tuple[list[FieldDescriptorProto], list
     return required_fields, optional_fields
 
 
-def to_napi_value(field: FieldDescriptorProto):
-    cpp_type = get_cpp_type(field)
+def to_napi_value(field: FieldDescriptorProto, pkg_name: str):
+    cpp_type = get_cpp_type(field, pkg_name)
     if is_scalar(field):
         return f"NapiUtils::CreateScalarValue<{cpp_type}>(env, impl->{field.name}())"
     elif is_bytes(field):
         return f"NapiUtils::CreateUInt8Array(env, impl->{field.name}().data(), impl->{field.name}().size())"
+    elif is_message(field):
+        return f"NapiUtils::Wrap<{cpp_type}, {cpp_type}_Stub>(env, impl->{field.name}())"
     else:
         return "NapiUtils::CreateUndefined(env)"
 
 
-def from_napi_value(field: FieldDescriptorProto, napi_value: str):
-    cpp_type = get_cpp_type(field)
+def from_napi_value(field: FieldDescriptorProto, napi_value: str, pkg_name: str):
+    cpp_type = get_cpp_type(field, pkg_name)
     if is_scalar(field):
-        return f"NapiUtils::GetScalarValue<{cpp_type}>(env, {napi_value})"
+        return f"impl->set_{field.name}(NapiUtils::GetScalarValue<{cpp_type}>(env, {napi_value}))"
     elif is_bytes(field):
-        return f"NapiUtils::GetUInt8ArrayValue(env, {napi_value})"
+        return f"impl->set_{field.name}(NapiUtils::GetUInt8ArrayValue(env, {napi_value}))"
+    elif is_message(field):
+        return f"impl->mutable_{field.name}()->CopyFrom(*NapiUtils::Unwrap<{cpp_type}>(env, {napi_value}))"
     else:
-        return f"auto {field.name}"
+        return f"/* unsupported field {field.name} with type {field.type_name} */"

@@ -2,6 +2,9 @@ syntax = "proto3";
 package example;
 option optimize_for = LITE_RUNTIME;
 message Example {
+  message Nested {
+    string name = 1;
+  }
   string name = 1;
   int32 i32 = 2;
   int64 i64 = 3;
@@ -15,4 +18,5 @@ message Example {
   double f64 = 11;
   bool b = 12;
   bytes bin = 13;
+  Nested nested = 14;
 }

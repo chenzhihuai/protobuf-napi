@@ -51,6 +51,10 @@ class Example;
 struct ExampleDefaultTypeInternal;
 extern ExampleDefaultTypeInternal _Example_default_instance_;
 extern const ::google::protobuf::internal::ClassDataLite<16> Example_class_data_;
+class Example_Nested;
+struct Example_NestedDefaultTypeInternal;
+extern Example_NestedDefaultTypeInternal _Example_Nested_default_instance_;
+extern const ::google::protobuf::internal::ClassDataLite<23> Example_Nested_class_data_;
 }  // namespace example
 namespace google {
 namespace protobuf {
@@ -62,6 +66,190 @@ namespace example {
 // ===================================================================
 
 
+// -------------------------------------------------------------------
+
+class Example_Nested final : public ::google::protobuf::MessageLite
+/* @@protoc_insertion_point(class_definition:example.Example.Nested) */ {
+ public:
+  inline Example_Nested() : Example_Nested(nullptr) {}
+  ~Example_Nested() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(Example_Nested* PROTOBUF_NONNULL msg, std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(Example_Nested));
+  }
+#endif
+
+  template <typename = void>
+  explicit PROTOBUF_CONSTEXPR Example_Nested(::google::protobuf::internal::ConstantInitialized);
+
+  inline Example_Nested(const Example_Nested& from) : Example_Nested(nullptr, from) {}
+  inline Example_Nested(Example_Nested&& from) noexcept
+      : Example_Nested(nullptr, std::move(from)) {}
+  inline Example_Nested& operator=(const Example_Nested& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline Example_Nested& operator=(Example_Nested&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const std::string& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<std::string>(::google::protobuf::internal::GetEmptyString);
+  }
+  inline std::string* PROTOBUF_NONNULL mutable_unknown_fields()
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<std::string>();
+  }
+
+  static const Example_Nested& default_instance() {
+    return *reinterpret_cast<const Example_Nested*>(
+        &_Example_Nested_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages = 0;
+  friend void swap(Example_Nested& a, Example_Nested& b) { a.Swap(&b); }
+  inline void Swap(Example_Nested* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(Example_Nested* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  Example_Nested* PROTOBUF_NONNULL New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::MessageLite::DefaultConstruct<Example_Nested>(arena);
+  }
+  void CopyFrom(const Example_Nested& from);
+  void MergeFrom(const Example_Nested& from) { Example_Nested::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  ::size_t ByteSizeLong() const final;
+  ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(Example_Nested* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "example.Example.Nested"; }
+
+ protected:
+  explicit Example_Nested(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  Example_Nested(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Example_Nested& from);
+  Example_Nested(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, Example_Nested&& from) noexcept
+      : Example_Nested(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_();
+
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kNameFieldNumber = 1,
+  };
+  // string name = 1;
+  void clear_name() ;
+  const std::string& name() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_name(Arg_&& arg, Args_... args);
+  std::string* PROTOBUF_NONNULL mutable_name();
+  [[nodiscard]] std::string* PROTOBUF_NULLABLE release_name();
+  void set_allocated_name(std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const std::string& _internal_name() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const std::string& value);
+  std::string* PROTOBUF_NONNULL _internal_mutable_name();
+
+  public:
+  // @@protoc_insertion_point(class_scope:example.Example.Nested)
+ private:
+  class _Internal;
+  friend class ::google::protobuf::internal::TcParser;
+  static const ::google::protobuf::internal::TcParseTable<0, 1,
+                                   0, 35,
+                                   2>
+      _table_;
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const Example_Nested& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::google::protobuf::internal::ArenaStringPtr name_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_example_2eproto;
+};
+
+extern const ::google::protobuf::internal::ClassDataLite<23> Example_Nested_class_data_;
 // -------------------------------------------------------------------
 
 class Example final : public ::google::protobuf::MessageLite
@@ -110,7 +298,7 @@ class Example final : public ::google::protobuf::MessageLite
     return *reinterpret_cast<const Example*>(
         &_Example_default_instance_);
   }
-  static constexpr int kIndexInFileMessages = 0;
+  static constexpr int kIndexInFileMessages = 1;
   friend void swap(Example& a, Example& b) { a.Swap(&b); }
   inline void Swap(Example* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -192,11 +380,13 @@ class Example final : public ::google::protobuf::MessageLite
   static constexpr auto InternalGenerateClassData_();
 
   // nested types ----------------------------------------------------
+  using Nested = Example_Nested;
 
   // accessors -------------------------------------------------------
   enum : int {
     kNameFieldNumber = 1,
     kBinFieldNumber = 13,
+    kNestedFieldNumber = 14,
     kI64FieldNumber = 3,
     kI32FieldNumber = 2,
     kUi32FieldNumber = 4,
@@ -237,6 +427,21 @@ class Example final : public ::google::protobuf::MessageLite
   const std::string& _internal_bin() const;
   PROTOBUF_ALWAYS_INLINE void _internal_set_bin(const std::string& value);
   std::string* PROTOBUF_NONNULL _internal_mutable_bin();
+
+  public:
+  // .example.Example.Nested nested = 14;
+  bool has_nested() const;
+  void clear_nested() ;
+  const ::example::Example_Nested& nested() const;
+  [[nodiscard]] ::example::Example_Nested* PROTOBUF_NULLABLE release_nested();
+  ::example::Example_Nested* PROTOBUF_NONNULL mutable_nested();
+  void set_allocated_nested(::example::Example_Nested* PROTOBUF_NULLABLE value);
+  void unsafe_arena_set_allocated_nested(::example::Example_Nested* PROTOBUF_NULLABLE value);
+  ::example::Example_Nested* PROTOBUF_NULLABLE unsafe_arena_release_nested();
+
+  private:
+  const ::example::Example_Nested& _internal_nested() const;
+  ::example::Example_Nested* PROTOBUF_NONNULL _internal_mutable_nested();
 
   public:
   // int64 i64 = 3;
@@ -353,8 +558,8 @@ class Example final : public ::google::protobuf::MessageLite
  private:
   class _Internal;
   friend class ::google::protobuf::internal::TcParser;
-  static const ::google::protobuf::internal::TcParseTable<4, 13,
-                                   0, 36,
+  static const ::google::protobuf::internal::TcParseTable<4, 14,
+                                   1, 36,
                                    2>
       _table_;
 
@@ -377,6 +582,7 @@ class Example final : public ::google::protobuf::MessageLite
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::internal::ArenaStringPtr name_;
     ::google::protobuf::internal::ArenaStringPtr bin_;
+    ::example::Example_Nested* PROTOBUF_NULLABLE nested_;
     ::int64_t i64_;
     ::int32_t i32_;
     ::uint32_t ui32_;
@@ -408,6 +614,75 @@ extern const ::google::protobuf::internal::ClassDataLite<16> Example_class_data_
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wstrict-aliasing"
 #endif  // __GNUC__
+// -------------------------------------------------------------------
+
+// Example_Nested
+
+// string name = 1;
+inline void Example_Nested::clear_name() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.name_.ClearToEmpty();
+  _impl_._has_bits_[0] &= ~0x00000001u;
+}
+inline const std::string& Example_Nested::name() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:example.Example.Nested.name)
+  return _internal_name();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void Example_Nested::set_name(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_._has_bits_[0] |= 0x00000001u;
+  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:example.Example.Nested.name)
+}
+inline std::string* PROTOBUF_NONNULL Example_Nested::mutable_name()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_name();
+  // @@protoc_insertion_point(field_mutable:example.Example.Nested.name)
+  return _s;
+}
+inline const std::string& Example_Nested::_internal_name() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.name_.Get();
+}
+inline void Example_Nested::_internal_set_name(const std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_._has_bits_[0] |= 0x00000001u;
+  _impl_.name_.Set(value, GetArena());
+}
+inline std::string* PROTOBUF_NONNULL Example_Nested::_internal_mutable_name() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_._has_bits_[0] |= 0x00000001u;
+  return _impl_.name_.Mutable( GetArena());
+}
+inline std::string* PROTOBUF_NULLABLE Example_Nested::release_name() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:example.Example.Nested.name)
+  if ((_impl_._has_bits_[0] & 0x00000001u) == 0) {
+    return nullptr;
+  }
+  _impl_._has_bits_[0] &= ~0x00000001u;
+  auto* released = _impl_.name_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.name_.Set("", GetArena());
+  }
+  return released;
+}
+inline void Example_Nested::set_allocated_name(std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    _impl_._has_bits_[0] |= 0x00000001u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000001u;
+  }
+  _impl_.name_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
+    _impl_.name_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:example.Example.Nested.name)
+}
+
 // -------------------------------------------------------------------
 
 // Example
@@ -481,7 +756,7 @@ inline void Example::set_allocated_name(std::string* PROTOBUF_NULLABLE value) {
 inline void Example::clear_i32() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.i32_ = 0;
-  _impl_._has_bits_[0] &= ~0x00000008u;
+  _impl_._has_bits_[0] &= ~0x00000010u;
 }
 inline ::int32_t Example::i32() const {
   // @@protoc_insertion_point(field_get:example.Example.i32)
@@ -489,7 +764,7 @@ inline ::int32_t Example::i32() const {
 }
 inline void Example::set_i32(::int32_t value) {
   _internal_set_i32(value);
-  _impl_._has_bits_[0] |= 0x00000008u;
+  _impl_._has_bits_[0] |= 0x00000010u;
   // @@protoc_insertion_point(field_set:example.Example.i32)
 }
 inline ::int32_t Example::_internal_i32() const {
@@ -505,7 +780,7 @@ inline void Example::_internal_set_i32(::int32_t value) {
 inline void Example::clear_i64() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.i64_ = ::int64_t{0};
-  _impl_._has_bits_[0] &= ~0x00000004u;
+  _impl_._has_bits_[0] &= ~0x00000008u;
 }
 inline ::int64_t Example::i64() const {
   // @@protoc_insertion_point(field_get:example.Example.i64)
@@ -513,7 +788,7 @@ inline ::int64_t Example::i64() const {
 }
 inline void Example::set_i64(::int64_t value) {
   _internal_set_i64(value);
-  _impl_._has_bits_[0] |= 0x00000004u;
+  _impl_._has_bits_[0] |= 0x00000008u;
   // @@protoc_insertion_point(field_set:example.Example.i64)
 }
 inline ::int64_t Example::_internal_i64() const {
@@ -529,7 +804,7 @@ inline void Example::_internal_set_i64(::int64_t value) {
 inline void Example::clear_ui32() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.ui32_ = 0u;
-  _impl_._has_bits_[0] &= ~0x00000010u;
+  _impl_._has_bits_[0] &= ~0x00000020u;
 }
 inline ::uint32_t Example::ui32() const {
   // @@protoc_insertion_point(field_get:example.Example.ui32)
@@ -537,7 +812,7 @@ inline ::uint32_t Example::ui32() const {
 }
 inline void Example::set_ui32(::uint32_t value) {
   _internal_set_ui32(value);
-  _impl_._has_bits_[0] |= 0x00000010u;
+  _impl_._has_bits_[0] |= 0x00000020u;
   // @@protoc_insertion_point(field_set:example.Example.ui32)
 }
 inline ::uint32_t Example::_internal_ui32() const {
@@ -553,7 +828,7 @@ inline void Example::_internal_set_ui32(::uint32_t value) {
 inline void Example::clear_ui64() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.ui64_ = ::uint64_t{0u};
-  _impl_._has_bits_[0] &= ~0x00000020u;
+  _impl_._has_bits_[0] &= ~0x00000040u;
 }
 inline ::uint64_t Example::ui64() const {
   // @@protoc_insertion_point(field_get:example.Example.ui64)
@@ -561,7 +836,7 @@ inline ::uint64_t Example::ui64() const {
 }
 inline void Example::set_ui64(::uint64_t value) {
   _internal_set_ui64(value);
-  _impl_._has_bits_[0] |= 0x00000020u;
+  _impl_._has_bits_[0] |= 0x00000040u;
   // @@protoc_insertion_point(field_set:example.Example.ui64)
 }
 inline ::uint64_t Example::_internal_ui64() const {
@@ -577,7 +852,7 @@ inline void Example::_internal_set_ui64(::uint64_t value) {
 inline void Example::clear_fi32() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.fi32_ = 0u;
-  _impl_._has_bits_[0] &= ~0x00000080u;
+  _impl_._has_bits_[0] &= ~0x00000100u;
 }
 inline ::uint32_t Example::fi32() const {
   // @@protoc_insertion_point(field_get:example.Example.fi32)
@@ -585,7 +860,7 @@ inline ::uint32_t Example::fi32() const {
 }
 inline void Example::set_fi32(::uint32_t value) {
   _internal_set_fi32(value);
-  _impl_._has_bits_[0] |= 0x00000080u;
+  _impl_._has_bits_[0] |= 0x00000100u;
   // @@protoc_insertion_point(field_set:example.Example.fi32)
 }
 inline ::uint32_t Example::_internal_fi32() const {
@@ -601,7 +876,7 @@ inline void Example::_internal_set_fi32(::uint32_t value) {
 inline void Example::clear_fi64() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.fi64_ = ::uint64_t{0u};
-  _impl_._has_bits_[0] &= ~0x00000040u;
+  _impl_._has_bits_[0] &= ~0x00000080u;
 }
 inline ::uint64_t Example::fi64() const {
   // @@protoc_insertion_point(field_get:example.Example.fi64)
@@ -609,7 +884,7 @@ inline ::uint64_t Example::fi64() const {
 }
 inline void Example::set_fi64(::uint64_t value) {
   _internal_set_fi64(value);
-  _impl_._has_bits_[0] |= 0x00000040u;
+  _impl_._has_bits_[0] |= 0x00000080u;
   // @@protoc_insertion_point(field_set:example.Example.fi64)
 }
 inline ::uint64_t Example::_internal_fi64() const {
@@ -625,7 +900,7 @@ inline void Example::_internal_set_fi64(::uint64_t value) {
 inline void Example::clear_sfi32() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.sfi32_ = 0;
-  _impl_._has_bits_[0] &= ~0x00000100u;
+  _impl_._has_bits_[0] &= ~0x00000200u;
 }
 inline ::int32_t Example::sfi32() const {
   // @@protoc_insertion_point(field_get:example.Example.sfi32)
@@ -633,7 +908,7 @@ inline ::int32_t Example::sfi32() const {
 }
 inline void Example::set_sfi32(::int32_t value) {
   _internal_set_sfi32(value);
-  _impl_._has_bits_[0] |= 0x00000100u;
+  _impl_._has_bits_[0] |= 0x00000200u;
   // @@protoc_insertion_point(field_set:example.Example.sfi32)
 }
 inline ::int32_t Example::_internal_sfi32() const {
@@ -649,7 +924,7 @@ inline void Example::_internal_set_sfi32(::int32_t value) {
 inline void Example::clear_sfi64() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.sfi64_ = ::int64_t{0};
-  _impl_._has_bits_[0] &= ~0x00000200u;
+  _impl_._has_bits_[0] &= ~0x00000400u;
 }
 inline ::int64_t Example::sfi64() const {
   // @@protoc_insertion_point(field_get:example.Example.sfi64)
@@ -657,7 +932,7 @@ inline ::int64_t Example::sfi64() const {
 }
 inline void Example::set_sfi64(::int64_t value) {
   _internal_set_sfi64(value);
-  _impl_._has_bits_[0] |= 0x00000200u;
+  _impl_._has_bits_[0] |= 0x00000400u;
   // @@protoc_insertion_point(field_set:example.Example.sfi64)
 }
 inline ::int64_t Example::_internal_sfi64() const {
@@ -673,7 +948,7 @@ inline void Example::_internal_set_sfi64(::int64_t value) {
 inline void Example::clear_f32() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.f32_ = 0;
-  _impl_._has_bits_[0] &= ~0x00000800u;
+  _impl_._has_bits_[0] &= ~0x00001000u;
 }
 inline float Example::f32() const {
   // @@protoc_insertion_point(field_get:example.Example.f32)
@@ -681,7 +956,7 @@ inline float Example::f32() const {
 }
 inline void Example::set_f32(float value) {
   _internal_set_f32(value);
-  _impl_._has_bits_[0] |= 0x00000800u;
+  _impl_._has_bits_[0] |= 0x00001000u;
   // @@protoc_insertion_point(field_set:example.Example.f32)
 }
 inline float Example::_internal_f32() const {
@@ -697,7 +972,7 @@ inline void Example::_internal_set_f32(float value) {
 inline void Example::clear_f64() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.f64_ = 0;
-  _impl_._has_bits_[0] &= ~0x00000400u;
+  _impl_._has_bits_[0] &= ~0x00000800u;
 }
 inline double Example::f64() const {
   // @@protoc_insertion_point(field_get:example.Example.f64)
@@ -705,7 +980,7 @@ inline double Example::f64() const {
 }
 inline void Example::set_f64(double value) {
   _internal_set_f64(value);
-  _impl_._has_bits_[0] |= 0x00000400u;
+  _impl_._has_bits_[0] |= 0x00000800u;
   // @@protoc_insertion_point(field_set:example.Example.f64)
 }
 inline double Example::_internal_f64() const {
@@ -721,7 +996,7 @@ inline void Example::_internal_set_f64(double value) {
 inline void Example::clear_b() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.b_ = false;
-  _impl_._has_bits_[0] &= ~0x00001000u;
+  _impl_._has_bits_[0] &= ~0x00002000u;
 }
 inline bool Example::b() const {
   // @@protoc_insertion_point(field_get:example.Example.b)
@@ -729,7 +1004,7 @@ inline bool Example::b() const {
 }
 inline void Example::set_b(bool value) {
   _internal_set_b(value);
-  _impl_._has_bits_[0] |= 0x00001000u;
+  _impl_._has_bits_[0] |= 0x00002000u;
   // @@protoc_insertion_point(field_set:example.Example.b)
 }
 inline bool Example::_internal_b() const {
@@ -804,6 +1079,104 @@ inline void Example::set_allocated_bin(std::string* PROTOBUF_NULLABLE value) {
     _impl_.bin_.Set("", GetArena());
   }
   // @@protoc_insertion_point(field_set_allocated:example.Example.bin)
+}
+
+// .example.Example.Nested nested = 14;
+inline bool Example::has_nested() const {
+  bool value = (_impl_._has_bits_[0] & 0x00000004u) != 0;
+  PROTOBUF_ASSUME(!value || _impl_.nested_ != nullptr);
+  return value;
+}
+inline void Example::clear_nested() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.nested_ != nullptr) _impl_.nested_->Clear();
+  _impl_._has_bits_[0] &= ~0x00000004u;
+}
+inline const ::example::Example_Nested& Example::_internal_nested() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  const ::example::Example_Nested* p = _impl_.nested_;
+  return p != nullptr ? *p : reinterpret_cast<const ::example::Example_Nested&>(::example::_Example_Nested_default_instance_);
+}
+inline const ::example::Example_Nested& Example::nested() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:example.Example.nested)
+  return _internal_nested();
+}
+inline void Example::unsafe_arena_set_allocated_nested(
+    ::example::Example_Nested* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (GetArena() == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.nested_);
+  }
+  _impl_.nested_ = reinterpret_cast<::example::Example_Nested*>(value);
+  if (value != nullptr) {
+    _impl_._has_bits_[0] |= 0x00000004u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000004u;
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:example.Example.nested)
+}
+inline ::example::Example_Nested* PROTOBUF_NULLABLE Example::release_nested() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+
+  _impl_._has_bits_[0] &= ~0x00000004u;
+  ::example::Example_Nested* released = _impl_.nested_;
+  _impl_.nested_ = nullptr;
+  if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
+    auto* old = reinterpret_cast<::google::protobuf::MessageLite*>(released);
+    released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    if (GetArena() == nullptr) {
+      delete old;
+    }
+  } else {
+    if (GetArena() != nullptr) {
+      released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    }
+  }
+  return released;
+}
+inline ::example::Example_Nested* PROTOBUF_NULLABLE Example::unsafe_arena_release_nested() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:example.Example.nested)
+
+  _impl_._has_bits_[0] &= ~0x00000004u;
+  ::example::Example_Nested* temp = _impl_.nested_;
+  _impl_.nested_ = nullptr;
+  return temp;
+}
+inline ::example::Example_Nested* PROTOBUF_NONNULL Example::_internal_mutable_nested() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.nested_ == nullptr) {
+    auto* p = ::google::protobuf::MessageLite::DefaultConstruct<::example::Example_Nested>(GetArena());
+    _impl_.nested_ = reinterpret_cast<::example::Example_Nested*>(p);
+  }
+  return _impl_.nested_;
+}
+inline ::example::Example_Nested* PROTOBUF_NONNULL Example::mutable_nested()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  _impl_._has_bits_[0] |= 0x00000004u;
+  ::example::Example_Nested* _msg = _internal_mutable_nested();
+  // @@protoc_insertion_point(field_mutable:example.Example.nested)
+  return _msg;
+}
+inline void Example::set_allocated_nested(::example::Example_Nested* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (message_arena == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.nested_);
+  }
+
+  if (value != nullptr) {
+    ::google::protobuf::Arena* submessage_arena = value->GetArena();
+    if (message_arena != submessage_arena) {
+      value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
+    }
+    _impl_._has_bits_[0] |= 0x00000004u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000004u;
+  }
+
+  _impl_.nested_ = reinterpret_cast<::example::Example_Nested*>(value);
+  // @@protoc_insertion_point(field_set_allocated:example.Example.nested)
 }
 
 #ifdef __GNUC__

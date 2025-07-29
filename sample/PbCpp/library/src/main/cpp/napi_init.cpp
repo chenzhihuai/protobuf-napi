@@ -13,6 +13,7 @@ static napi_value Init(napi_env env, napi_value exports) {
 //    napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc);
 //    Example::Init(env, exports);
     example::Example_Stub::Init(env, exports);
+    example::Example_Nested_Stub::Init(env, exports);
     return exports;
 }
 EXTERN_C_END

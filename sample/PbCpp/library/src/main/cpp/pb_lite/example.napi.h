@@ -11,13 +11,14 @@ public:
     ~Example_Stub() = default;
 
     static napi_value Init(napi_env env, napi_value exports);
-
-private:
-    static napi_ref ctorRef;
-    static napi_value New(napi_env env, napi_callback_info info);
     static void Finalizer(napi_env env, void *data, void *hint) {
         delete reinterpret_cast<example::Example *>(data);
     }
+
+    static napi_ref ctorRef;
+
+private:
+    static napi_value New(napi_env env, napi_callback_info info);
     static napi_value ToBinary(napi_env env, napi_callback_info info);
     static napi_value FromBinary(napi_env env, napi_callback_info info);
 
@@ -60,7 +61,31 @@ private:
     static napi_value GetBin(napi_env env, napi_callback_info info);
     static napi_value SetBin(napi_env env, napi_callback_info info);
 
+    static napi_value GetNested(napi_env env, napi_callback_info info);
+    static napi_value SetNested(napi_env env, napi_callback_info info);
+
 }; // class Example_Stub
+class Example_Nested_Stub {
+public:
+    Example_Nested_Stub() = delete;
+    ~Example_Nested_Stub() = default;
+
+    static napi_value Init(napi_env env, napi_value exports);
+    static void Finalizer(napi_env env, void *data, void *hint) {
+        delete reinterpret_cast<example::Example_Nested *>(data);
+    }
+
+    static napi_ref ctorRef;
+
+private:
+    static napi_value New(napi_env env, napi_callback_info info);
+    static napi_value ToBinary(napi_env env, napi_callback_info info);
+    static napi_value FromBinary(napi_env env, napi_callback_info info);
+
+    static napi_value GetName(napi_env env, napi_callback_info info);
+    static napi_value SetName(napi_env env, napi_callback_info info);
+
+}; // class Example_Nested_Stub
 
 // TODO(user): 根据文件级选项生成代码
 } // namespace example

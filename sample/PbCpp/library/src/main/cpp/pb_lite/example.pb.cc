@@ -23,6 +23,33 @@ namespace _pbi = ::google::protobuf::internal;
 namespace _fl = ::google::protobuf::internal::field_layout;
 namespace example {
 
+inline constexpr Example_Nested::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        name_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()) {}
+
+template <typename>
+PROTOBUF_CONSTEXPR Example_Nested::Example_Nested(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::MessageLite(Example_Nested_class_data_.base()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::MessageLite(),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(::_pbi::ConstantInitialized()) {
+}
+struct Example_NestedDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR Example_NestedDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~Example_NestedDefaultTypeInternal() {}
+  union {
+    Example_Nested _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 Example_NestedDefaultTypeInternal _Example_Nested_default_instance_;
+
 inline constexpr Example::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
@@ -32,6 +59,7 @@ inline constexpr Example::Impl_::Impl_(
         bin_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
+        nested_{nullptr},
         i64_{::int64_t{0}},
         i32_{0},
         ui32_{0u},
@@ -65,6 +93,264 @@ PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 ExampleDefaultTypeInternal _Example_default_instance_;
 }  // namespace example
 namespace example {
+// ===================================================================
+
+class Example_Nested::_Internal {
+ public:
+  using HasBits =
+      decltype(std::declval<Example_Nested>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(Example_Nested, _impl_._has_bits_);
+};
+
+Example_Nested::Example_Nested(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::MessageLite(arena, Example_Nested_class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::MessageLite(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:example.Example.Nested)
+}
+PROTOBUF_NDEBUG_INLINE Example_Nested::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+    const ::example::Example_Nested& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        name_(arena, from.name_) {}
+
+Example_Nested::Example_Nested(
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
+    const Example_Nested& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::MessageLite(arena, Example_Nested_class_data_.base()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::MessageLite(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  Example_Nested* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<std::string>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+
+  // @@protoc_insertion_point(copy_constructor:example.Example.Nested)
+}
+PROTOBUF_NDEBUG_INLINE Example_Nested::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+      : _cached_size_{0},
+        name_(arena) {}
+
+inline void Example_Nested::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+}
+Example_Nested::~Example_Nested() {
+  // @@protoc_insertion_point(destructor:example.Example.Nested)
+  SharedDtor(*this);
+}
+inline void Example_Nested::SharedDtor(MessageLite& self) {
+  Example_Nested& this_ = static_cast<Example_Nested&>(self);
+  this_._internal_metadata_.Delete<std::string>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.name_.Destroy();
+  this_._impl_.~Impl_();
+}
+
+inline void* PROTOBUF_NONNULL Example_Nested::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) Example_Nested(arena);
+}
+constexpr auto Example_Nested::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(Example_Nested),
+                                            alignof(Example_Nested));
+}
+constexpr auto Example_Nested::InternalGenerateClassData_() {
+  return ::google::protobuf::internal::ClassDataLite<23>{
+      {
+          &_Example_Nested_default_instance_._instance,
+          &_table_.header,
+          nullptr,  // OnDemandRegisterArenaDtor
+          nullptr,  // IsInitialized
+          &Example_Nested::MergeImpl,
+          ::google::protobuf::MessageLite::GetNewImpl<Example_Nested>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &Example_Nested::SharedDtor,
+          ::google::protobuf::MessageLite::GetClearImpl<Example_Nested>(), &Example_Nested::ByteSizeLong,
+              &Example_Nested::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(Example_Nested, _impl_._cached_size_),
+          true,
+      },
+      "example.Example.Nested",
+  };
+}
+
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::google::protobuf::internal::ClassDataLite<23> Example_Nested_class_data_ =
+    Example_Nested::InternalGenerateClassData_();
+
+const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL Example_Nested::GetClassData() const {
+  return Example_Nested_class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<0, 1, 0, 35, 2>
+Example_Nested::_table_ = {
+  {
+    PROTOBUF_FIELD_OFFSET(Example_Nested, _impl_._has_bits_),
+    0, // no _extensions_
+    1, 0,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967294,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    1,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    Example_Nested_class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::GenericFallbackLite,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::example::Example_Nested>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // string name = 1;
+    {::_pbi::TcParser::FastUS1,
+     {10, 0, 0, PROTOBUF_FIELD_OFFSET(Example_Nested, _impl_.name_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // string name = 1;
+    {PROTOBUF_FIELD_OFFSET(Example_Nested, _impl_.name_), _Internal::kHasBitsOffset + 0, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+  }},
+  // no aux_entries
+  {{
+    "\26\4\0\0\0\0\0\0"
+    "example.Example.Nested"
+    "name"
+  }},
+};
+PROTOBUF_NOINLINE void Example_Nested::Clear() {
+// @@protoc_insertion_point(message_clear_start:example.Example.Nested)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if ((cached_has_bits & 0x00000001u) != 0) {
+    _impl_.name_.ClearNonDefaultToEmpty();
+  }
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<std::string>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::uint8_t* PROTOBUF_NONNULL Example_Nested::_InternalSerialize(
+    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
+  const Example_Nested& this_ = static_cast<const Example_Nested&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::uint8_t* PROTOBUF_NONNULL Example_Nested::_InternalSerialize(
+    ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+  const Example_Nested& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(serialize_to_array_start:example.Example.Nested)
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  // string name = 1;
+  if ((this_._impl_._has_bits_[0] & 0x00000001u) != 0) {
+    if (!this_._internal_name().empty()) {
+      const std::string& _s = this_._internal_name();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "example.Example.Nested.name");
+      target = stream->WriteStringMaybeAliased(1, _s, target);
+    }
+  }
+
+  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+    target = stream->WriteRaw(
+        this_._internal_metadata_.unknown_fields<std::string>(::google::protobuf::internal::GetEmptyString).data(),
+        static_cast<int>(this_._internal_metadata_.unknown_fields<std::string>(::google::protobuf::internal::GetEmptyString).size()), target);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:example.Example.Nested)
+  return target;
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::size_t Example_Nested::ByteSizeLong(const MessageLite& base) {
+  const Example_Nested& this_ = static_cast<const Example_Nested&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::size_t Example_Nested::ByteSizeLong() const {
+  const Example_Nested& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(message_byte_size_start:example.Example.Nested)
+  ::size_t total_size = 0;
+
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void)cached_has_bits;
+
+   {
+    // string name = 1;
+    cached_has_bits = this_._impl_._has_bits_[0];
+    if ((cached_has_bits & 0x00000001u) != 0) {
+      if (!this_._internal_name().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_name());
+      }
+    }
+  }
+  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+    total_size += this_._internal_metadata_.unknown_fields<std::string>(::google::protobuf::internal::GetEmptyString).size();
+  }
+  this_._impl_._cached_size_.Set(::_pbi::ToCachedSize(total_size));
+  return total_size;
+}
+
+void Example_Nested::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
+  auto* const _this = static_cast<Example_Nested*>(&to_msg);
+  auto& from = static_cast<const Example_Nested&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:example.Example.Nested)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if ((cached_has_bits & 0x00000001u) != 0) {
+    if (!from._internal_name().empty()) {
+      _this->_internal_set_name(from._internal_name());
+    } else {
+      if (_this->_impl_.name_.IsDefault()) {
+        _this->_internal_set_name("");
+      }
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<std::string>(from._internal_metadata_);
+}
+
+void Example_Nested::CopyFrom(const Example_Nested& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:example.Example.Nested)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void Example_Nested::InternalSwap(Example_Nested* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
+  using std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
+}
+
 // ===================================================================
 
 class Example::_Internal {
@@ -106,6 +392,10 @@ Example::Example(
   _internal_metadata_.MergeFrom<std::string>(
       from._internal_metadata_);
   new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::uint32_t cached_has_bits = _impl_._has_bits_[0];
+  _impl_.nested_ = ((cached_has_bits & 0x00000004u) != 0)
+                ? ::google::protobuf::MessageLite::CopyConstruct(arena, *from._impl_.nested_)
+                : nullptr;
   ::memcpy(reinterpret_cast<char *>(&_impl_) +
                offsetof(Impl_, i64_),
            reinterpret_cast<const char *>(&from._impl_) +
@@ -126,10 +416,10 @@ PROTOBUF_NDEBUG_INLINE Example::Impl_::Impl_(
 inline void Example::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
   ::memset(reinterpret_cast<char *>(&_impl_) +
-               offsetof(Impl_, i64_),
+               offsetof(Impl_, nested_),
            0,
            offsetof(Impl_, b_) -
-               offsetof(Impl_, i64_) +
+               offsetof(Impl_, nested_) +
                sizeof(Impl_::b_));
 }
 Example::~Example() {
@@ -142,6 +432,7 @@ inline void Example::SharedDtor(MessageLite& self) {
   ABSL_DCHECK(this_.GetArena() == nullptr);
   this_._impl_.name_.Destroy();
   this_._impl_.bin_.Destroy();
+  delete this_._impl_.nested_;
   this_._impl_.~Impl_();
 }
 
@@ -184,18 +475,18 @@ const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL Example::GetClas
   return Example_class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<4, 13, 0, 36, 2>
+const ::_pbi::TcParseTable<4, 14, 1, 36, 2>
 Example::_table_ = {
   {
     PROTOBUF_FIELD_OFFSET(Example, _impl_._has_bits_),
     0, // no _extensions_
-    13, 120,  // max_field_number, fast_idx_mask
+    14, 120,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4294959104,  // skipmap
+    4294950912,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    13,  // num_field_entries
-    0,  // num_aux_entries
-    offsetof(decltype(_table_), field_names),  // no aux_entries
+    14,  // num_field_entries
+    1,  // num_aux_entries
+    offsetof(decltype(_table_), aux_entries),
     Example_class_data_.base(),
     nullptr,  // post_loop_handler
     ::_pbi::TcParser::GenericFallbackLite,  // fallback
@@ -209,41 +500,43 @@ Example::_table_ = {
      {10, 0, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.name_)}},
     // int32 i32 = 2;
     {::_pbi::TcParser::FastV32S1,
-     {16, 3, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.i32_)}},
+     {16, 4, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.i32_)}},
     // int64 i64 = 3;
     {::_pbi::TcParser::FastV64S1,
-     {24, 2, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.i64_)}},
+     {24, 3, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.i64_)}},
     // uint32 ui32 = 4;
     {::_pbi::TcParser::FastV32S1,
-     {32, 4, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.ui32_)}},
+     {32, 5, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.ui32_)}},
     // uint64 ui64 = 5;
     {::_pbi::TcParser::FastV64S1,
-     {40, 5, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.ui64_)}},
+     {40, 6, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.ui64_)}},
     // fixed32 fi32 = 6;
     {::_pbi::TcParser::FastF32S1,
-     {53, 7, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.fi32_)}},
+     {53, 8, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.fi32_)}},
     // fixed64 fi64 = 7;
     {::_pbi::TcParser::FastF64S1,
-     {57, 6, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.fi64_)}},
+     {57, 7, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.fi64_)}},
     // sfixed32 sfi32 = 8;
     {::_pbi::TcParser::FastF32S1,
-     {69, 8, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.sfi32_)}},
+     {69, 9, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.sfi32_)}},
     // sfixed64 sfi64 = 9;
     {::_pbi::TcParser::FastF64S1,
-     {73, 9, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.sfi64_)}},
+     {73, 10, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.sfi64_)}},
     // float f32 = 10;
     {::_pbi::TcParser::FastF32S1,
-     {85, 11, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.f32_)}},
+     {85, 12, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.f32_)}},
     // double f64 = 11;
     {::_pbi::TcParser::FastF64S1,
-     {89, 10, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.f64_)}},
+     {89, 11, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.f64_)}},
     // bool b = 12;
     {::_pbi::TcParser::FastV8S1,
-     {96, 12, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.b_)}},
+     {96, 13, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.b_)}},
     // bytes bin = 13;
     {::_pbi::TcParser::FastBS1,
      {106, 1, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.bin_)}},
-    {::_pbi::TcParser::MiniParse, {}},
+    // .example.Example.Nested nested = 14;
+    {::_pbi::TcParser::FastMtS1,
+     {114, 2, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.nested_)}},
     {::_pbi::TcParser::MiniParse, {}},
   }}, {{
     65535, 65535
@@ -252,43 +545,48 @@ Example::_table_ = {
     {PROTOBUF_FIELD_OFFSET(Example, _impl_.name_), _Internal::kHasBitsOffset + 0, 0,
     (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
     // int32 i32 = 2;
-    {PROTOBUF_FIELD_OFFSET(Example, _impl_.i32_), _Internal::kHasBitsOffset + 3, 0,
+    {PROTOBUF_FIELD_OFFSET(Example, _impl_.i32_), _Internal::kHasBitsOffset + 4, 0,
     (0 | ::_fl::kFcOptional | ::_fl::kInt32)},
     // int64 i64 = 3;
-    {PROTOBUF_FIELD_OFFSET(Example, _impl_.i64_), _Internal::kHasBitsOffset + 2, 0,
+    {PROTOBUF_FIELD_OFFSET(Example, _impl_.i64_), _Internal::kHasBitsOffset + 3, 0,
     (0 | ::_fl::kFcOptional | ::_fl::kInt64)},
     // uint32 ui32 = 4;
-    {PROTOBUF_FIELD_OFFSET(Example, _impl_.ui32_), _Internal::kHasBitsOffset + 4, 0,
+    {PROTOBUF_FIELD_OFFSET(Example, _impl_.ui32_), _Internal::kHasBitsOffset + 5, 0,
     (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     // uint64 ui64 = 5;
-    {PROTOBUF_FIELD_OFFSET(Example, _impl_.ui64_), _Internal::kHasBitsOffset + 5, 0,
+    {PROTOBUF_FIELD_OFFSET(Example, _impl_.ui64_), _Internal::kHasBitsOffset + 6, 0,
     (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     // fixed32 fi32 = 6;
-    {PROTOBUF_FIELD_OFFSET(Example, _impl_.fi32_), _Internal::kHasBitsOffset + 7, 0,
+    {PROTOBUF_FIELD_OFFSET(Example, _impl_.fi32_), _Internal::kHasBitsOffset + 8, 0,
     (0 | ::_fl::kFcOptional | ::_fl::kFixed32)},
     // fixed64 fi64 = 7;
-    {PROTOBUF_FIELD_OFFSET(Example, _impl_.fi64_), _Internal::kHasBitsOffset + 6, 0,
+    {PROTOBUF_FIELD_OFFSET(Example, _impl_.fi64_), _Internal::kHasBitsOffset + 7, 0,
     (0 | ::_fl::kFcOptional | ::_fl::kFixed64)},
     // sfixed32 sfi32 = 8;
-    {PROTOBUF_FIELD_OFFSET(Example, _impl_.sfi32_), _Internal::kHasBitsOffset + 8, 0,
+    {PROTOBUF_FIELD_OFFSET(Example, _impl_.sfi32_), _Internal::kHasBitsOffset + 9, 0,
     (0 | ::_fl::kFcOptional | ::_fl::kSFixed32)},
     // sfixed64 sfi64 = 9;
-    {PROTOBUF_FIELD_OFFSET(Example, _impl_.sfi64_), _Internal::kHasBitsOffset + 9, 0,
+    {PROTOBUF_FIELD_OFFSET(Example, _impl_.sfi64_), _Internal::kHasBitsOffset + 10, 0,
     (0 | ::_fl::kFcOptional | ::_fl::kSFixed64)},
     // float f32 = 10;
-    {PROTOBUF_FIELD_OFFSET(Example, _impl_.f32_), _Internal::kHasBitsOffset + 11, 0,
+    {PROTOBUF_FIELD_OFFSET(Example, _impl_.f32_), _Internal::kHasBitsOffset + 12, 0,
     (0 | ::_fl::kFcOptional | ::_fl::kFloat)},
     // double f64 = 11;
-    {PROTOBUF_FIELD_OFFSET(Example, _impl_.f64_), _Internal::kHasBitsOffset + 10, 0,
+    {PROTOBUF_FIELD_OFFSET(Example, _impl_.f64_), _Internal::kHasBitsOffset + 11, 0,
     (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
     // bool b = 12;
-    {PROTOBUF_FIELD_OFFSET(Example, _impl_.b_), _Internal::kHasBitsOffset + 12, 0,
+    {PROTOBUF_FIELD_OFFSET(Example, _impl_.b_), _Internal::kHasBitsOffset + 13, 0,
     (0 | ::_fl::kFcOptional | ::_fl::kBool)},
     // bytes bin = 13;
     {PROTOBUF_FIELD_OFFSET(Example, _impl_.bin_), _Internal::kHasBitsOffset + 1, 0,
     (0 | ::_fl::kFcOptional | ::_fl::kBytes | ::_fl::kRepAString)},
+    // .example.Example.Nested nested = 14;
+    {PROTOBUF_FIELD_OFFSET(Example, _impl_.nested_), _Internal::kHasBitsOffset + 2, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
   }},
-  // no aux_entries
+  {{
+      {::_pbi::TcParser::GetTable<::example::Example_Nested>()},
+  }},
   {{
     "\17\4\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
     "example.Example"
@@ -303,23 +601,27 @@ PROTOBUF_NOINLINE void Example::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if ((cached_has_bits & 0x00000003u) != 0) {
+  if ((cached_has_bits & 0x00000007u) != 0) {
     if ((cached_has_bits & 0x00000001u) != 0) {
       _impl_.name_.ClearNonDefaultToEmpty();
     }
     if ((cached_has_bits & 0x00000002u) != 0) {
       _impl_.bin_.ClearNonDefaultToEmpty();
     }
+    if ((cached_has_bits & 0x00000004u) != 0) {
+      ABSL_DCHECK(_impl_.nested_ != nullptr);
+      _impl_.nested_->Clear();
+    }
   }
-  if ((cached_has_bits & 0x000000fcu) != 0) {
+  if ((cached_has_bits & 0x000000f8u) != 0) {
     ::memset(&_impl_.i64_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.fi32_) -
-        reinterpret_cast<char*>(&_impl_.i64_)) + sizeof(_impl_.fi32_));
+        reinterpret_cast<char*>(&_impl_.fi64_) -
+        reinterpret_cast<char*>(&_impl_.i64_)) + sizeof(_impl_.fi64_));
   }
-  if ((cached_has_bits & 0x00001f00u) != 0) {
-    ::memset(&_impl_.sfi32_, 0, static_cast<::size_t>(
+  if ((cached_has_bits & 0x00003f00u) != 0) {
+    ::memset(&_impl_.fi32_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.b_) -
-        reinterpret_cast<char*>(&_impl_.sfi32_)) + sizeof(_impl_.b_));
+        reinterpret_cast<char*>(&_impl_.fi32_)) + sizeof(_impl_.b_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<std::string>();
@@ -351,7 +653,7 @@ PROTOBUF_NOINLINE void Example::Clear() {
   }
 
   // int32 i32 = 2;
-  if ((this_._impl_._has_bits_[0] & 0x00000008u) != 0) {
+  if ((this_._impl_._has_bits_[0] & 0x00000010u) != 0) {
     if (this_._internal_i32() != 0) {
       target =
           ::google::protobuf::internal::WireFormatLite::WriteInt32ToArrayWithField<2>(
@@ -360,7 +662,7 @@ PROTOBUF_NOINLINE void Example::Clear() {
   }
 
   // int64 i64 = 3;
-  if ((this_._impl_._has_bits_[0] & 0x00000004u) != 0) {
+  if ((this_._impl_._has_bits_[0] & 0x00000008u) != 0) {
     if (this_._internal_i64() != 0) {
       target =
           ::google::protobuf::internal::WireFormatLite::WriteInt64ToArrayWithField<3>(
@@ -369,7 +671,7 @@ PROTOBUF_NOINLINE void Example::Clear() {
   }
 
   // uint32 ui32 = 4;
-  if ((this_._impl_._has_bits_[0] & 0x00000010u) != 0) {
+  if ((this_._impl_._has_bits_[0] & 0x00000020u) != 0) {
     if (this_._internal_ui32() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -378,7 +680,7 @@ PROTOBUF_NOINLINE void Example::Clear() {
   }
 
   // uint64 ui64 = 5;
-  if ((this_._impl_._has_bits_[0] & 0x00000020u) != 0) {
+  if ((this_._impl_._has_bits_[0] & 0x00000040u) != 0) {
     if (this_._internal_ui64() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -387,7 +689,7 @@ PROTOBUF_NOINLINE void Example::Clear() {
   }
 
   // fixed32 fi32 = 6;
-  if ((this_._impl_._has_bits_[0] & 0x00000080u) != 0) {
+  if ((this_._impl_._has_bits_[0] & 0x00000100u) != 0) {
     if (this_._internal_fi32() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteFixed32ToArray(
@@ -396,7 +698,7 @@ PROTOBUF_NOINLINE void Example::Clear() {
   }
 
   // fixed64 fi64 = 7;
-  if ((this_._impl_._has_bits_[0] & 0x00000040u) != 0) {
+  if ((this_._impl_._has_bits_[0] & 0x00000080u) != 0) {
     if (this_._internal_fi64() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteFixed64ToArray(
@@ -405,7 +707,7 @@ PROTOBUF_NOINLINE void Example::Clear() {
   }
 
   // sfixed32 sfi32 = 8;
-  if ((this_._impl_._has_bits_[0] & 0x00000100u) != 0) {
+  if ((this_._impl_._has_bits_[0] & 0x00000200u) != 0) {
     if (this_._internal_sfi32() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteSFixed32ToArray(
@@ -414,7 +716,7 @@ PROTOBUF_NOINLINE void Example::Clear() {
   }
 
   // sfixed64 sfi64 = 9;
-  if ((this_._impl_._has_bits_[0] & 0x00000200u) != 0) {
+  if ((this_._impl_._has_bits_[0] & 0x00000400u) != 0) {
     if (this_._internal_sfi64() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteSFixed64ToArray(
@@ -423,7 +725,7 @@ PROTOBUF_NOINLINE void Example::Clear() {
   }
 
   // float f32 = 10;
-  if ((this_._impl_._has_bits_[0] & 0x00000800u) != 0) {
+  if ((this_._impl_._has_bits_[0] & 0x00001000u) != 0) {
     if (::absl::bit_cast<::uint32_t>(this_._internal_f32()) != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteFloatToArray(
@@ -432,7 +734,7 @@ PROTOBUF_NOINLINE void Example::Clear() {
   }
 
   // double f64 = 11;
-  if ((this_._impl_._has_bits_[0] & 0x00000400u) != 0) {
+  if ((this_._impl_._has_bits_[0] & 0x00000800u) != 0) {
     if (::absl::bit_cast<::uint64_t>(this_._internal_f64()) != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteDoubleToArray(
@@ -441,7 +743,7 @@ PROTOBUF_NOINLINE void Example::Clear() {
   }
 
   // bool b = 12;
-  if ((this_._impl_._has_bits_[0] & 0x00001000u) != 0) {
+  if ((this_._impl_._has_bits_[0] & 0x00002000u) != 0) {
     if (this_._internal_b() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -455,6 +757,14 @@ PROTOBUF_NOINLINE void Example::Clear() {
       const std::string& _s = this_._internal_bin();
       target = stream->WriteBytesMaybeAliased(13, _s, target);
     }
+  }
+
+  cached_has_bits = this_._impl_._has_bits_[0];
+  // .example.Example.Nested nested = 14;
+  if ((cached_has_bits & 0x00000004u) != 0) {
+    target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+        14, *this_._impl_.nested_, this_._impl_.nested_->GetCachedSize(), target,
+        stream);
   }
 
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
@@ -497,74 +807,79 @@ PROTOBUF_NOINLINE void Example::Clear() {
                                         this_._internal_bin());
       }
     }
-    // int64 i64 = 3;
+    // .example.Example.Nested nested = 14;
     if ((cached_has_bits & 0x00000004u) != 0) {
+      total_size += 1 +
+                    ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.nested_);
+    }
+    // int64 i64 = 3;
+    if ((cached_has_bits & 0x00000008u) != 0) {
       if (this_._internal_i64() != 0) {
         total_size += ::_pbi::WireFormatLite::Int64SizePlusOne(
             this_._internal_i64());
       }
     }
     // int32 i32 = 2;
-    if ((cached_has_bits & 0x00000008u) != 0) {
+    if ((cached_has_bits & 0x00000010u) != 0) {
       if (this_._internal_i32() != 0) {
         total_size += ::_pbi::WireFormatLite::Int32SizePlusOne(
             this_._internal_i32());
       }
     }
     // uint32 ui32 = 4;
-    if ((cached_has_bits & 0x00000010u) != 0) {
+    if ((cached_has_bits & 0x00000020u) != 0) {
       if (this_._internal_ui32() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_ui32());
       }
     }
     // uint64 ui64 = 5;
-    if ((cached_has_bits & 0x00000020u) != 0) {
+    if ((cached_has_bits & 0x00000040u) != 0) {
       if (this_._internal_ui64() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_ui64());
       }
     }
     // fixed64 fi64 = 7;
-    if ((cached_has_bits & 0x00000040u) != 0) {
+    if ((cached_has_bits & 0x00000080u) != 0) {
       if (this_._internal_fi64() != 0) {
         total_size += 9;
       }
     }
+  }
+  if ((cached_has_bits & 0x00003f00u) != 0) {
     // fixed32 fi32 = 6;
-    if ((cached_has_bits & 0x00000080u) != 0) {
+    if ((cached_has_bits & 0x00000100u) != 0) {
       if (this_._internal_fi32() != 0) {
         total_size += 5;
       }
     }
-  }
-  if ((cached_has_bits & 0x00001f00u) != 0) {
     // sfixed32 sfi32 = 8;
-    if ((cached_has_bits & 0x00000100u) != 0) {
+    if ((cached_has_bits & 0x00000200u) != 0) {
       if (this_._internal_sfi32() != 0) {
         total_size += 5;
       }
     }
     // sfixed64 sfi64 = 9;
-    if ((cached_has_bits & 0x00000200u) != 0) {
+    if ((cached_has_bits & 0x00000400u) != 0) {
       if (this_._internal_sfi64() != 0) {
         total_size += 9;
       }
     }
     // double f64 = 11;
-    if ((cached_has_bits & 0x00000400u) != 0) {
+    if ((cached_has_bits & 0x00000800u) != 0) {
       if (::absl::bit_cast<::uint64_t>(this_._internal_f64()) != 0) {
         total_size += 9;
       }
     }
     // float f32 = 10;
-    if ((cached_has_bits & 0x00000800u) != 0) {
+    if ((cached_has_bits & 0x00001000u) != 0) {
       if (::absl::bit_cast<::uint32_t>(this_._internal_f32()) != 0) {
         total_size += 5;
       }
     }
     // bool b = 12;
-    if ((cached_has_bits & 0x00001000u) != 0) {
+    if ((cached_has_bits & 0x00002000u) != 0) {
       if (this_._internal_b() != 0) {
         total_size += 2;
       }
@@ -580,6 +895,7 @@ PROTOBUF_NOINLINE void Example::Clear() {
 void Example::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
   auto* const _this = static_cast<Example*>(&to_msg);
   auto& from = static_cast<const Example&>(from_msg);
+  ::google::protobuf::Arena* arena = _this->GetArena();
   // @@protoc_insertion_point(class_specific_merge_from_start:example.Example)
   ABSL_DCHECK_NE(&from, _this);
   ::uint32_t cached_has_bits = 0;
@@ -606,58 +922,66 @@ void Example::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google:
       }
     }
     if ((cached_has_bits & 0x00000004u) != 0) {
+      ABSL_DCHECK(from._impl_.nested_ != nullptr);
+      if (_this->_impl_.nested_ == nullptr) {
+        _this->_impl_.nested_ = ::google::protobuf::MessageLite::CopyConstruct(arena, *from._impl_.nested_);
+      } else {
+        _this->_impl_.nested_->MergeFrom(*from._impl_.nested_);
+      }
+    }
+    if ((cached_has_bits & 0x00000008u) != 0) {
       if (from._internal_i64() != 0) {
         _this->_impl_.i64_ = from._impl_.i64_;
       }
     }
-    if ((cached_has_bits & 0x00000008u) != 0) {
+    if ((cached_has_bits & 0x00000010u) != 0) {
       if (from._internal_i32() != 0) {
         _this->_impl_.i32_ = from._impl_.i32_;
       }
     }
-    if ((cached_has_bits & 0x00000010u) != 0) {
+    if ((cached_has_bits & 0x00000020u) != 0) {
       if (from._internal_ui32() != 0) {
         _this->_impl_.ui32_ = from._impl_.ui32_;
       }
     }
-    if ((cached_has_bits & 0x00000020u) != 0) {
+    if ((cached_has_bits & 0x00000040u) != 0) {
       if (from._internal_ui64() != 0) {
         _this->_impl_.ui64_ = from._impl_.ui64_;
       }
     }
-    if ((cached_has_bits & 0x00000040u) != 0) {
+    if ((cached_has_bits & 0x00000080u) != 0) {
       if (from._internal_fi64() != 0) {
         _this->_impl_.fi64_ = from._impl_.fi64_;
       }
     }
-    if ((cached_has_bits & 0x00000080u) != 0) {
+  }
+  if ((cached_has_bits & 0x00003f00u) != 0) {
+    if ((cached_has_bits & 0x00000100u) != 0) {
       if (from._internal_fi32() != 0) {
         _this->_impl_.fi32_ = from._impl_.fi32_;
       }
     }
-  }
-  if ((cached_has_bits & 0x00001f00u) != 0) {
-    if ((cached_has_bits & 0x00000100u) != 0) {
+    if ((cached_has_bits & 0x00000200u) != 0) {
       if (from._internal_sfi32() != 0) {
         _this->_impl_.sfi32_ = from._impl_.sfi32_;
       }
     }
-    if ((cached_has_bits & 0x00000200u) != 0) {
+    if ((cached_has_bits & 0x00000400u) != 0) {
       if (from._internal_sfi64() != 0) {
         _this->_impl_.sfi64_ = from._impl_.sfi64_;
       }
     }
-    if ((cached_has_bits & 0x00000400u) != 0) {
+    if ((cached_has_bits & 0x00000800u) != 0) {
       if (::absl::bit_cast<::uint64_t>(from._internal_f64()) != 0) {
         _this->_impl_.f64_ = from._impl_.f64_;
       }
     }
-    if ((cached_has_bits & 0x00000800u) != 0) {
+    if ((cached_has_bits & 0x00001000u) != 0) {
       if (::absl::bit_cast<::uint32_t>(from._internal_f32()) != 0) {
         _this->_impl_.f32_ = from._impl_.f32_;
       }
     }
-    if ((cached_has_bits & 0x00001000u) != 0) {
+    if ((cached_has_bits & 0x00002000u) != 0) {
       if (from._internal_b() != 0) {
         _this->_impl_.b_ = from._impl_.b_;
       }
@@ -686,9 +1010,9 @@ void Example::InternalSwap(Example* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(Example, _impl_.b_)
       + sizeof(Example::_impl_.b_)
-      - PROTOBUF_FIELD_OFFSET(Example, _impl_.i64_)>(
-          reinterpret_cast<char*>(&_impl_.i64_),
-          reinterpret_cast<char*>(&other->_impl_.i64_));
+      - PROTOBUF_FIELD_OFFSET(Example, _impl_.nested_)>(
+          reinterpret_cast<char*>(&_impl_.nested_),
+          reinterpret_cast<char*>(&other->_impl_.nested_));
 }
 
 // @@protoc_insertion_point(namespace_scope)

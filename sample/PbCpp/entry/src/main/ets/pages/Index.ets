@@ -1,13 +1,14 @@
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Example } from 'library';
 import systemDateTime from '@ohos.systemDateTime';
+import { Example_Nested } from 'library';
 
 @Entry
 @Component
 struct Index {
   @State message: string = 'Hello World';
   @State fontSize: string = "50fp";
-  randomStr: string = generateRandomString(10000000);
+  randomStr: string = "generateRandomString(10000000)";
 
   build() {
     RelativeContainer() {
@@ -22,9 +23,10 @@ struct Index {
         .onClick(() => {
           hilog.warn(0, "XXX", "....1");
           let start = systemDateTime.getTime(true);
+          let nested = new Example_Nested("Alice");
           let example =
             new Example(this.randomStr, 9, 99n, 999, 9999n, 99999, 999999n, 9999999, 99999999n, 88.0, 888.0, true,
-              encodeStringToUint8Array(this.randomStr));
+              encodeStringToUint8Array(this.randomStr), nested);
           // hilog.warn(0, "XXX", "....2");
           let bin = example.toBinary();
           let binSize = bin.length;
@@ -32,15 +34,29 @@ struct Index {
           let temp = Example.fromBinary(bin);
           let end = systemDateTime.getTime(true);
           hilog.warn(0, "XXX", "....4");
-          if (temp.name === example.name && temp.i32 == example.i32 && temp.i64 == example.i64 &&
-            temp.ui32 == example.ui32 && temp.ui64 == example.ui64 && temp.fi32 == example.fi32 &&
-            temp.fi64 == example.fi64 && temp.sfi32 == example.sfi32 && temp.sfi64 == example.sfi64 &&
-            temp.b == example.b && areEqual(temp.bin!, example.bin!)) {
-            this.message = `ok, cost: ${(end - start).toLocaleString("en-US")}ns`;
+          this.message = `cost: ${(end - start).toLocaleString("en-US")}ns`;
+
+          if (
+            temp.name == example.name &&
+            temp.i32 == example.i32 &&
+            temp.i64 == example.i64 &&
+            temp.ui32 == example.ui32 &&
+            temp.ui64 == example.ui64 &&
+            temp.fi32 == example.fi32 &&
+            temp.fi64 == example.fi64 &&
+            temp.sfi32 == example.sfi32 &&
+            temp.sfi64 == example.sfi64 &&
+            temp.f32 == example.f32 &&
+            temp.f64 == example.f64 &&
+            temp.b == example.b &&
+            temp.nested?.name == example.nested?.name &&
+            areEqual(temp.bin!, example.bin!)
+          ) {
+            this.message += "\nok" + "\n" + temp.name + "\n" + example.nested?.name;
             hilog.warn(0, "XXX", "....5");
           } else {
             this.fontSize = "16fp";
-            this.message = `error
+            this.message += "\n" + `error
             bin=${bin}
             binSize=${binSize}
             temp.name=${temp.name}

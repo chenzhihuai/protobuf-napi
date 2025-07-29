@@ -12,6 +12,7 @@ export declare class Example {
   f64?: number;
   b?: boolean;
   bin?: Uint8Array;
+  nested?: Example_Nested;
   // tags: string[];
   // constructor(name: string, id: number, tags: string[]);
   constructor(
@@ -27,7 +28,16 @@ export declare class Example {
     f32?: number,
     f64?: number,
     b?: boolean,
-    bin?: Uint8Array);
+    bin?: Uint8Array,
+    nested?: Example_Nested,
+  );
+  toBinary: () => Uint8Array;
+  static fromBinary: (data: Uint8Array) => Example;
+}
+
+export declare class Example_Nested {
+  name?: string;
+  constructor(name?: string);
   toBinary: () => Uint8Array;
   static fromBinary: (data: Uint8Array) => Example;
 }

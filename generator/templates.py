@@ -38,13 +38,14 @@ public:
     ~{message_name}_Stub() = default;
 
     static napi_value Init(napi_env env, napi_value exports);
-
-private:
-    static napi_ref ctorRef;
-    static napi_value New(napi_env env, napi_callback_info info);
     static void Finalizer(napi_env env, void *data, void *hint) {{
         delete reinterpret_cast<{namespace}::{message_name} *>(data);
     }}
+
+    static napi_ref ctorRef;
+
+private:
+    static napi_value New(napi_env env, napi_callback_info info);
     static napi_value ToBinary(napi_env env, napi_callback_info info);
     static napi_value FromBinary(napi_env env, napi_callback_info info);
 """,
@@ -53,7 +54,7 @@ private:
             f"}}; // class {message_name}_Stub",
         ]
 
-    def message_stub(self, msg: DescriptorProto, parent_name: str = "", namespace: str = "") -> Sequence[str]:
+    def message_stub(self, msg: DescriptorProto, parent_name: str = "", pkg_name: str = "") -> Sequence[str]:
         print(msg, file=sys.stderr)
         message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
         return [f"napi_ref {message_name}_Stub::ctorRef = nullptr;"]
@@ -84,13 +85,12 @@ napi_value {message_name}_Stub::Init(napi_env env, napi_value exports) {{
 """,
         ]
 
-    def message_ctor_stub(self, msg: DescriptorProto, parent_name: str = "", namespace: str = "") -> Sequence[str]:
+    def message_ctor_stub(self, msg: DescriptorProto, parent_name: str = "", pkg_name: str = "") -> Sequence[str]:
         message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
         required_fields, optional_fields = split_fields(msg)
         required_fields = [
             f"""\
-    auto {field.name} = {from_napi_value(field, f"args[{i}]")};
-    impl->set_{field.name}({field.name});\
+    {from_napi_value(field, f"args[{i}]", pkg_name)};\
 """
             for i, field in enumerate(required_fields)
         ]
@@ -98,7 +98,7 @@ napi_value {message_name}_Stub::Init(napi_env env, napi_value exports) {{
         optional_fields = [
             f"""\
     case {total - i}: // fallthrough
-        impl->set_{field.name}({from_napi_value(field, f"args[{total - i - 1}]")});\
+        {from_napi_value(field, f"args[{total - i - 1}]", pkg_name)};\
 """
             for i, field in enumerate(reversed(optional_fields), len(required_fields))
         ]
@@ -110,7 +110,7 @@ napi_value {message_name}_Stub::New(napi_env env, napi_callback_info info) {{
         return thisArg;
     }}
 
-    auto *impl = new {namespace}::{message_name}();
+    auto *impl = new {pkg_name.replace(".", "::")}::{message_name}();
 """,
             *required_fields,
             """\
@@ -129,8 +129,9 @@ napi_value {message_name}_Stub::New(napi_env env, napi_callback_info info) {{
 """,
         ]
 
-    def message_to_binary_stub(self, msg: DescriptorProto, parent_name: str = "", namespace: str = "") -> Sequence[str]:
+    def message_to_binary_stub(self, msg: DescriptorProto, parent_name: str = "", pkg_name: str = "") -> Sequence[str]:
         message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
+        namespace = pkg_name.replace(".", "::")
         return [
             f"""\
 napi_value {message_name}_Stub::ToBinary(napi_env env, napi_callback_info info) {{
@@ -140,9 +141,10 @@ napi_value {message_name}_Stub::ToBinary(napi_env env, napi_callback_info info) 
         ]
 
     def message_from_binary_stub(
-        self, msg: DescriptorProto, parent_name: str = "", namespace: str = ""
+        self, msg: DescriptorProto, parent_name: str = "", pkg_name: str = ""
     ) -> Sequence[str]:
         message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
+        namespace = pkg_name.replace(".", "::")
         return [
             f"""\
 napi_value {message_name}_Stub::FromBinary(napi_env env, napi_callback_info info) {{
@@ -153,22 +155,22 @@ napi_value {message_name}_Stub::FromBinary(napi_env env, napi_callback_info info
         ]
 
     # ---------- 字段 ----------
-    def field_stub(self, field: FieldDescriptorProto, msg_name: str) -> Sequence[str]:
+    def field_stub(self, field: FieldDescriptorProto, msg_name: str, pkg_name: str) -> Sequence[str]:
         return [
             f"""\
 napi_value {msg_name}_Stub::Get{field.name.capitalize()}(napi_env env, napi_callback_info info) {{
     auto thisArg = NapiUtils::GetThis(env, info);
-    example::Example *impl = nullptr;
+    {msg_name} *impl = nullptr;
     napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
-    return {to_napi_value(field)};
+    return {to_napi_value(field, pkg_name)};
 }}
 """,
             f"""\
 napi_value {msg_name}_Stub::Set{field.name.capitalize()}(napi_env env, napi_callback_info info) {{
     auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
-    example::Example *impl = nullptr;
+    {msg_name} *impl = nullptr;
     napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
-    impl->set_{field.name}({from_napi_value(field, "args[0]")});
+    {from_napi_value(field, "args[0]", pkg_name)};
     return NapiUtils::CreateUndefined(env);
 }}
 """,

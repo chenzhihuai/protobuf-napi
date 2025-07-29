@@ -32,7 +32,7 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}
 link_directories(${CMAKE_CURRENT_SOURCE_DIR}/libs/arm64-v8a)
 
 add_library(pbcpp SHARED ${PROTO_LITE_SRCS} napi_init.cpp)
-target_link_libraries(pbcpp PUBLIC libace_napi.z.so)
+target_link_libraries(pbcpp PUBLIC libace_napi.z.so libhilog_ndk.z.so)
 target_link_libraries(pbcpp PRIVATE
     protobuf-lite
     absl_die_if_null

@@ -187,27 +187,26 @@ def _generate_enum(
 def _generate_message(
     msg: DescriptorProto, renderer: TemplateRenderer, parent_name: str = "", package_name: str = ""
 ) -> Sequence[str]:
-    namespace = package_name.replace(".", "::")
     message_name = f"{parent_name}_{msg.name}" if parent_name != "" else msg.name
-    lines = renderer.message_stub(msg, parent_name, namespace)
+    lines = renderer.message_stub(msg, parent_name, package_name)
     # TODO(user): 填充 message_stub 模板
 
     # 嵌套枚举
     for nested_enum in msg.enum_type:
         lines.extend(_generate_enum(nested_enum, renderer, parent_name=message_name, package_name=package_name))
 
-    lines.extend(renderer.message_init_stub(msg, parent_name))
-    lines.extend(renderer.message_ctor_stub(msg, parent_name, namespace))
-    lines.extend(renderer.message_from_binary_stub(msg, parent_name, namespace))
-    lines.extend(renderer.message_to_binary_stub(msg, parent_name, namespace))
-
     # 嵌套消息
     for nested_msg in msg.nested_type:
         lines.extend(_generate_message(nested_msg, renderer, parent_name=message_name, package_name=package_name))
 
+    lines.extend(renderer.message_init_stub(msg, parent_name))
+    lines.extend(renderer.message_ctor_stub(msg, parent_name, package_name))
+    lines.extend(renderer.message_from_binary_stub(msg, parent_name, package_name))
+    lines.extend(renderer.message_to_binary_stub(msg, parent_name, package_name))
+
     # 字段
     for field in msg.field:
-        lines.extend(_generate_field(field, message_name, renderer))
+        lines.extend(_generate_field(field, renderer, message_name, package_name))
 
     # oneof
     for oneof in msg.oneof_decl:
@@ -217,8 +216,8 @@ def _generate_message(
 
 
 # ---------------- 字段 ----------------
-def _generate_field(field: FieldDescriptorProto, msg_name: str, renderer: TemplateRenderer) -> Sequence[str]:
-    return renderer.field_stub(field, msg_name)
+def _generate_field(field: FieldDescriptorProto, renderer: TemplateRenderer, msg_name: str, pkg_name: str) -> Sequence[str]:
+    return renderer.field_stub(field, msg_name, pkg_name)
     # TODO(user): 填充 field_stub 模板
 
 
