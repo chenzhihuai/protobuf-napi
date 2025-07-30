@@ -293,16 +293,23 @@ napi_value {msg_name}_Stub::SetSelect(napi_env env, napi_callback_info info) {{
         return [f"export const enum {enum_name} {{", *enum_values, "}"]
 
     # ---------- 消息 ----------
-    def message_stub_dts(self, msg: DescriptorProto, parent_name: str = "", package_name: str = "") -> Sequence[str]:
-        print(msg, file=sys.stderr)
+    def message_stub_dts(
+        self,
+        msg: DescriptorProto,
+        parent_name: str = "",
+        package_name: str = "",
+        map_entry: DescriptorProto | None = None,
+    ) -> Sequence[str]:
         message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
         required_fields, optional_fields = split_fields(msg)
         required_members = [
-            f"  required {field.name}: {get_ts_type(field, package_name)};" for field in required_fields
+            f"  required {field.name}: {get_ts_type(field, package_name, map_entry)};" for field in required_fields
         ]
-        required_params = [f"{field.name}: {get_ts_type(field, package_name)}" for field in required_fields]
-        optional_members = [f"  {field.name}: {get_ts_type(field, package_name)};" for field in optional_fields]
-        optional_params = [f"{field.name}?: {get_ts_type(field, package_name)}" for field in optional_fields]
+        required_params = [f"{field.name}: {get_ts_type(field, package_name, map_entry)}" for field in required_fields]
+        optional_members = [
+            f"  {field.name}: {get_ts_type(field, package_name, map_entry)};" for field in optional_fields
+        ]
+        optional_params = [f"{field.name}?: {get_ts_type(field, package_name, map_entry)}" for field in optional_fields]
         oneofs = collect_oneof_fields(msg)
         oneof_members = [f"  {oneof.name}: {get_ts_oneof_type(fields, package_name)};" for oneof, fields in oneofs]
         oneof_params = [f"{oneof.name}?: {get_ts_oneof_type(fields, package_name)}" for oneof, fields in oneofs]

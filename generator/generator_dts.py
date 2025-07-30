@@ -70,16 +70,23 @@ def _generate_enum_dts(
 def _generate_message_dts(
     msg: DescriptorProto, renderer: TemplateRenderer, parent_name: str = "", package_name: str = ""
 ) -> Sequence[str]:
-    lines = renderer.message_stub_dts(msg, parent_name, package_name)
     message_name = f"{parent_name}_{msg.name}" if parent_name != "" else msg.name
-
+    lines = []
     # 嵌套枚举
     for nested_enum in msg.enum_type:
-        lines.extend(_generate_enum_dts(nested_enum, renderer, parent_name=message_name, package_name=package_name))  # type: ignore
+        lines.extend(_generate_enum_dts(nested_enum, renderer, parent_name=message_name, package_name=package_name))
+        lines.append("")
 
+    map_entry = None
     # 嵌套消息
     for nested_msg in msg.nested_type:
-        lines.extend(_generate_message_dts(nested_msg, renderer, parent_name=message_name, package_name=package_name))  # type: ignore
+        if nested_msg.options.map_entry:
+            map_entry = nested_msg
+        else:
+            lines.extend(_generate_message_dts(nested_msg, renderer, parent_name=message_name, package_name=package_name))  # type: ignore
+            lines.append("")
+
+    lines.extend(renderer.message_stub_dts(msg, parent_name, package_name, map_entry))  # type: ignore
 
     return lines
 
