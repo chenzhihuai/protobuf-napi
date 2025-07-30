@@ -13,6 +13,7 @@ export declare class Example {
   b?: boolean;
   bin?: Uint8Array;
   nested?: Example_Nested;
+  kind?: Kind;
   select?: {
     case: "sX";
     value: string;
@@ -40,6 +41,7 @@ export declare class Example {
     b?: boolean,
     bin?: Uint8Array,
     nested?: Example_Nested,
+    kind?: Kind,
   );
   toBinary: () => Uint8Array;
   static fromBinary: (data: Uint8Array) => Example;
@@ -50,4 +52,10 @@ export declare class Example_Nested {
   constructor(name?: string);
   toBinary: () => Uint8Array;
   static fromBinary: (data: Uint8Array) => Example;
+}
+
+export const enum Kind {
+  KIND_UNKNOWN = 0,
+  kind_first = 1,
+  KindSecond = 2,
 }

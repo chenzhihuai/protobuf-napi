@@ -82,6 +82,7 @@ napi_value Example_Stub::Init(napi_env env, napi_value exports) {
         {"b", nullptr, nullptr, GetB, SetB, nullptr, napi_default, nullptr},
         {"bin", nullptr, nullptr, GetBin, SetBin, nullptr, napi_default, nullptr},
         {"nested", nullptr, nullptr, GetNested, SetNested, nullptr, napi_default, nullptr},
+        {"kind", nullptr, nullptr, GetKind, SetKind, nullptr, napi_default, nullptr},
         {"select", nullptr, nullptr, GetSelect, SetSelect, nullptr, napi_default, nullptr},
 
         {"toBinary", nullptr, ToBinary, nullptr, nullptr, nullptr, napi_default, nullptr},
@@ -96,7 +97,7 @@ napi_value Example_Stub::Init(napi_env env, napi_value exports) {
 }
 
 napi_value Example_Stub::New(napi_env env, napi_callback_info info) {
-    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 14);
+    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 15);
     if (args.size() == 0) {
         return thisArg;
     }
@@ -104,6 +105,8 @@ napi_value Example_Stub::New(napi_env env, napi_callback_info info) {
     auto *impl = new example::Example();
 
     switch (args.size()) {
+    case 15: // fallthrough
+        impl->set_kind(static_cast<example::Kind>(NapiUtils::GetScalarValue<int32_t>(env, args[14])));
     case 14: // fallthrough
         impl->mutable_nested()->CopyFrom(*NapiUtils::Unwrap<example::Example_Nested>(env, args[13]));
     case 13: // fallthrough
@@ -355,6 +358,21 @@ napi_value Example_Stub::SetNested(napi_env env, napi_callback_info info) {
     Example *impl = nullptr;
     napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
     impl->mutable_nested()->CopyFrom(*NapiUtils::Unwrap<example::Example_Nested>(env, args[0]));
+    return NapiUtils::CreateUndefined(env);
+}
+
+napi_value Example_Stub::GetKind(napi_env env, napi_callback_info info) {
+    auto thisArg = NapiUtils::GetThis(env, info);
+    Example *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    return NapiUtils::CreateScalarValue<int32_t>(env, impl->kind());
+}
+
+napi_value Example_Stub::SetKind(napi_env env, napi_callback_info info) {
+    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
+    Example *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    impl->set_kind(static_cast<example::Kind>(NapiUtils::GetScalarValue<int32_t>(env, args[0])));
     return NapiUtils::CreateUndefined(env);
 }
 

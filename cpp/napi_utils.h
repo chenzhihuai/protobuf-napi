@@ -24,55 +24,55 @@ napi_value CreateScalarValue(napi_env env, T value) {
     napi_value result = nullptr;
     if constexpr (std::is_same_v<T, int32_t>) {
         if (napi_create_int32(env, value, &result) != napi_ok) {
-            OH_LOG_ERROR(LOG_APP, "Failed to create int32 from %{public}d", value);
+            OH_LOG_ERROR(LOG_APP, "[NU] Failed to create int32 from %{public}d", value);
             return CreateUndefined(env);
         } else {
-            OH_LOG_INFO(LOG_APP, "Info: Created int32 from %{public}d", value);
+            OH_LOG_INFO(LOG_APP, "[NU] Created int32 from %{public}d", value);
         }
     } else if constexpr (std::is_same_v<T, uint32_t>) {
         if (napi_create_uint32(env, value, &result) != napi_ok) {
-            OH_LOG_ERROR(LOG_APP, "Failed to create uint32 from %{public}u", value);
+            OH_LOG_ERROR(LOG_APP, "[NU] Failed to create uint32 from %{public}u", value);
             return CreateUndefined(env);
         } else {
-            OH_LOG_INFO(LOG_APP, "Info: Created uint32 from %{public}u", value);
+            OH_LOG_INFO(LOG_APP, "[NU] Created uint32 from %{public}u", value);
         }
     } else if constexpr (std::is_same_v<T, int64_t>) {
         if (napi_create_bigint_int64(env, value, &result) != napi_ok) {
-            OH_LOG_ERROR(LOG_APP, "Failed to create int64 from %{public}lld", value);
+            OH_LOG_ERROR(LOG_APP, "[NU] Failed to create int64 from %{public}lld", value);
             return CreateUndefined(env);
         } else {
-            OH_LOG_INFO(LOG_APP, "Info: Created int64 from %{public}lld", value);
+            OH_LOG_INFO(LOG_APP, "[NU] Created int64 from %{public}lld", value);
         }
     } else if constexpr (std::is_same_v<T, uint64_t>) {
         if (napi_create_bigint_uint64(env, value, &result) != napi_ok) {
-            OH_LOG_ERROR(LOG_APP, "Failed to create uint64 from %{public}llu", value);
+            OH_LOG_ERROR(LOG_APP, "[NU] Failed to create uint64 from %{public}llu", value);
             return CreateUndefined(env);
         } else {
-            OH_LOG_INFO(LOG_APP, "Info: Created uint64 from %{public}llu", value);
+            OH_LOG_INFO(LOG_APP, "[NU] Created uint64 from %{public}llu", value);
         }
     } else if constexpr (std::is_same_v<T, float> || std::is_same_v<T, double>) {
         if (napi_create_double(env, value, &result) != napi_ok) {
-            OH_LOG_ERROR(LOG_APP, "Failed to create double from %{public}f", value);
+            OH_LOG_ERROR(LOG_APP, "[NU] Failed to create double from %{public}f", value);
             return CreateUndefined(env);
         } else {
-            OH_LOG_INFO(LOG_APP, "Info: Created double from %{public}f", value);
+            OH_LOG_INFO(LOG_APP, "[NU] Created double from %{public}f", value);
         }
     } else if constexpr (std::is_same_v<T, bool>) {
         if (napi_get_boolean(env, value ? 1 : 0, &result) != napi_ok) {
-            OH_LOG_ERROR(LOG_APP, "Failed to create boolean from from %{public}s", value ? "true" : "false");
+            OH_LOG_ERROR(LOG_APP, "[NU] Failed to create boolean from from %{public}s", value ? "true" : "false");
             return CreateUndefined(env);
         } else {
-            OH_LOG_INFO(LOG_APP, "Info: Created bool from %{public}s", value ? "true" : "false");
+            OH_LOG_INFO(LOG_APP, "[NU] Created bool from %{public}s", value ? "true" : "false");
         }
     } else if constexpr (std::is_same_v<T, std::string>) {
         if (napi_create_string_utf8(env, value.c_str(), value.size(), &result) != napi_ok) {
-            OH_LOG_ERROR(LOG_APP, "Failed to create string from %{public}s", value.c_str());
+            OH_LOG_ERROR(LOG_APP, "[NU] Failed to create string from %{public}s", value.c_str());
             return CreateUndefined(env);
         } else {
-            OH_LOG_INFO(LOG_APP, "Info: Created string from %{public}s", value.c_str());
+            OH_LOG_INFO(LOG_APP, "[NU] Created string from %{public}s", value.c_str());
         }
     } else {
-        OH_LOG_ERROR(LOG_APP, "Unsupported type for primitive value");
+        OH_LOG_ERROR(LOG_APP, "[NU] Unsupported type for primitive value");
         return CreateUndefined(env);
     }
     return result;
@@ -84,50 +84,64 @@ T GetScalarValue(napi_env env, napi_value value) {
     T result;
     if constexpr (std::is_same_v<T, int32_t>) {
         if (napi_get_value_int32(env, value, &result) != napi_ok) {
-            OH_LOG_ERROR(LOG_APP, "Failed to extract int32 from napi_value");
+            OH_LOG_ERROR(LOG_APP, "[NU] Failed to extract int32");
             return 0;
+        } else {
+            OH_LOG_INFO(LOG_APP, "[NU] Extracted int32 %{public}d", result);
         }
     } else if constexpr (std::is_same_v<T, uint32_t>) {
         if (napi_get_value_uint32(env, value, &result) != napi_ok) {
-            OH_LOG_ERROR(LOG_APP, "Failed to extract uint32 from napi_value");
+            OH_LOG_ERROR(LOG_APP, "[NU] Failed to extract uint32");
             return 0;
+        } else {
+            OH_LOG_INFO(LOG_APP, "[NU] Extracted uint32 %{public}u", result);
         }
     } else if constexpr (std::is_same_v<T, int64_t>) {
         bool lossless = true;
         if (napi_get_value_bigint_int64(env, value, &result, &lossless)) {
-            OH_LOG_ERROR(LOG_APP, "Failed to extract int64 from napi_value");
+            OH_LOG_ERROR(LOG_APP, "[NU] Failed to extract int64");
             return 0;
+        } else {
+            OH_LOG_INFO(LOG_APP, "[NU] Extracted int64 %{public}lld", result);
         }
     } else if constexpr (std::is_same_v<T, uint64_t>) {
         bool lossless = true;
         if (napi_get_value_bigint_uint64(env, value, &result, &lossless) != napi_ok) {
-            OH_LOG_ERROR(LOG_APP, "Failed to extract uint64 from napi_value");
+            OH_LOG_ERROR(LOG_APP, "[NU] Failed to extract uint64");
             return 0;
+        } else {
+            OH_LOG_INFO(LOG_APP, "[NU] Extracted uint64 %{public}llu", result);
         }
     } else if constexpr (std::is_same_v<T, float> || std::is_same_v<T, double>) {
         if (napi_get_value_double(env, value, &result) != napi_ok) {
-            OH_LOG_ERROR(LOG_APP, "Failed to extract double from napi_value");
+            OH_LOG_ERROR(LOG_APP, "[NU] Failed to extract double");
             return 0.0;
+        } else {
+            OH_LOG_INFO(LOG_APP, "[NU] Extracted float/double %{public}f", result);
         }
     } else if constexpr (std::is_same_v<T, bool>) {
         if (napi_get_value_bool(env, value, &result) != napi_ok) {
-            OH_LOG_ERROR(LOG_APP, "Failed to extract boolean from napi_value");
+            OH_LOG_ERROR(LOG_APP, "[NU] Failed to extract boolean");
             return false;
+        } else {
+            OH_LOG_INFO(LOG_APP, "[NU] Extracted bool %{public}s", result ? "true" : "false");
         }
     } else if constexpr (std::is_same_v<T, std::string>) {
         size_t length;
         if (napi_get_value_string_utf8(env, value, nullptr, 0, &length) != napi_ok) {
-            OH_LOG_ERROR(LOG_APP, "Failed to get string length from napi_value");
+            OH_LOG_ERROR(LOG_APP, "[NU] Failed to get string length");
             return T();
         }
         std::string str(length, '\0');
         if (napi_get_value_string_utf8(env, value, &str[0], length + 1, &length) != napi_ok) {
-            OH_LOG_ERROR(LOG_APP, "Failed to extract string from napi_value");
+            OH_LOG_ERROR(LOG_APP, "[NU] Failed to extract string");
             return T();
+        } else {
+            result = str;
+            OH_LOG_INFO(LOG_APP, "[NU] Extracted string %{public}s", result.c_str());
         }
-        result = str;
     } else {
-        OH_LOG_ERROR(LOG_APP, "Unsupported type for extraction from napi_value");
+        OH_LOG_ERROR(LOG_APP, "[NU] Unsupported type for extraction");
         return T();
     }
     return result;
@@ -152,7 +166,7 @@ T* Unwrap(napi_env env, napi_value arg) {
     T *impl = nullptr;
     napi_unwrap(env, arg, reinterpret_cast<void **>(&impl));
     if (impl == nullptr) {
-        OH_LOG_ERROR(LOG_APP, "Failed to unwrap from napi_value");
+        OH_LOG_ERROR(LOG_APP, "[NU] Failed to unwrap from napi_value");
     }
     return impl;
 }

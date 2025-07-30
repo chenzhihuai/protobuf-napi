@@ -64,6 +64,9 @@ private:
     static napi_value GetNested(napi_env env, napi_callback_info info);
     static napi_value SetNested(napi_env env, napi_callback_info info);
 
+    static napi_value GetKind(napi_env env, napi_callback_info info);
+    static napi_value SetKind(napi_env env, napi_callback_info info);
+
     static napi_value GetSelect(napi_env env, napi_callback_info info);
     static napi_value SetSelect(napi_env env, napi_callback_info info);
 

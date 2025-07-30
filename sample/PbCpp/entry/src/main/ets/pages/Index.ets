@@ -1,5 +1,5 @@
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { Example } from 'library';
+import { Example, Kind } from 'library';
 import systemDateTime from '@ohos.systemDateTime';
 import { Example_Nested } from 'library';
 
@@ -26,7 +26,7 @@ struct Index {
           let nested = new Example_Nested("Alice");
           let example =
             new Example(this.randomStr, 9, 99n, 999, 9999n, 99999, 999999n, 9999999, 99999999n, 88.0, 888.0, true,
-              encodeStringToUint8Array(this.randomStr), nested);
+              encodeStringToUint8Array(this.randomStr), nested, Kind.kind_first);
           // hilog.warn(0, "XXX", "....2");
           let bin = example.toBinary();
           let binSize = bin.length;
@@ -35,6 +35,10 @@ struct Index {
           let end = systemDateTime.getTime(true);
           hilog.warn(0, "XXX", "....4");
           this.message = `cost: ${(end - start).toLocaleString("en-US")}ns`;
+          this.message += "\ntemp.select = " + JSON.stringify(temp.select)
+          temp.select = { case: "sX", value: "lumanman" };
+          this.message += "\ntemp.select = " + JSON.stringify(temp.select)
+          this.message += "\ntemp.kind = " + temp.kind;
 
           if (
             temp.name == example.name &&

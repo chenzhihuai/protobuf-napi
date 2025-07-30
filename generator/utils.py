@@ -49,6 +49,8 @@ def get_cpp_type(field: FieldDescriptorProto, pkg_name: str) -> str:
         return proto_scalar_types_mapping[field.type]
     if is_message(field):
         return f"{pkg_name.replace('.', '::')}::{field.type_name[len(pkg_name)+2:].replace('.', '_')}"
+    if is_enum(field):
+        return "int32_t"
     return f"/* unsupported type {field.type_name} */"
 
 
@@ -79,7 +81,7 @@ def collect_oneof_fields(msg: DescriptorProto) -> list[tuple[OneofDescriptorProt
 def to_napi_value(field: FieldDescriptorProto, pkg_name: str):
     cpp_type = get_cpp_type(field, pkg_name)
     field_name = field.name.lower()
-    if is_scalar(field):
+    if is_scalar(field) or is_enum(field):
         return f"NapiUtils::CreateScalarValue<{cpp_type}>(env, impl->{field_name}())"
     elif is_bytes(field):
         return f"NapiUtils::CreateUInt8Array(env, impl->{field_name}().data(), impl->{field_name}().size())"
@@ -94,6 +96,9 @@ def from_napi_value(field: FieldDescriptorProto, napi_value: str, pkg_name: str)
     field_name = field.name.lower()
     if is_scalar(field):
         return f"impl->set_{field_name}(NapiUtils::GetScalarValue<{cpp_type}>(env, {napi_value}))"
+    elif is_enum(field):
+        enum_type = f"{pkg_name.replace('.', '::')}::{field.type_name[len(pkg_name)+2:].replace('.', '_')}"
+        return f"impl->set_{field_name}(static_cast<{enum_type}>(NapiUtils::GetScalarValue<{cpp_type}>(env, {napi_value})))"
     elif is_bytes(field):
         return f"impl->set_{field_name}(NapiUtils::GetUInt8ArrayValue(env, {napi_value}))"
     elif is_message(field):

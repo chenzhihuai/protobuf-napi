@@ -26,6 +26,7 @@
 #include "google/protobuf/message_lite.h"
 #include "google/protobuf/repeated_field.h"  // IWYU pragma: export
 #include "google/protobuf/extension_set.h"  // IWYU pragma: export
+#include "google/protobuf/generated_enum_util.h"
 // @@protoc_insertion_point(includes)
 
 // Must be included last.
@@ -47,6 +48,8 @@ struct TableStruct_example_2eproto {
   static const ::uint32_t offsets[];
 };
 namespace example {
+enum Kind : int;
+extern const uint32_t Kind_internal_data_[];
 class Example;
 struct ExampleDefaultTypeInternal;
 extern ExampleDefaultTypeInternal _Example_default_instance_;
@@ -58,10 +61,42 @@ extern const ::google::protobuf::internal::ClassDataLite<23> Example_Nested_clas
 }  // namespace example
 namespace google {
 namespace protobuf {
+template <>
+internal::EnumTraitsT<::example::Kind_internal_data_>
+    internal::EnumTraitsImpl::value<::example::Kind>;
 }  // namespace protobuf
 }  // namespace google
 
 namespace example {
+enum Kind : int {
+  KIND_UNKNOWN = 0,
+  kind_first = 1,
+  KindSecond = 2,
+  Kind_INT_MIN_SENTINEL_DO_NOT_USE_ =
+      std::numeric_limits<::int32_t>::min(),
+  Kind_INT_MAX_SENTINEL_DO_NOT_USE_ =
+      std::numeric_limits<::int32_t>::max(),
+};
+
+extern const uint32_t Kind_internal_data_[];
+inline constexpr Kind Kind_MIN =
+    static_cast<Kind>(0);
+inline constexpr Kind Kind_MAX =
+    static_cast<Kind>(2);
+inline bool Kind_IsValid(int value) {
+  return 0 <= value && value <= 2;
+}
+inline constexpr int Kind_ARRAYSIZE = 2 + 1;
+const std::string& Kind_Name(Kind value);
+template <typename T>
+const std::string& Kind_Name(T value) {
+  static_assert(std::is_same<T, Kind>::value ||
+                    std::is_integral<T>::value,
+                "Incorrect type passed to Kind_Name().");
+  return Kind_Name(static_cast<Kind>(value));
+}
+bool Kind_Parse(
+    absl::string_view name, Kind* PROTOBUF_NONNULL value);
 
 // ===================================================================
 
@@ -403,6 +438,7 @@ class Example final : public ::google::protobuf::MessageLite
     kF64FieldNumber = 11,
     kF32FieldNumber = 10,
     kBFieldNumber = 12,
+    kKindFieldNumber = 17,
     kSXFieldNumber = 15,
     kIXFieldNumber = 16,
   };
@@ -561,6 +597,16 @@ class Example final : public ::google::protobuf::MessageLite
   void _internal_set_b(bool value);
 
   public:
+  // .example.Kind kind = 17;
+  void clear_kind() ;
+  ::example::Kind kind() const;
+  void set_kind(::example::Kind value);
+
+  private:
+  ::example::Kind _internal_kind() const;
+  void _internal_set_kind(::example::Kind value);
+
+  public:
   // string sX = 15;
   bool has_sx() const;
   void clear_sx() ;
@@ -598,7 +644,7 @@ class Example final : public ::google::protobuf::MessageLite
   inline bool has_select() const;
   inline void clear_has_select();
   friend class ::google::protobuf::internal::TcParser;
-  static const ::google::protobuf::internal::TcParseTable<4, 16,
+  static const ::google::protobuf::internal::TcParseTable<5, 17,
                                    1, 46,
                                    2>
       _table_;
@@ -634,6 +680,7 @@ class Example final : public ::google::protobuf::MessageLite
     double f64_;
     float f32_;
     bool b_;
+    int kind_;
     union SelectUnion {
       constexpr SelectUnion() : _constinit_{} {}
       ::google::protobuf::internal::ConstantInitialized _constinit_;
@@ -1344,6 +1391,30 @@ inline ::int32_t Example::_internal_i_x() const {
   return 0;
 }
 
+// .example.Kind kind = 17;
+inline void Example::clear_kind() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.kind_ = 0;
+  _impl_._has_bits_[0] &= ~0x00004000u;
+}
+inline ::example::Kind Example::kind() const {
+  // @@protoc_insertion_point(field_get:example.Example.kind)
+  return _internal_kind();
+}
+inline void Example::set_kind(::example::Kind value) {
+  _internal_set_kind(value);
+  _impl_._has_bits_[0] |= 0x00004000u;
+  // @@protoc_insertion_point(field_set:example.Example.kind)
+}
+inline ::example::Kind Example::_internal_kind() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return static_cast<::example::Kind>(_impl_.kind_);
+}
+inline void Example::_internal_set_kind(::example::Kind value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.kind_ = value;
+}
+
 inline bool Example::has_select() const {
   return select_case() != SELECT_NOT_SET;
 }
@@ -1360,6 +1431,15 @@ inline Example::SelectCase Example::select_case() const {
 // @@protoc_insertion_point(namespace_scope)
 }  // namespace example
 
+
+namespace google {
+namespace protobuf {
+
+template <>
+struct is_proto_enum<::example::Kind> : std::true_type {};
+
+}  // namespace protobuf
+}  // namespace google
 
 // @@protoc_insertion_point(global_scope)
 

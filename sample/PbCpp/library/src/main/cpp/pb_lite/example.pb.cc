@@ -71,6 +71,7 @@ inline constexpr Example::Impl_::Impl_(
         f64_{0},
         f32_{0},
         b_{false},
+        kind_{static_cast< ::example::Kind >(0)},
         select_{},
         _oneof_case_{} {}
 
@@ -95,6 +96,50 @@ PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 ExampleDefaultTypeInternal _Example_default_instance_;
 }  // namespace example
 namespace example {
+PROTOBUF_CONSTINIT const uint32_t Kind_internal_data_[] = {
+    196608u, 0u, };
+static ::google::protobuf::internal::ExplicitlyConstructed<std::string>
+    Kind_strings[3] = {};
+
+static const char Kind_names[] = {
+    "KIND_UNKNOWN"
+    "KindSecond"
+    "kind_first"
+};
+
+static const ::google::protobuf::internal::EnumEntry Kind_entries[] = {
+    {{&Kind_names[0], 12}, 0},
+    {{&Kind_names[12], 10}, 2},
+    {{&Kind_names[22], 10}, 1},
+};
+
+static const int Kind_entries_by_number[] = {
+    0,  // 0 -> KIND_UNKNOWN
+    2,  // 1 -> kind_first
+    1,  // 2 -> KindSecond
+};
+
+const std::string& Kind_Name(Kind value) {
+  static const bool kDummy = ::google::protobuf::internal::InitializeEnumStrings(
+      Kind_entries, Kind_entries_by_number, 3,
+      Kind_strings);
+  (void)kDummy;
+
+  int idx = ::google::protobuf::internal::LookUpEnumName(Kind_entries,
+                                  Kind_entries_by_number,
+                                  3, value);
+  return idx == -1 ? ::google::protobuf::internal::GetEmptyString() : Kind_strings[idx].get();
+}
+
+bool Kind_Parse(absl::string_view name, Kind* PROTOBUF_NONNULL value) {
+  int int_value;
+  bool success = ::google::protobuf::internal::LookUpEnumValue(
+      Kind_entries, 3, name, &int_value);
+  if (success) {
+    *value = static_cast<Kind>(int_value);
+  }
+  return success;
+}
 // ===================================================================
 
 class Example_Nested::_Internal {
@@ -406,9 +451,9 @@ Example::Example(
                offsetof(Impl_, i64_),
            reinterpret_cast<const char *>(&from._impl_) +
                offsetof(Impl_, i64_),
-           offsetof(Impl_, b_) -
+           offsetof(Impl_, kind_) -
                offsetof(Impl_, i64_) +
-               sizeof(Impl_::b_));
+               sizeof(Impl_::kind_));
   switch (select_case()) {
     case SELECT_NOT_SET:
       break;
@@ -436,9 +481,9 @@ inline void Example::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   ::memset(reinterpret_cast<char *>(&_impl_) +
                offsetof(Impl_, nested_),
            0,
-           offsetof(Impl_, b_) -
+           offsetof(Impl_, kind_) -
                offsetof(Impl_, nested_) +
-               sizeof(Impl_::b_));
+               sizeof(Impl_::kind_));
 }
 Example::~Example() {
   // @@protoc_insertion_point(destructor:example.Example)
@@ -516,16 +561,16 @@ const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL Example::GetClas
   return Example_class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<4, 16, 1, 46, 2>
+const ::_pbi::TcParseTable<5, 17, 1, 46, 2>
 Example::_table_ = {
   {
     PROTOBUF_FIELD_OFFSET(Example, _impl_._has_bits_),
     0, // no _extensions_
-    16, 120,  // max_field_number, fast_idx_mask
+    17, 248,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4294901760,  // skipmap
+    4294836224,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    16,  // num_field_entries
+    17,  // num_field_entries
     1,  // num_aux_entries
     offsetof(decltype(_table_), aux_entries),
     Example_class_data_.base(),
@@ -579,6 +624,24 @@ Example::_table_ = {
     {::_pbi::TcParser::FastMtS1,
      {114, 2, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.nested_)}},
     {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    // .example.Kind kind = 17;
+    {::_pbi::TcParser::FastV32S2,
+     {392, 14, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.kind_)}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
   }}, {{
     65535, 65535
   }}, {{
@@ -630,6 +693,9 @@ Example::_table_ = {
     // int32 i_x = 16;
     {PROTOBUF_FIELD_OFFSET(Example, _impl_.select_.i_x_), _Internal::kOneofCaseOffset + 0, 0,
     (0 | ::_fl::kFcOneof | ::_fl::kInt32)},
+    // .example.Kind kind = 17;
+    {PROTOBUF_FIELD_OFFSET(Example, _impl_.kind_), _Internal::kHasBitsOffset + 14, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kOpenEnum)},
   }},
   {{
       {::_pbi::TcParser::GetTable<::example::Example_Nested>()},
@@ -666,10 +732,10 @@ PROTOBUF_NOINLINE void Example::Clear() {
         reinterpret_cast<char*>(&_impl_.fi64_) -
         reinterpret_cast<char*>(&_impl_.i64_)) + sizeof(_impl_.fi64_));
   }
-  if ((cached_has_bits & 0x00003f00u) != 0) {
+  if ((cached_has_bits & 0x00007f00u) != 0) {
     ::memset(&_impl_.fi32_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.b_) -
-        reinterpret_cast<char*>(&_impl_.fi32_)) + sizeof(_impl_.b_));
+        reinterpret_cast<char*>(&_impl_.kind_) -
+        reinterpret_cast<char*>(&_impl_.fi32_)) + sizeof(_impl_.kind_));
   }
   clear_select();
   _impl_._has_bits_.Clear();
@@ -833,6 +899,15 @@ PROTOBUF_NOINLINE void Example::Clear() {
     default:
       break;
   }
+  // .example.Kind kind = 17;
+  if ((cached_has_bits & 0x00004000u) != 0) {
+    if (this_._internal_kind() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteEnumToArray(
+          17, this_._internal_kind(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target = stream->WriteRaw(
         this_._internal_metadata_.unknown_fields<std::string>(::google::protobuf::internal::GetEmptyString).data(),
@@ -913,7 +988,7 @@ PROTOBUF_NOINLINE void Example::Clear() {
       }
     }
   }
-  if ((cached_has_bits & 0x00003f00u) != 0) {
+  if ((cached_has_bits & 0x00007f00u) != 0) {
     // fixed32 fi32 = 6;
     if ((cached_has_bits & 0x00000100u) != 0) {
       if (this_._internal_fi32() != 0) {
@@ -948,6 +1023,13 @@ PROTOBUF_NOINLINE void Example::Clear() {
     if ((cached_has_bits & 0x00002000u) != 0) {
       if (this_._internal_b() != 0) {
         total_size += 2;
+      }
+    }
+    // .example.Kind kind = 17;
+    if ((cached_has_bits & 0x00004000u) != 0) {
+      if (this_._internal_kind() != 0) {
+        total_size += 2 +
+                      ::_pbi::WireFormatLite::EnumSize(this_._internal_kind());
       }
     }
   }
@@ -1038,7 +1120,7 @@ void Example::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google:
       }
     }
   }
-  if ((cached_has_bits & 0x00003f00u) != 0) {
+  if ((cached_has_bits & 0x00007f00u) != 0) {
     if ((cached_has_bits & 0x00000100u) != 0) {
       if (from._internal_fi32() != 0) {
         _this->_impl_.fi32_ = from._impl_.fi32_;
@@ -1067,6 +1149,11 @@ void Example::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google:
     if ((cached_has_bits & 0x00002000u) != 0) {
       if (from._internal_b() != 0) {
         _this->_impl_.b_ = from._impl_.b_;
+      }
+    }
+    if ((cached_has_bits & 0x00004000u) != 0) {
+      if (from._internal_kind() != 0) {
+        _this->_impl_.kind_ = from._impl_.kind_;
       }
     }
   }
@@ -1117,8 +1204,8 @@ void Example::InternalSwap(Example* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.bin_, &other->_impl_.bin_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(Example, _impl_.b_)
-      + sizeof(Example::_impl_.b_)
+      PROTOBUF_FIELD_OFFSET(Example, _impl_.kind_)
+      + sizeof(Example::_impl_.kind_)
       - PROTOBUF_FIELD_OFFSET(Example, _impl_.nested_)>(
           reinterpret_cast<char*>(&_impl_.nested_),
           reinterpret_cast<char*>(&other->_impl_.nested_));

@@ -54,10 +54,10 @@ def _generate_single_file_header(
     namespace = pkg_name.replace(".", "::")
     lines.append(f"namespace {namespace} {{")
 
-    # 3. 枚举
-    for enum in proto.fd.enum_type:
-        lines.extend(_generate_enum_header(enum, renderer, package_name=proto.fd.package))
-        lines.append("")
+    # 3. 枚举 [不需要为枚举生成额外的代码]
+    # for enum in proto.fd.enum_type:
+    #     lines.extend(_generate_enum_header(enum, renderer, package_name=proto.fd.package))
+    #     lines.append("")
 
     # 4. 消息
     for msg in proto.fd.message_type:
@@ -148,10 +148,10 @@ def _generate_single_file_cc(proto: ProtoFile, file_map: Mapping[str, ProtoFile]
     namespace = pkg_name.replace(".", "::")
     lines.append(f"namespace {namespace} {{")
 
-    # 3. 枚举
-    for enum in proto.fd.enum_type:
-        lines.extend(_generate_enum(enum, renderer, package_name=pkg_name))
-        lines.append("")
+    # 3. 枚举 [不需要为枚举生成额外的代码]
+    # for enum in proto.fd.enum_type:
+    #     lines.extend(_generate_enum(enum, renderer, package_name=pkg_name))
+    #     lines.append("")
 
     # 4. 消息
     for msg in proto.fd.message_type:

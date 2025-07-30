@@ -23,4 +23,11 @@ message Example {
     string sX = 15;
     int32 i_x = 16;
   }
+  Kind kind = 17;
+}
+
+enum Kind {
+  KIND_UNKNOWN = 0;
+  kind_first = 1;
+  KindSecond = 2;
 }
