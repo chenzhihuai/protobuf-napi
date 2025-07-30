@@ -8,7 +8,7 @@ from google.protobuf.descriptor_pb2 import (
     ServiceDescriptorProto,
     OneofDescriptorProto,
 )
-from .utils import get_cpp_type, split_fields, from_napi_value, to_napi_value
+from .utils import get_ts_type, get_ts_oneof_type, split_fields, from_napi_value, to_napi_value, collect_oneof_fields
 
 import sys
 
@@ -17,6 +17,8 @@ class TemplateRenderer:
     # ---------- 枚举 ----------
     def enum_stub(self, enum: EnumDescriptorProto) -> Sequence[str]:
         return [f"class {enum.name}(int):", "    # TODO(user): 生成枚举值和类型别名", "    ..."]
+
+    ################################## .napi.h ###################################
 
     # ---------- 消息 ----------
     def message_stub_header(self, msg: DescriptorProto, parent_name: str = "", namespace: str = "") -> Sequence[str]:
@@ -60,6 +62,8 @@ private:
             *oneofs,
             f"}}; // class {message_name}_Stub",
         ]
+
+    ################################## .napi.cc ###################################
 
     def message_stub(self, msg: DescriptorProto, parent_name: str = "", pkg_name: str = "") -> Sequence[str]:
         print(msg, file=sys.stderr)
@@ -279,3 +283,34 @@ napi_value {msg_name}_Stub::SetSelect(napi_env env, napi_callback_info info) {{
     # ---------- 文件选项 ----------
     def file_options_stub(self, options) -> Sequence[str]:
         return ["// TODO(user): 根据文件级选项生成代码"]
+
+    ################################## .d.ts ###################################
+
+    # ---------- 枚举 ----------
+    def enum_stub_dts(self, enum: EnumDescriptorProto, parent_name: str = "") -> Sequence[str]:
+        enum_name = f"{parent_name}_{enum.name}" if parent_name else enum.name
+        enum_values = [f"  {field.name} = {field.number}," for field in enum.value]
+        return [f"export const enum {enum_name} {{", *enum_values, "}"]
+
+    # ---------- 消息 ----------
+    def message_stub_dts(self, msg: DescriptorProto, parent_name: str = "", package_name: str = "") -> Sequence[str]:
+        print(msg, file=sys.stderr)
+        message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
+        required_fields, optional_fields = split_fields(msg)
+        required_members = [
+            f"  required {field.name}: {get_ts_type(field, package_name)};" for field in required_fields
+        ]
+        required_params = [f"{field.name}: {get_ts_type(field, package_name)}" for field in required_fields]
+        optional_members = [f"  {field.name}: {get_ts_type(field, package_name)};" for field in optional_fields]
+        optional_params = [f"{field.name}?: {get_ts_type(field, package_name)}" for field in optional_fields]
+        oneofs = collect_oneof_fields(msg)
+        oneof_members = [f"  {oneof.name}: {get_ts_oneof_type(fields, package_name)};" for oneof, fields in oneofs]
+        oneof_params = [f"{oneof.name}?: {get_ts_oneof_type(fields, package_name)}" for oneof, fields in oneofs]
+        return [
+            f"export declare class {message_name} {{",
+            "\n".join([*required_members, *optional_members, *oneof_members]),
+            f"  constructor({', '.join([*required_params, *optional_params, *oneof_params])});",
+            f"  toBinary(): Uint8Array;",
+            f"  static fromBinary(data: Uint8Array): {message_name};",
+            "}",
+        ]

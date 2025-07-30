@@ -4,7 +4,7 @@ napi_value NapiUtils::GetThis(napi_env env, napi_callback_info info) {
     napi_value thisArg;
     auto status = napi_get_cb_info(env, info, nullptr, nullptr, &thisArg, nullptr);
     if (status != napi_ok) {
-        OH_LOG_ERROR(LOG_APP, "Failed to get this");
+        OH_LOG_ERROR(LOG_APP, "[NU] Failed to get this");
         return CreateUndefined(env);
     }
     return thisArg;
@@ -14,7 +14,7 @@ std::vector<napi_value> NapiUtils::GetArgs(napi_env env, napi_callback_info info
     std::vector<napi_value> args(argc, nullptr);
     auto status = napi_get_cb_info(env, info, &argc, args.data(), nullptr, nullptr);
     if (status != napi_ok) {
-        OH_LOG_ERROR(LOG_APP, "Failed to get args");
+        OH_LOG_ERROR(LOG_APP, "[NU] Failed to get args");
         return {};
     }
     args.resize(argc);
@@ -27,7 +27,7 @@ std::tuple<napi_value, std::vector<napi_value>> NapiUtils::GetThisAndArgs(napi_e
     std::vector<napi_value> args(argc, nullptr);
     auto status = napi_get_cb_info(env, info, &argc, args.data(), &thisArg, nullptr);
     if (status != napi_ok) {
-        OH_LOG_ERROR(LOG_APP, "Failed to get this and args");
+        OH_LOG_ERROR(LOG_APP, "[NU] Failed to get this and args");
         return {};
     }
     args.resize(argc);
@@ -38,7 +38,7 @@ napi_value NapiUtils::CreateUndefined(napi_env env) {
     napi_value undefined;
     auto status = napi_get_undefined(env, &undefined);
     if (status != napi_ok) {
-        OH_LOG_ERROR(LOG_APP, "Failed to get undefined");
+        OH_LOG_ERROR(LOG_APP, "[NU] Failed to get undefined");
         return CreateUndefined(env);
     }
     return undefined;
@@ -49,14 +49,14 @@ napi_value NapiUtils::CreateUInt8Array(napi_env env, const char *data, size_t le
     void *bufferData = nullptr;
     napi_status status = napi_create_arraybuffer(env, length, &bufferData, &buffer);
     if (status != napi_ok) {
-        OH_LOG_ERROR(LOG_APP, "Failed to create arraybuffer from data");
+        OH_LOG_ERROR(LOG_APP, "[NU] Failed to create arraybuffer from data");
         return CreateUndefined(env);
     }
     std::memcpy(bufferData, data, length);
     napi_value result = nullptr;
     status = napi_create_typedarray(env, napi_uint8_array, length, buffer, 0, &result);
     if (status != napi_ok) {
-        OH_LOG_ERROR(LOG_APP, "Failed to create uint8array from arraybuffer");
+        OH_LOG_ERROR(LOG_APP, "[NU] Failed to create uint8array from arraybuffer");
         return CreateUndefined(env);
     }
     return result;
@@ -76,7 +76,7 @@ std::string NapiUtils::GetUInt8ArrayValue(napi_env env, napi_value value) {
 
     if (auto status = napi_get_typedarray_info(env, value, &type, &byteLength, &data, nullptr, nullptr);
         status != napi_ok || type != napi_uint8_array) {
-        OH_LOG_ERROR(LOG_APP, "Failed to extract UInt8Array from napi_value, status: %{public}d, actual type: %{public}d", status, type);
+        OH_LOG_ERROR(LOG_APP, "[NU] Failed to extract UInt8Array from napi_value, status: %{public}d, actual type: %{public}d", status, type);
         return {};
     }
 
@@ -87,13 +87,13 @@ napi_value NapiUtils::CreateArray(napi_env env, const std::vector<napi_value> &e
     napi_value result = nullptr;
     napi_status status = napi_create_array_with_length(env, elements.size(), &result);
     if (status != napi_ok) {
-        OH_LOG_ERROR(LOG_APP, "Failed to create array from elements");
+        OH_LOG_ERROR(LOG_APP, "[NU] Failed to create array from elements");
         return CreateUndefined(env);
     }
     for (size_t i = 0; i < elements.size(); ++i) {
         status = napi_set_element(env, result, i, elements[i]);
         if (status != napi_ok) {
-            OH_LOG_ERROR(LOG_APP, "Failed to set element %{public}llu in array", i);
+            OH_LOG_ERROR(LOG_APP, "[NU] Failed to set element %{public}llu in array", i);
             return CreateUndefined(env);
         }
     }

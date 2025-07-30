@@ -32,11 +32,13 @@ protoc --napi_out=./sample/PbCpp/library/src/main/cpp/pb_lite -I ./protos ./prot
 1. install vscode
 2. install vscode extension `Python`, `Pylance`, `Black Formatter` (for format python code)
 
-## scalar types and mapping types
+## proto types in cpp
+
+### scalar types and mapping types
 
 > [Scalar Value Types](https://protobuf.dev/programming-guides/proto3/#scalar)
 
-## repeated
+### repeated
 
 repeated type T will be mapped as `::google::protobuf::RepeatedField<T>` if T is an integral, floatpoint or enum type.
 
@@ -44,10 +46,30 @@ repeated type T will be mapped as `::google::protobuf::RepeatedPtrField<T>` if T
 
 - oneof cannot be repeated.
 
-## map
+### map
 
 map type will be mapped as `::google::protobuf::MapFieldLite<KeyType, ValueType>`.
 
 - Map fields cannot be repeated.
 - The key type can be any integral or string type (so, any scalar type except for floating point types and bytes). Note that neither enum nor proto messages are valid for key_type.
 - The value type can be any type except another map.
+
+## proto types in .d.ts
+
+### enum
+
+```protobuf
+enum Kind {
+    KIND_UNSPECIFIED = 0;
+    KIND_FIRST = 1;
+    KIND_SECOND = 2;
+}
+```
+
+```typescript
+export const enum Kind {
+    KIND_UNSPECIFIED = 0,
+    KIND_FIRST = 1,
+    KIND_SECOND = 2,
+}
+```

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import pathlib
+import pathlib, os
 from typing import Mapping
 from google.protobuf.compiler import plugin_pb2 as plugin
 from .options import parse_options
@@ -11,19 +11,21 @@ from .generator import _generate_single_file, _output_filename
 
 def generate_code(request: plugin.CodeGeneratorRequest) -> plugin.CodeGeneratorResponse:
     opts = parse_options(request.parameter)
-    renderer = TemplateRenderer()
-
     response = plugin.CodeGeneratorResponse(supported_features=plugin.CodeGeneratorResponse.FEATURE_SUPPORTS_EDITIONS)
+    if opts.help:
+        return response
+    os.makedirs(opts.dts_out, exist_ok=True)
 
     # 预解析所有文件
     file_map: Mapping[str, ProtoFile] = {fd.name: ProtoFile(fd, opts) for fd in request.proto_file}
-
+    renderer = TemplateRenderer()
     for file_to_gen in request.file_to_generate:
         proto_file = file_map[file_to_gen]
-        header_content, cc_content = _generate_single_file(proto_file, file_map, renderer)
-        header_name, cc_name = _output_filename(file_to_gen)
+        header_content, cc_content, dts_content = _generate_single_file(proto_file, file_map, renderer)
+        header_name, cc_name, dts_name = _output_filename(file_to_gen)
         response.file.add(name=header_name, content=header_content)
         response.file.add(name=cc_name, content=cc_content)
+        (pathlib.Path(opts.dts_out) / dts_name).write_text(dts_content)
 
     response.file.add(
         name="napi_utils.h", content=(pathlib.Path(__file__).parent.parent / "cpp/napi_utils.h").read_text()

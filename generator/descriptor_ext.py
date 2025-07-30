@@ -18,6 +18,11 @@ class ProtoFile:
         # 例：foo/bar.proto -> foo.bar.napi.h
         return self.fd.name.replace("/", ".").replace(".proto", ".napi.h")
 
+    @property
+    def cc_dts_name(self) -> str:
+        # 例：foo/bar.proto -> foo.bar.d.ts
+        return self.fd.name.replace("/", ".").replace(".proto", ".d.ts")
+
     def iter_extensions(self) -> Iterator[Tuple[FieldDescriptorProto, str]]:
         """
         遍历文件级扩展（顶层扩展 + 嵌套扩展）

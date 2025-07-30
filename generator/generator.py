@@ -15,20 +15,22 @@ from .options import parse_options
 from .templates import TemplateRenderer
 from .descriptor_ext import ProtoFile
 from .utils import collect_oneof_fields
+from .generator_dts import _generate_single_file_dts
 
 
-def _output_filename(proto_name: str) -> tuple[str, str]:
+def _output_filename(proto_name: str) -> tuple[str, str, str]:
     # 例：foo/bar.proto -> foo/bar.napi.cc
     base = os.path.splitext(proto_name)[0]
-    return (f"{base}.napi.h", f"{base}.napi.cc")
+    return (f"{base}.napi.h", f"{base}.napi.cc", f"{base}.d.ts")
 
 
 def _generate_single_file(
     proto: ProtoFile, file_map: Mapping[str, ProtoFile], renderer: TemplateRenderer
-) -> tuple[str, str]:
+) -> tuple[str, str, str]:
     return (
         _generate_single_file_header(proto, file_map, renderer),
         _generate_single_file_cc(proto, file_map, renderer),
+        _generate_single_file_dts(proto, file_map, renderer),
     )
 
 
@@ -100,11 +102,11 @@ def _generate_message_header(
 
     # 嵌套枚举
     for nested_enum in msg.enum_type:
-        lines.extend(_generate_enum_header(nested_enum, renderer, parent_name=message_name, package_name=package_name))
+        lines.extend(_generate_enum_header(nested_enum, renderer, parent_name=message_name, package_name=package_name)) # type: ignore
 
     # 嵌套消息
     for nested_msg in msg.nested_type:
-        lines.extend(
+        lines.extend( # type: ignore
             _generate_message_header(nested_msg, renderer, parent_name=message_name, package_name=package_name)
         )
 
@@ -195,25 +197,25 @@ def _generate_message(
 
     # 嵌套枚举
     for nested_enum in msg.enum_type:
-        lines.extend(_generate_enum(nested_enum, renderer, parent_name=message_name, package_name=package_name))
+        lines.extend(_generate_enum(nested_enum, renderer, parent_name=message_name, package_name=package_name)) # type: ignore
 
     # 嵌套消息
     for nested_msg in msg.nested_type:
-        lines.extend(_generate_message(nested_msg, renderer, parent_name=message_name, package_name=package_name))
+        lines.extend(_generate_message(nested_msg, renderer, parent_name=message_name, package_name=package_name)) # type: ignore
 
-    lines.extend(renderer.message_init_stub(msg, parent_name))
-    lines.extend(renderer.message_ctor_stub(msg, parent_name, package_name))
-    lines.extend(renderer.message_from_binary_stub(msg, parent_name, package_name))
-    lines.extend(renderer.message_to_binary_stub(msg, parent_name, package_name))
+    lines.extend(renderer.message_init_stub(msg, parent_name)) # type: ignore
+    lines.extend(renderer.message_ctor_stub(msg, parent_name, package_name)) # type: ignore
+    lines.extend(renderer.message_from_binary_stub(msg, parent_name, package_name)) # type: ignore
+    lines.extend(renderer.message_to_binary_stub(msg, parent_name, package_name)) # type: ignore
 
     # 字段
     for field in msg.field:
-        lines.extend(_generate_field(field, renderer, message_name, package_name))
+        lines.extend(_generate_field(field, renderer, message_name, package_name)) # type: ignore
 
     # oneof
     oneof_fields = collect_oneof_fields(msg)
     for oneof, fields in oneof_fields:
-        lines.extend(_generate_oneof(oneof, fields, renderer, message_name, package_name))
+        lines.extend(_generate_oneof(oneof, fields, renderer, message_name, package_name)) # type: ignore
 
     return lines
 

@@ -7,7 +7,7 @@ from google.protobuf.descriptor_pb2 import (
     OneofDescriptorProto,
 )
 
-proto_scalar_types_mapping = {
+proto_scalar_types_mapping_cpp = {
     FieldDescriptorProto.Type.TYPE_INT32: "int32_t",
     FieldDescriptorProto.Type.TYPE_INT64: "int64_t",
     FieldDescriptorProto.Type.TYPE_UINT32: "uint32_t",
@@ -23,10 +23,26 @@ proto_scalar_types_mapping = {
     FieldDescriptorProto.Type.TYPE_BYTES: "std::string",
 }
 
+proto_scalar_types_mapping_ts = {
+    FieldDescriptorProto.Type.TYPE_INT32: "number",
+    FieldDescriptorProto.Type.TYPE_INT64: "bigint",
+    FieldDescriptorProto.Type.TYPE_UINT32: "number",
+    FieldDescriptorProto.Type.TYPE_UINT64: "bigint",
+    FieldDescriptorProto.Type.TYPE_FIXED32: "number",
+    FieldDescriptorProto.Type.TYPE_FIXED64: "bigint",
+    FieldDescriptorProto.Type.TYPE_SFIXED32: "number",
+    FieldDescriptorProto.Type.TYPE_SFIXED64: "bigint",
+    FieldDescriptorProto.Type.TYPE_DOUBLE: "number",
+    FieldDescriptorProto.Type.TYPE_FLOAT: "number",
+    FieldDescriptorProto.Type.TYPE_BOOL: "boolean",
+    FieldDescriptorProto.Type.TYPE_STRING: "string",
+    FieldDescriptorProto.Type.TYPE_BYTES: "Uint8Array",
+}
+
 
 def is_scalar(field: FieldDescriptorProto, allow_bytes: bool = False) -> bool:
     return (
-        field.type in proto_scalar_types_mapping
+        field.type in proto_scalar_types_mapping_cpp
         and field.label != FieldDescriptorProto.Label.LABEL_REPEATED
         and (allow_bytes or not is_bytes(field))
     )
@@ -44,14 +60,32 @@ def is_enum(field: FieldDescriptorProto) -> bool:
     return field.type == FieldDescriptorProto.Type.TYPE_ENUM
 
 
+def is_required(field: FieldDescriptorProto) -> bool:
+    return field.label == FieldDescriptorProto.Label.LABEL_REQUIRED
+
+
 def get_cpp_type(field: FieldDescriptorProto, pkg_name: str) -> str:
     if is_scalar(field, allow_bytes=True):
-        return proto_scalar_types_mapping[field.type]
+        return proto_scalar_types_mapping_cpp[field.type]
     if is_message(field):
         return f"{pkg_name.replace('.', '::')}::{field.type_name[len(pkg_name)+2:].replace('.', '_')}"
     if is_enum(field):
         return "int32_t"
     return f"/* unsupported type {field.type_name} */"
+
+
+def get_ts_type(field: FieldDescriptorProto, pkg_name: str) -> str:
+    if is_scalar(field, allow_bytes=True):
+        return proto_scalar_types_mapping_ts[field.type]
+    if is_message(field) or is_enum(field):
+        return field.type_name[len(pkg_name) + 2 :].replace(".", "_")
+    return f"/* unsupported type {field.type_name} */"
+
+
+def get_ts_oneof_type(fields: list[FieldDescriptorProto], pkg_name: str) -> str:
+    candidates = [f'{{case: "{field.name}", value: {get_ts_type(field, pkg_name)}}}' for field in fields]
+    candidates.append("{case: undefined, value: undefined}")
+    return " | ".join(candidates)
 
 
 def split_fields(
