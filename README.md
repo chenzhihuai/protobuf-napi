@@ -1,5 +1,37 @@
 # protoc-gen-napi
 
+## How to use
+
+### dependencies
+
+- uv (optional, recommend)
+- python 3.11 + protobuf 6.31.1 (optional)
+- protoc (required, recommend 30.2)
+
+若使用 python，需要手动修改 `protoc-gen-napi` 文件，将 `uv run $CUR_DIR/main.py "$@"` 修改为 `python $CUR_DIR/main.py "$@"`。
+
+1. install protoc-gen-napi
+
+```bash
+git clone https://github.com/loongfei/protoc-gen-napi.git
+cd protoc-gen-napi
+uv sync # if use uv
+pip install "protobuf>=6.31.1" # if use pip
+export PATH=$PATH:$(pwd)
+```
+
+2. generate napi code
+
+```bash
+protoc --cpp_out=./sample/PbCpp/library/src/main/cpp/pb_lite -I ./protos ./protos/*.proto
+protoc --napi_out=./sample/PbCpp/library/src/main/cpp/pb_lite -I ./protos ./protos/*.proto
+```
+
+## How to develop
+
+1. install vscode
+2. install vscode extension `Python`, `Pylance`, `Black Formatter` (for format python code)
+
 ## scalar types and mapping types
 
 > [Scalar Value Types](https://protobuf.dev/programming-guides/proto3/#scalar)
