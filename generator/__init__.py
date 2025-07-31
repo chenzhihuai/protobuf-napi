@@ -3,6 +3,7 @@ from __future__ import annotations
 import pathlib, os
 from typing import Mapping
 from google.protobuf.compiler import plugin_pb2 as plugin
+from google.protobuf.descriptor_pool import DescriptorPool
 from .options import parse_options
 from .templates import TemplateRenderer
 from .descriptor_ext import ProtoFile
@@ -16,8 +17,11 @@ def generate_code(request: plugin.CodeGeneratorRequest) -> plugin.CodeGeneratorR
         return response
 
     # 预解析所有文件
+    pool = DescriptorPool()
     file_map: Mapping[str, ProtoFile] = {fd.name: ProtoFile(fd, opts) for fd in request.proto_file}
-    renderer = TemplateRenderer()
+    for fd in request.proto_file:
+        pool.Add(fd)
+    renderer = TemplateRenderer(pool)
     for file_to_gen in request.file_to_generate:
         proto_file = file_map[file_to_gen]
         header_content, cc_content, dts_content = _generate_single_file(proto_file, file_map, renderer)

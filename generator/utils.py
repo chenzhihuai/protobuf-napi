@@ -6,6 +6,8 @@ from google.protobuf.descriptor_pb2 import (
     ServiceDescriptorProto,
     OneofDescriptorProto as OneofDP,
 )
+from google.protobuf.descriptor import Descriptor, FileDescriptor
+from google.protobuf.descriptor_pool import DescriptorPool
 
 proto_scalar_types_mapping_cpp = {
     FieldDP.Type.TYPE_INT32: "int32_t",
@@ -103,10 +105,13 @@ def is_repeated(field: FieldDP) -> bool:
 def get_raw_type_name(field: FieldDP, parent_name: str, pkg_name: str) -> str: ...
 
 
-def get_cpp_type(field: FieldDP, pkg_name: str) -> str:
+def get_cpp_type(field: FieldDP, pkg_name: str, pool: DescriptorPool) -> str:
     if is_scalar(field, allow_bytes=True) or is_repeated_scalar(field, allow_bytes=True):
         return proto_scalar_types_mapping_cpp[field.type]
     if is_message(field) or is_repeated_message(field):
+        msg: Descriptor = pool.FindMessageTypeByName(field.type_name)
+        file: FileDescriptor = msg.file
+        pkg_name = file.package
         return f"{pkg_name.replace('.', '::')}::{field.type_name[len(pkg_name)+2:].replace('.', '_')}"
     if is_enum(field) or is_repeated_enum(field):
         return "int32_t"
@@ -156,8 +161,8 @@ def collect_oneof_fields(msg: DescriptorProto) -> list[tuple[OneofDP, list[Field
     return oneof_fields
 
 
-def to_napi_value(field: FieldDP, pkg_name: str):
-    cpp_type = get_cpp_type(field, pkg_name)
+def to_napi_value(field: FieldDP, pkg_name: str, pool: DescriptorPool):
+    cpp_type = get_cpp_type(field, pkg_name, pool)
     field_name = field.name.lower()
     if is_scalar(field) or is_enum(field):
         return f"NapiUtils::CreateScalarValue<{cpp_type}>(env, impl->{field_name}())"
@@ -176,8 +181,8 @@ def to_napi_value(field: FieldDP, pkg_name: str):
     return "NapiUtils::CreateUndefined(env)"
 
 
-def from_napi_value(field: FieldDP, napi_value: str, pkg_name: str):
-    cpp_type = get_cpp_type(field, pkg_name)
+def from_napi_value(field: FieldDP, napi_value: str, pkg_name: str, pool: DescriptorPool):
+    cpp_type = get_cpp_type(field, pkg_name, pool)
     field_name = field.name.lower()
     if is_scalar(field):
         return f"impl->set_{field_name}(NapiUtils::GetScalarValue<{cpp_type}>(env, {napi_value}))"

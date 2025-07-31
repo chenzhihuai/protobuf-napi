@@ -100,9 +100,9 @@ def _generate_message_header(
     lines = renderer.message_stub_header(msg, parent_name, namespace)
     message_name = f"{parent_name}_{msg.name}" if parent_name != "" else msg.name
 
-    # 嵌套枚举
-    for nested_enum in msg.enum_type:
-        lines.extend(_generate_enum_header(nested_enum, renderer, parent_name=message_name, pkg_name=pkg_name))  # type: ignore
+    # 嵌套枚举 [不需要为枚举生成额外的代码]
+    # for nested_enum in msg.enum_type:
+    #     lines.extend(_generate_enum_header(nested_enum, renderer, parent_name=message_name, pkg_name=pkg_name))  # type: ignore
 
     # 嵌套消息
     for nested_msg in msg.nested_type:
@@ -195,9 +195,9 @@ def _generate_message(
     lines = renderer.message_stub(msg, parent_name, pkg_name)
     # TODO(user): 填充 message_stub 模板
 
-    # 嵌套枚举
-    for nested_enum in msg.enum_type:
-        lines.extend(_generate_enum(nested_enum, renderer, parent_name=message_name, package_name=pkg_name))  # type: ignore
+    # 嵌套枚举 [不需要为枚举生成额外的代码]
+    # for nested_enum in msg.enum_type:
+    #     lines.extend(_generate_enum(nested_enum, renderer, parent_name=message_name, package_name=pkg_name))  # type: ignore
 
     # 嵌套消息
     for nested_msg in msg.nested_type:

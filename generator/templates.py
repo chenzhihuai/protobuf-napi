@@ -8,12 +8,16 @@ from google.protobuf.descriptor_pb2 import (
     ServiceDescriptorProto,
     OneofDescriptorProto,
 )
+from google.protobuf.descriptor_pool import DescriptorPool
 from .utils import get_ts_type, get_ts_oneof_type, split_fields, from_napi_value, to_napi_value, collect_oneof_fields
 
 import sys
 
 
 class TemplateRenderer:
+    def __init__(self, pool: DescriptorPool) -> None:
+        self.pool = pool
+
     # ---------- 枚举 ----------
     def enum_stub(self, enum: EnumDescriptorProto) -> Sequence[str]:
         return [f"class {enum.name}(int):", "    # TODO(user): 生成枚举值和类型别名", "    ..."]
@@ -111,7 +115,7 @@ napi_value {message_name}_Stub::Init(napi_env env, napi_value exports) {{
         required_fields, optional_fields = split_fields(msg)
         required_fields = [
             f"""\
-    {from_napi_value(field, f"args[{i}]", pkg_name)};\
+    {from_napi_value(field, f"args[{i}]", pkg_name, self.pool)};\
 """
             for i, field in enumerate(required_fields)
             if not field.HasField("oneof_index")
@@ -120,7 +124,7 @@ napi_value {message_name}_Stub::Init(napi_env env, napi_value exports) {{
         optional_fields = [
             f"""\
     case {total - i}: // fallthrough
-        {from_napi_value(field, f"args[{total - i - 1}]", pkg_name)};\
+        {from_napi_value(field, f"args[{total - i - 1}]", pkg_name, self.pool)};\
 """
             for i, field in enumerate(reversed(optional_fields), len(required_fields))
             if not field.HasField("oneof_index")
@@ -187,7 +191,7 @@ napi_value {msg_name}_Stub::Get{field.name.capitalize()}(napi_env env, napi_call
     auto thisArg = NapiUtils::GetThis(env, info);
     {msg_name} *impl = nullptr;
     napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
-    return {to_napi_value(field, pkg_name)};
+    return {to_napi_value(field, pkg_name, self.pool)};
 }}
 """,
             f"""\
@@ -195,7 +199,7 @@ napi_value {msg_name}_Stub::Set{field.name.capitalize()}(napi_env env, napi_call
     auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
     {msg_name} *impl = nullptr;
     napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
-    {from_napi_value(field, "args[0]", pkg_name)};
+    {from_napi_value(field, "args[0]", pkg_name, self.pool)};
     return NapiUtils::CreateUndefined(env);
 }}
 """,
@@ -209,7 +213,7 @@ napi_value {msg_name}_Stub::Set{field.name.capitalize()}(napi_env env, napi_call
             f"""\
     case {msg_name}::k{field.name.replace("_", "").upper()}: {{
         case_ = NapiUtils::CreateScalarValue<std::string>(env, "{field.name}");
-        value = {to_napi_value(field, pkg_name)};
+        value = {to_napi_value(field, pkg_name, self.pool)};
         break;
     }}\
 """
@@ -218,7 +222,7 @@ napi_value {msg_name}_Stub::Set{field.name.capitalize()}(napi_env env, napi_call
         cases_in_setter = [
             f"""\
     if (kase == "{field.name}") {{
-        {from_napi_value(field, "value", pkg_name)};
+        {from_napi_value(field, "value", pkg_name, self.pool)};
         return undefined;
     }}\
 """
