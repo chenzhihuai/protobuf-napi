@@ -1,4 +1,3 @@
-from __future__ import annotations
 from typing import Sequence
 from google.protobuf.descriptor_pb2 import (
     DescriptorProto,
@@ -9,7 +8,7 @@ from google.protobuf.descriptor_pb2 import (
     OneofDescriptorProto,
 )
 from google.protobuf.descriptor_pool import DescriptorPool
-from .utils import get_ts_type, get_ts_oneof_type, split_fields, from_napi_value, to_napi_value, collect_oneof_fields
+from .utils import get_ts_type, get_ts_oneof_type, split_fields, from_napi_value, to_napi_value, collect_oneof_fields, is_map
 
 import sys
 
@@ -28,6 +27,11 @@ class TemplateRenderer:
     def message_stub_header(self, msg: DescriptorProto, parent_name: str = "", namespace: str = "") -> Sequence[str]:
         print(msg, file=sys.stderr)
         message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
+
+        # Skip map entry types - they don't need stub classes
+        if msg.options and msg.options.map_entry:
+            return []
+
         fields = [
             f"""\
     static napi_value Get{field.name.capitalize()}(napi_env env, napi_callback_info info);
@@ -71,10 +75,20 @@ private:
 
     def message_stub(self, msg: DescriptorProto, parent_name: str = "", pkg_name: str = "") -> Sequence[str]:
         message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
+
+        # Skip map entry types
+        if msg.options and msg.options.map_entry:
+            return []
+
         return [f"napi_ref {message_name}_Stub::ctorRef = nullptr;"]
 
     def message_init_stub(self, msg: DescriptorProto, parent_name: str = "") -> Sequence[str]:
         message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
+
+        # Skip map entry types
+        if msg.options and msg.options.map_entry:
+            return []
+
         fields = [
             f'        {{"{field.name}", nullptr, nullptr, Get{field.name.capitalize()}, Set{field.name.capitalize()}, nullptr, napi_default, nullptr}},'
             for field in msg.field
@@ -112,10 +126,15 @@ napi_value {message_name}_Stub::Init(napi_env env, napi_value exports) {{
         消息的字段在构造函数中的排序为：required 字段、非 required 字段、oneof 字段，同类别中按照定义先后顺序排序
         """
         message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
+
+        # Skip map entry types
+        if msg.options and msg.options.map_entry:
+            return []
+
         required_fields, optional_fields = split_fields(msg)
         required_fields = [
             f"""\
-    {from_napi_value(field, f"args[{i}]", pkg_name, self.pool)};\
+    {from_napi_value(field, f"args[{i}]", pkg_name, self.pool, msg)};\
 """
             for i, field in enumerate(required_fields)
             if not field.HasField("oneof_index")
@@ -124,7 +143,7 @@ napi_value {message_name}_Stub::Init(napi_env env, napi_value exports) {{
         optional_fields = [
             f"""\
     case {total - i}: // fallthrough
-        {from_napi_value(field, f"args[{total - i - 1}]", pkg_name, self.pool)};\
+        {from_napi_value(field, f"args[{total - i - 1}]", pkg_name, self.pool, msg)};\
 """
             for i, field in enumerate(reversed(optional_fields), len(required_fields))
             if not field.HasField("oneof_index")
@@ -159,6 +178,11 @@ napi_value {message_name}_Stub::New(napi_env env, napi_callback_info info) {{
     def message_to_binary_stub(self, msg: DescriptorProto, parent_name: str = "", pkg_name: str = "") -> Sequence[str]:
         message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
         namespace = pkg_name.replace(".", "::")
+
+        # Skip map entry types
+        if msg.options and msg.options.map_entry:
+            return []
+
         return [
             f"""\
 napi_value {message_name}_Stub::ToBinary(napi_env env, napi_callback_info info) {{
@@ -172,6 +196,11 @@ napi_value {message_name}_Stub::ToBinary(napi_env env, napi_callback_info info) 
     ) -> Sequence[str]:
         message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
         namespace = pkg_name.replace(".", "::")
+
+        # Skip map entry types
+        if msg.options and msg.options.map_entry:
+            return []
+
         return [
             f"""\
 napi_value {message_name}_Stub::FromBinary(napi_env env, napi_callback_info info) {{
@@ -182,28 +211,77 @@ napi_value {message_name}_Stub::FromBinary(napi_env env, napi_callback_info info
         ]
 
     # ---------- 字段 ----------
-    def field_stub(self, field: FieldDescriptorProto, msg_name: str, pkg_name: str) -> Sequence[str]:
+    def field_stub(self, field: FieldDescriptorProto, msg_name: str, pkg_name: str, msg: DescriptorProto = None) -> Sequence[str]:
         if field.HasField("oneof_index"):
             return []
-        return [
-            f"""\
+
+    def field_stub(self, field: FieldDescriptorProto, msg_name: str, pkg_name: str, msg: DescriptorProto = None) -> Sequence[str]:
+        if field.HasField("oneof_index"):
+            return []
+
+    def field_stub(self, field: FieldDescriptorProto, msg_name: str, pkg_name: str, msg: DescriptorProto = None) -> Sequence[str]:
+        if field.HasField("oneof_index"):
+            return []
+
+    def field_stub(self, field: FieldDescriptorProto, msg_name: str, pkg_name: str, msg: DescriptorProto = None) -> Sequence[str]:
+        if field.HasField("oneof_index"):
+            return []
+
+        # Skip generating field methods for map entry types
+        # Method 1: Check by message name pattern (map entries typically end with "Entry")
+        if msg_name.endswith("Entry") and ("_" in msg_name):
+            return []
+
+        # Method 2: Check if message has options.map_entry = true
+        if msg:
+            try:
+                if hasattr(msg, 'options') and msg.options and getattr(msg.options, 'map_entry', False):
+                    return []
+            except Exception:
+                pass
+
+        # Check if this is a map field
+        if msg and is_map(field, msg):
+            return [
+                f"""\
 napi_value {msg_name}_Stub::Get{field.name.capitalize()}(napi_env env, napi_callback_info info) {{
     auto thisArg = NapiUtils::GetThis(env, info);
     {msg_name} *impl = nullptr;
     napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
-    return {to_napi_value(field, pkg_name, self.pool)};
+    return {to_napi_value(field, pkg_name, msg)};
 }}
 """,
-            f"""\
+                f"""\
 napi_value {msg_name}_Stub::Set{field.name.capitalize()}(napi_env env, napi_callback_info info) {{
     auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
     {msg_name} *impl = nullptr;
     napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
-    {from_napi_value(field, "args[0]", pkg_name, self.pool)};
+    {from_napi_value(field, "args[0]", pkg_name, msg)};
     return NapiUtils::CreateUndefined(env);
 }}
 """,
-        ]
+            ]
+        else:
+            # Regular field handling
+            return [
+                f"""\
+napi_value {msg_name}_Stub::Get{field.name.capitalize()}(napi_env env, napi_callback_info info) {{
+    auto thisArg = NapiUtils::GetThis(env, info);
+    {msg_name} *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    return {to_napi_value(field, pkg_name, self.pool, msg)};
+}}
+""",
+                f"""\
+napi_value {msg_name}_Stub::Set{field.name.capitalize()}(napi_env env, napi_callback_info info) {{
+    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
+    {msg_name} *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    {from_napi_value(field, "args[0]", pkg_name, self.pool, msg)};
+    return NapiUtils::CreateUndefined(env);
+}}
+""",
+            ]
 
     # ---------- oneof ----------
     def oneof_stub(
@@ -278,8 +356,15 @@ napi_value {msg_name}_Stub::Set{oneof.name.capitalize()}(napi_env env, napi_call
         ]
 
     # ---------- 服务 ----------
-    def service_stub(self, svc) -> Sequence[str]:
-        return [f"class {svc.name}Stub:", "    // TODO(user): 生成 RPC 方法存根"]
+    def service_stub(self, svc: ServiceDescriptorProto) -> Sequence[str]:
+        return [
+            f"class {svc.name}Stub {{",
+            "public:",
+            f"    {svc.name}Stub() = delete;",
+            f"    ~{svc.name}Stub() = default;",
+            "    // TODO(user): 生成 RPC 方法存根",
+            "};"
+        ]
 
     # ---------- 扩展 ----------
     def extension_stub(self, ext) -> Sequence[str]:
@@ -306,19 +391,24 @@ napi_value {msg_name}_Stub::Set{oneof.name.capitalize()}(napi_env env, napi_call
         map_entry: DescriptorProto | None = None,
     ) -> Sequence[str]:
         message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
+
+        # Skip map entry types for TypeScript definitions
+        if msg.options and msg.options.map_entry:
+            return []
+
         required_fields, optional_fields = split_fields(msg)
         required_members = [
-            f"  required {field.name}: {get_ts_type(field, package_name, self.pool, map_entry)};"
+            f"  required {field.name}: {get_ts_type(field, package_name, self.pool, map_entry, msg)};"
             for field in required_fields
         ]
         required_params = [
-            f"{field.name}: {get_ts_type(field, package_name, self.pool, map_entry)}" for field in required_fields
+            f"{field.name}: {get_ts_type(field, package_name, self.pool, map_entry, msg)}" for field in required_fields
         ]
         optional_members = [
-            f"  {field.name}: {get_ts_type(field, package_name, self.pool, map_entry)};" for field in optional_fields
+            f"  {field.name}: {get_ts_type(field, package_name, self.pool, map_entry, msg)};" for field in optional_fields
         ]
         optional_params = [
-            f"{field.name}?: {get_ts_type(field, package_name, self.pool, map_entry)}" for field in optional_fields
+            f"{field.name}?: {get_ts_type(field, package_name, self.pool, map_entry, msg)}" for field in optional_fields
         ]
         oneofs = collect_oneof_fields(msg)
         oneof_members = [
@@ -335,3 +425,17 @@ napi_value {msg_name}_Stub::Set{oneof.name.capitalize()}(napi_env env, napi_call
             f"  static fromBinary(data: Uint8Array): {message_name};",
             "}",
         ]
+
+# Example of how to handle map fields in message generation
+def _generate_message(
+    msg: DescriptorProto, renderer: TemplateRenderer, parent_name: str = "", package_name: str = ""
+) -> Sequence[str]:
+    message_name = f"{parent_name}_{msg.name}" if parent_name != "" else msg.name
+    lines = renderer.message_stub(msg, parent_name, package_name)
+
+    # Process all fields including maps
+    for field in msg.field:
+        lines.extend(renderer.field_stub(field, message_name, package_name, msg))  # Pass msg for map detection
+
+    # ... rest of the method stays the same
+    return lines

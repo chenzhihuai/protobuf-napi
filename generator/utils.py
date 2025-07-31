@@ -205,6 +205,29 @@ def is_repeated(field: FieldDP) -> bool:
     return field.label == FieldDP.Label.LABEL_REPEATED
 
 
+def get_map_key_value_types(field: FieldDP, msg: DescriptorProto, pkg_name: str) -> tuple[str, str]:
+    """Get the key and value types for a map field."""
+    message_type_name = field.type_name.split('.')[-1]
+
+    for nested_type in msg.nested_type:
+        if nested_type.name == message_type_name:
+            key_field = None
+            value_field = None
+
+            for nested_field in nested_type.field:
+                if nested_field.name == "key":
+                    key_field = nested_field
+                elif nested_field.name == "value":
+                    value_field = nested_field
+
+            if key_field and value_field:
+                key_type = get_cpp_type(key_field, pkg_name)
+                value_type = get_cpp_type(value_field, pkg_name)
+                return key_type, value_type
+
+    return "std::string", "std::string"  # Default fallback
+
+
 def get_raw_type_name_in_cc(field: FieldDP, pool: DescriptorPool) -> str:
     field_type_name = field.type_name[1:] if field.type_name.startswith(".") else field.type_name
     pkg_name = ""
@@ -274,12 +297,15 @@ def collect_oneof_fields(msg: DescriptorProto) -> list[tuple[OneofDP, list[Field
     return oneof_fields
 
 
-def to_napi_value(field: FieldDP, pkg_name: str, pool: DescriptorPool):
+def to_napi_value(field: FieldDP, pkg_name: str, pool: DescriptorPool, msg: DescriptorProto = None):
+    """Convert C++ protobuf field to NAPI value."""
     cpp_type = get_cpp_type(field, pkg_name, pool)
     field_name = field.name.lower()
     if field_name in keywords_in_cc:
         field_name += "_"
-    if is_scalar(field) or is_enum(field):
+    if msg and is_map(field, msg):
+        return f"NapiUtils::CreateProtoMapObject(env, impl->{field_name}())"
+    elif is_scalar(field) or is_enum(field):
         return f"NapiUtils::CreateScalarValue<{cpp_type}>(env, impl->{field_name}())"
     if is_bytes(field):
         return f"NapiUtils::CreateUInt8Array(env, impl->{field_name}().data(), impl->{field_name}().size())"
@@ -296,12 +322,16 @@ def to_napi_value(field: FieldDP, pkg_name: str, pool: DescriptorPool):
     return "NapiUtils::CreateUndefined(env)"
 
 
-def from_napi_value(field: FieldDP, napi_value: str, pkg_name: str, pool: DescriptorPool):
+def from_napi_value(field: FieldDP, napi_value: str, pkg_name: str, pool: DescriptorPool, msg: DescriptorProto = None):
+    """Convert NAPI value to C++ protobuf field."""
     cpp_type = get_cpp_type(field, pkg_name, pool)
     field_name = field.name.lower()
     if field_name in keywords_in_cc:
         field_name += "_"
-    if is_scalar(field):
+    # Check if it's a map field
+    if msg and is_map(field, msg):
+        return f"NapiUtils::SetProtoMapField(env, impl, impl->mutable_{field_name}(), {napi_value})"
+    elif is_scalar(field):
         return f"impl->set_{field_name}(NapiUtils::GetScalarValue<{cpp_type}>(env, {napi_value}))"
     if is_enum(field):
         enum_type = get_raw_type_name_in_cc(field, pool)
