@@ -24,6 +24,10 @@ message Example {
     int32 i_x = 16;
   }
   Kind kind = 17;
+  repeated string strings = 19;
+  repeated bytes bytess = 20;
+  repeated int64 i64s = 21;
+  repeated Nested repeated = 18;
 }
 
 enum Kind {

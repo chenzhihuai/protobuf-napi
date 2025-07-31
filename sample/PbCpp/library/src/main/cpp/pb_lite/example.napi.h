@@ -67,6 +67,18 @@ private:
     static napi_value GetKind(napi_env env, napi_callback_info info);
     static napi_value SetKind(napi_env env, napi_callback_info info);
 
+    static napi_value GetStrings(napi_env env, napi_callback_info info);
+    static napi_value SetStrings(napi_env env, napi_callback_info info);
+
+    static napi_value GetBytess(napi_env env, napi_callback_info info);
+    static napi_value SetBytess(napi_env env, napi_callback_info info);
+
+    static napi_value GetI64s(napi_env env, napi_callback_info info);
+    static napi_value SetI64s(napi_env env, napi_callback_info info);
+
+    static napi_value GetRepeated(napi_env env, napi_callback_info info);
+    static napi_value SetRepeated(napi_env env, napi_callback_info info);
+
     static napi_value GetSelect(napi_env env, napi_callback_info info);
     static napi_value SetSelect(napi_env env, napi_callback_info info);
 

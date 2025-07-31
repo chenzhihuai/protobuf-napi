@@ -66,7 +66,6 @@ private:
     ################################## .napi.cc ###################################
 
     def message_stub(self, msg: DescriptorProto, parent_name: str = "", pkg_name: str = "") -> Sequence[str]:
-        print(msg, file=sys.stderr)
         message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
         return [f"napi_ref {message_name}_Stub::ctorRef = nullptr;"]
 

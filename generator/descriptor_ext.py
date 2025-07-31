@@ -9,6 +9,10 @@ class ProtoFile:
         self.opts = opts
 
     @property
+    def package_name(self) -> str:
+        return self.fd.package
+
+    @property
     def cc_module_name(self) -> str:
         # 例：foo/bar.proto -> foo.bar.pb.h
         return self.fd.name.replace("/", ".").replace(".proto", ".pb.h")

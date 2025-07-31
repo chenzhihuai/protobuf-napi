@@ -24,9 +24,12 @@ struct Index {
           hilog.warn(0, "XXX", "....1");
           let start = systemDateTime.getTime(true);
           let nested = new Example_Nested("Alice");
+          let bytesArray: Uint8Array[] = [];
+          bytesArray.push(new Uint8Array([1, 2, 3]))
+          bytesArray.push(new Uint8Array([11, 22, 33]))
           let example =
             new Example(this.randomStr, 9, 99n, 999, 9999n, 99999, 999999n, 9999999, 99999999n, 88.0, 888.0, true,
-              encodeStringToUint8Array(this.randomStr), nested, Kind.kind_first);
+              encodeStringToUint8Array(this.randomStr), nested, Kind.kind_first, ["a", "b", "c"], bytesArray);
           // hilog.warn(0, "XXX", "....2");
           let bin = example.toBinary();
           let binSize = bin.length;
@@ -39,6 +42,8 @@ struct Index {
           temp.select = { case: "sX", value: "lumanman" };
           this.message += "\ntemp.select = " + JSON.stringify(temp.select)
           this.message += "\ntemp.kind = " + temp.kind;
+          this.message += "\ntemp.strings = " + temp.strings.toString();
+          this.message += "\ntemp.bytess = " + toStringX(temp.bytess);
 
           if (
             temp.name == example.name &&
@@ -95,4 +100,26 @@ function encodeStringToUint8Array(str: string): Uint8Array {
 
 function areEqual(array1: Uint8Array, array2: Uint8Array): boolean {
   return array1.length === array2.length && array1.every((value, index) => value === array2[index]);
+}
+
+function toString(arr: Uint8Array): string {
+  if (arr.length == 0) {
+    return "[]";
+  }
+  let result = `[${arr[0]}`
+  for (let index = 1; index < arr.length; index++) {
+    result += `,${arr[index]}`;
+  }
+  return result + "]"
+}
+
+function toStringX(arr: Uint8Array[]): string {
+  if (arr.length == 0) {
+    return "[[]]";
+  }
+  let result = `[${toString(arr[0])}`
+  for (let index = 1; index < arr.length; index++) {
+    result += `,${toString(arr[index])}`;
+  }
+  return result + "]"
 }

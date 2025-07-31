@@ -48,6 +48,10 @@ def is_scalar(field: FieldDP, allow_bytes: bool = False) -> bool:
     )
 
 
+def is_string(field: FieldDP) -> bool:
+    return field.type == FieldDP.Type.TYPE_STRING and field.label != FieldDP.Label.LABEL_REPEATED
+
+
 def is_bytes(field: FieldDP) -> bool:
     return field.type == FieldDP.Type.TYPE_BYTES and field.label != FieldDP.Label.LABEL_REPEATED
 
@@ -66,6 +70,10 @@ def is_repeated_scalar(field: FieldDP, allow_bytes: bool = False) -> bool:
         and field.label == FieldDP.Label.LABEL_REPEATED
         and (allow_bytes or not is_bytes(field))
     )
+
+
+def is_repeated_string(field: FieldDP) -> bool:
+    return field.type == FieldDP.Type.TYPE_STRING and field.label == FieldDP.Label.LABEL_REPEATED
 
 
 def is_repeated_bytes(field: FieldDP) -> bool:
@@ -92,12 +100,15 @@ def is_repeated(field: FieldDP) -> bool:
     return field.label == FieldDP.Label.LABEL_REPEATED
 
 
+def get_raw_type_name(field: FieldDP, parent_name: str, pkg_name: str) -> str: ...
+
+
 def get_cpp_type(field: FieldDP, pkg_name: str) -> str:
-    if is_scalar(field, allow_bytes=True):
+    if is_scalar(field, allow_bytes=True) or is_repeated_scalar(field, allow_bytes=True):
         return proto_scalar_types_mapping_cpp[field.type]
-    if is_message(field):
+    if is_message(field) or is_repeated_message(field):
         return f"{pkg_name.replace('.', '::')}::{field.type_name[len(pkg_name)+2:].replace('.', '_')}"
-    if is_enum(field):
+    if is_enum(field) or is_repeated_enum(field):
         return "int32_t"
     return f"/* unsupported type {field.type_name} */"
 
@@ -150,12 +161,19 @@ def to_napi_value(field: FieldDP, pkg_name: str):
     field_name = field.name.lower()
     if is_scalar(field) or is_enum(field):
         return f"NapiUtils::CreateScalarValue<{cpp_type}>(env, impl->{field_name}())"
-    elif is_bytes(field):
+    if is_bytes(field):
         return f"NapiUtils::CreateUInt8Array(env, impl->{field_name}().data(), impl->{field_name}().size())"
-    elif is_message(field):
+    if is_message(field):
         return f"NapiUtils::Wrap<{cpp_type}, {cpp_type}_Stub>(env, impl->{field_name}())"
-    else:
-        return "NapiUtils::CreateUndefined(env)"
+    if is_repeated_string(field):
+        return f"NapiUtils::CreateArrayWithValues(env, impl->{field_name}(), false)"
+    if is_repeated_bytes(field):
+        return f"NapiUtils::CreateArrayWithValues(env, impl->{field_name}(), true)"
+    if is_repeated_scalar(field, allow_bytes=True) or is_repeated_enum(field):
+        return f"NapiUtils::CreateArrayWithValues<{cpp_type}>(env, impl->{field_name}())"
+    if is_repeated_message(field):
+        return f"NapiUtils::CreateArrayWithValues<{cpp_type}, {cpp_type}_Stub>(env, impl->{field_name}())"
+    return "NapiUtils::CreateUndefined(env)"
 
 
 def from_napi_value(field: FieldDP, napi_value: str, pkg_name: str):
@@ -163,12 +181,19 @@ def from_napi_value(field: FieldDP, napi_value: str, pkg_name: str):
     field_name = field.name.lower()
     if is_scalar(field):
         return f"impl->set_{field_name}(NapiUtils::GetScalarValue<{cpp_type}>(env, {napi_value}))"
-    elif is_enum(field):
+    if is_enum(field):
         enum_type = f"{pkg_name.replace('.', '::')}::{field.type_name[len(pkg_name)+2:].replace('.', '_')}"
         return f"impl->set_{field_name}(static_cast<{enum_type}>(NapiUtils::GetScalarValue<{cpp_type}>(env, {napi_value})))"
-    elif is_bytes(field):
+    if is_bytes(field):
         return f"impl->set_{field_name}(NapiUtils::GetUInt8ArrayValue(env, {napi_value}))"
-    elif is_message(field):
+    if is_message(field):
         return f"impl->mutable_{field_name}()->CopyFrom(*NapiUtils::Unwrap<{cpp_type}>(env, {napi_value}))"
-    else:
-        return f"/* unsupported field {field_name} with type {field.type_name} */"
+    if is_repeated_string(field):
+        return f"NapiUtils::SetFromArrayValue(env, *impl->mutable_{field_name}(), {napi_value}, false)"
+    if is_repeated_bytes(field):
+        return f"NapiUtils::SetFromArrayValue(env, *impl->mutable_{field_name}(), {napi_value}, true)"
+    if is_repeated_scalar(field) or is_repeated_message(field):
+        return f"NapiUtils::SetFromArrayValue<{cpp_type}>(env, *impl->mutable_{field_name}(), {napi_value})"
+    if is_repeated_enum(field):
+        return f"NapiUtils::SetFromArrayValue<int32_t>(env, *impl->mutable_{field_name}(), {napi_value})"
+    return f"/* unsupported field {field_name} with type {field.type_name} */"

@@ -424,6 +424,10 @@ class Example final : public ::google::protobuf::MessageLite
 
   // accessors -------------------------------------------------------
   enum : int {
+    kRepeatedFieldNumber = 18,
+    kStringsFieldNumber = 19,
+    kBytessFieldNumber = 20,
+    kI64SFieldNumber = 21,
     kNameFieldNumber = 1,
     kBinFieldNumber = 13,
     kNestedFieldNumber = 14,
@@ -442,6 +446,85 @@ class Example final : public ::google::protobuf::MessageLite
     kSXFieldNumber = 15,
     kIXFieldNumber = 16,
   };
+  // repeated .example.Example.Nested repeated = 18;
+  int repeated_size() const;
+  private:
+  int _internal_repeated_size() const;
+
+  public:
+  void clear_repeated() ;
+  ::example::Example_Nested* PROTOBUF_NONNULL mutable_repeated(int index);
+  ::google::protobuf::RepeatedPtrField<::example::Example_Nested>* PROTOBUF_NONNULL mutable_repeated();
+
+  private:
+  const ::google::protobuf::RepeatedPtrField<::example::Example_Nested>& _internal_repeated() const;
+  ::google::protobuf::RepeatedPtrField<::example::Example_Nested>* PROTOBUF_NONNULL _internal_mutable_repeated();
+  public:
+  const ::example::Example_Nested& repeated(int index) const;
+  ::example::Example_Nested* PROTOBUF_NONNULL add_repeated();
+  const ::google::protobuf::RepeatedPtrField<::example::Example_Nested>& repeated() const;
+  // repeated string strings = 19;
+  int strings_size() const;
+  private:
+  int _internal_strings_size() const;
+
+  public:
+  void clear_strings() ;
+  const std::string& strings(int index) const;
+  std::string* PROTOBUF_NONNULL mutable_strings(int index);
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_strings(int index, Arg_&& value, Args_... args);
+  std::string* PROTOBUF_NONNULL add_strings();
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void add_strings(Arg_&& value, Args_... args);
+  const ::google::protobuf::RepeatedPtrField<std::string>& strings() const;
+  ::google::protobuf::RepeatedPtrField<std::string>* PROTOBUF_NONNULL mutable_strings();
+
+  private:
+  const ::google::protobuf::RepeatedPtrField<std::string>& _internal_strings() const;
+  ::google::protobuf::RepeatedPtrField<std::string>* PROTOBUF_NONNULL _internal_mutable_strings();
+
+  public:
+  // repeated bytes bytess = 20;
+  int bytess_size() const;
+  private:
+  int _internal_bytess_size() const;
+
+  public:
+  void clear_bytess() ;
+  const std::string& bytess(int index) const;
+  std::string* PROTOBUF_NONNULL mutable_bytess(int index);
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_bytess(int index, Arg_&& value, Args_... args);
+  std::string* PROTOBUF_NONNULL add_bytess();
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void add_bytess(Arg_&& value, Args_... args);
+  const ::google::protobuf::RepeatedPtrField<std::string>& bytess() const;
+  ::google::protobuf::RepeatedPtrField<std::string>* PROTOBUF_NONNULL mutable_bytess();
+
+  private:
+  const ::google::protobuf::RepeatedPtrField<std::string>& _internal_bytess() const;
+  ::google::protobuf::RepeatedPtrField<std::string>* PROTOBUF_NONNULL _internal_mutable_bytess();
+
+  public:
+  // repeated int64 i64s = 21;
+  int i64s_size() const;
+  private:
+  int _internal_i64s_size() const;
+
+  public:
+  void clear_i64s() ;
+  ::int64_t i64s(int index) const;
+  void set_i64s(int index, ::int64_t value);
+  void add_i64s(::int64_t value);
+  const ::google::protobuf::RepeatedField<::int64_t>& i64s() const;
+  ::google::protobuf::RepeatedField<::int64_t>* PROTOBUF_NONNULL mutable_i64s();
+
+  private:
+  const ::google::protobuf::RepeatedField<::int64_t>& _internal_i64s() const;
+  ::google::protobuf::RepeatedField<::int64_t>* PROTOBUF_NONNULL _internal_mutable_i64s();
+
+  public:
   // string name = 1;
   void clear_name() ;
   const std::string& name() const;
@@ -644,8 +727,8 @@ class Example final : public ::google::protobuf::MessageLite
   inline bool has_select() const;
   inline void clear_has_select();
   friend class ::google::protobuf::internal::TcParser;
-  static const ::google::protobuf::internal::TcParseTable<5, 17,
-                                   1, 46,
+  static const ::google::protobuf::internal::TcParseTable<5, 21,
+                                   2, 53,
                                    2>
       _table_;
 
@@ -666,6 +749,11 @@ class Example final : public ::google::protobuf::MessageLite
         const Example& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
+    ::google::protobuf::RepeatedPtrField< ::example::Example_Nested > repeated_;
+    ::google::protobuf::RepeatedPtrField<std::string> strings_;
+    ::google::protobuf::RepeatedPtrField<std::string> bytess_;
+    ::google::protobuf::RepeatedField<::int64_t> i64s_;
+    ::google::protobuf::internal::CachedSize _i64s_cached_byte_size_;
     ::google::protobuf::internal::ArenaStringPtr name_;
     ::google::protobuf::internal::ArenaStringPtr bin_;
     ::example::Example_Nested* PROTOBUF_NULLABLE nested_;
@@ -1413,6 +1501,230 @@ inline ::example::Kind Example::_internal_kind() const {
 inline void Example::_internal_set_kind(::example::Kind value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.kind_ = value;
+}
+
+// repeated string strings = 19;
+inline int Example::_internal_strings_size() const {
+  return _internal_strings().size();
+}
+inline int Example::strings_size() const {
+  return _internal_strings_size();
+}
+inline void Example::clear_strings() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.strings_.Clear();
+}
+inline std::string* PROTOBUF_NONNULL Example::add_strings()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  std::string* _s = _internal_mutable_strings()->Add();
+  // @@protoc_insertion_point(field_add_mutable:example.Example.strings)
+  return _s;
+}
+inline const std::string& Example::strings(int index) const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:example.Example.strings)
+  return _internal_strings().Get(index);
+}
+inline std::string* PROTOBUF_NONNULL Example::mutable_strings(int index)
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_mutable:example.Example.strings)
+  return _internal_mutable_strings()->Mutable(index);
+}
+template <typename Arg_, typename... Args_>
+inline void Example::set_strings(int index, Arg_&& value, Args_... args) {
+  ::google::protobuf::internal::AssignToString(*_internal_mutable_strings()->Mutable(index), std::forward<Arg_>(value),
+                        args... );
+  // @@protoc_insertion_point(field_set:example.Example.strings)
+}
+template <typename Arg_, typename... Args_>
+inline void Example::add_strings(Arg_&& value, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::google::protobuf::internal::AddToRepeatedPtrField(*_internal_mutable_strings(),
+                               std::forward<Arg_>(value),
+                               args... );
+  // @@protoc_insertion_point(field_add:example.Example.strings)
+}
+inline const ::google::protobuf::RepeatedPtrField<std::string>& Example::strings() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_list:example.Example.strings)
+  return _internal_strings();
+}
+inline ::google::protobuf::RepeatedPtrField<std::string>* PROTOBUF_NONNULL
+Example::mutable_strings() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_mutable_list:example.Example.strings)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _internal_mutable_strings();
+}
+inline const ::google::protobuf::RepeatedPtrField<std::string>&
+Example::_internal_strings() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.strings_;
+}
+inline ::google::protobuf::RepeatedPtrField<std::string>* PROTOBUF_NONNULL
+Example::_internal_mutable_strings() {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return &_impl_.strings_;
+}
+
+// repeated bytes bytess = 20;
+inline int Example::_internal_bytess_size() const {
+  return _internal_bytess().size();
+}
+inline int Example::bytess_size() const {
+  return _internal_bytess_size();
+}
+inline void Example::clear_bytess() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.bytess_.Clear();
+}
+inline std::string* PROTOBUF_NONNULL Example::add_bytess()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  std::string* _s = _internal_mutable_bytess()->Add();
+  // @@protoc_insertion_point(field_add_mutable:example.Example.bytess)
+  return _s;
+}
+inline const std::string& Example::bytess(int index) const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:example.Example.bytess)
+  return _internal_bytess().Get(index);
+}
+inline std::string* PROTOBUF_NONNULL Example::mutable_bytess(int index)
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_mutable:example.Example.bytess)
+  return _internal_mutable_bytess()->Mutable(index);
+}
+template <typename Arg_, typename... Args_>
+inline void Example::set_bytess(int index, Arg_&& value, Args_... args) {
+  ::google::protobuf::internal::AssignToString(*_internal_mutable_bytess()->Mutable(index), std::forward<Arg_>(value),
+                        args... , ::google::protobuf::internal::BytesTag{});
+  // @@protoc_insertion_point(field_set:example.Example.bytess)
+}
+template <typename Arg_, typename... Args_>
+inline void Example::add_bytess(Arg_&& value, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::google::protobuf::internal::AddToRepeatedPtrField(*_internal_mutable_bytess(),
+                               std::forward<Arg_>(value),
+                               args... , ::google::protobuf::internal::BytesTag{});
+  // @@protoc_insertion_point(field_add:example.Example.bytess)
+}
+inline const ::google::protobuf::RepeatedPtrField<std::string>& Example::bytess() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_list:example.Example.bytess)
+  return _internal_bytess();
+}
+inline ::google::protobuf::RepeatedPtrField<std::string>* PROTOBUF_NONNULL
+Example::mutable_bytess() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_mutable_list:example.Example.bytess)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _internal_mutable_bytess();
+}
+inline const ::google::protobuf::RepeatedPtrField<std::string>&
+Example::_internal_bytess() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.bytess_;
+}
+inline ::google::protobuf::RepeatedPtrField<std::string>* PROTOBUF_NONNULL
+Example::_internal_mutable_bytess() {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return &_impl_.bytess_;
+}
+
+// repeated int64 i64s = 21;
+inline int Example::_internal_i64s_size() const {
+  return _internal_i64s().size();
+}
+inline int Example::i64s_size() const {
+  return _internal_i64s_size();
+}
+inline void Example::clear_i64s() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.i64s_.Clear();
+}
+inline ::int64_t Example::i64s(int index) const {
+  // @@protoc_insertion_point(field_get:example.Example.i64s)
+  return _internal_i64s().Get(index);
+}
+inline void Example::set_i64s(int index, ::int64_t value) {
+  _internal_mutable_i64s()->Set(index, value);
+  // @@protoc_insertion_point(field_set:example.Example.i64s)
+}
+inline void Example::add_i64s(::int64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _internal_mutable_i64s()->Add(value);
+  // @@protoc_insertion_point(field_add:example.Example.i64s)
+}
+inline const ::google::protobuf::RepeatedField<::int64_t>& Example::i64s() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_list:example.Example.i64s)
+  return _internal_i64s();
+}
+inline ::google::protobuf::RepeatedField<::int64_t>* PROTOBUF_NONNULL Example::mutable_i64s()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_mutable_list:example.Example.i64s)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _internal_mutable_i64s();
+}
+inline const ::google::protobuf::RepeatedField<::int64_t>&
+Example::_internal_i64s() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.i64s_;
+}
+inline ::google::protobuf::RepeatedField<::int64_t>* PROTOBUF_NONNULL
+Example::_internal_mutable_i64s() {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return &_impl_.i64s_;
+}
+
+// repeated .example.Example.Nested repeated = 18;
+inline int Example::_internal_repeated_size() const {
+  return _internal_repeated().size();
+}
+inline int Example::repeated_size() const {
+  return _internal_repeated_size();
+}
+inline void Example::clear_repeated() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.repeated_.Clear();
+}
+inline ::example::Example_Nested* PROTOBUF_NONNULL Example::mutable_repeated(int index)
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_mutable:example.Example.repeated)
+  return _internal_mutable_repeated()->Mutable(index);
+}
+inline ::google::protobuf::RepeatedPtrField<::example::Example_Nested>* PROTOBUF_NONNULL Example::mutable_repeated()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_mutable_list:example.Example.repeated)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _internal_mutable_repeated();
+}
+inline const ::example::Example_Nested& Example::repeated(int index) const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:example.Example.repeated)
+  return _internal_repeated().Get(index);
+}
+inline ::example::Example_Nested* PROTOBUF_NONNULL Example::add_repeated()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::example::Example_Nested* _add = _internal_mutable_repeated()->Add();
+  // @@protoc_insertion_point(field_add:example.Example.repeated)
+  return _add;
+}
+inline const ::google::protobuf::RepeatedPtrField<::example::Example_Nested>& Example::repeated() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_list:example.Example.repeated)
+  return _internal_repeated();
+}
+inline const ::google::protobuf::RepeatedPtrField<::example::Example_Nested>&
+Example::_internal_repeated() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.repeated_;
+}
+inline ::google::protobuf::RepeatedPtrField<::example::Example_Nested>* PROTOBUF_NONNULL
+Example::_internal_mutable_repeated() {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return &_impl_.repeated_;
 }
 
 inline bool Example::has_select() const {

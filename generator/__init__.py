@@ -14,7 +14,6 @@ def generate_code(request: plugin.CodeGeneratorRequest) -> plugin.CodeGeneratorR
     response = plugin.CodeGeneratorResponse(supported_features=plugin.CodeGeneratorResponse.FEATURE_SUPPORTS_EDITIONS)
     if opts.help:
         return response
-    os.makedirs(opts.dts_out, exist_ok=True)
 
     # 预解析所有文件
     file_map: Mapping[str, ProtoFile] = {fd.name: ProtoFile(fd, opts) for fd in request.proto_file}
@@ -25,7 +24,10 @@ def generate_code(request: plugin.CodeGeneratorRequest) -> plugin.CodeGeneratorR
         header_name, cc_name, dts_name = _output_filename(file_to_gen)
         response.file.add(name=header_name, content=header_content)
         response.file.add(name=cc_name, content=cc_content)
-        (pathlib.Path(opts.dts_out) / dts_name).write_text(dts_content)
+
+        dts_path = pathlib.Path(opts.dts_out) / dts_name
+        os.makedirs(dts_path.parent, exist_ok=True)
+        dts_path.write_text(dts_content)
 
     response.file.add(
         name="napi_utils.h", content=(pathlib.Path(__file__).parent.parent / "cpp/napi_utils.h").read_text()

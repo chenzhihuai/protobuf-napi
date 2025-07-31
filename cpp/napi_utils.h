@@ -6,13 +6,15 @@
 #include <vector>
 
 #include "google/protobuf/message_lite.h"
+#include "google/protobuf/repeated_field.h"
+#include "google/protobuf/repeated_ptr_field.h"
 #include "hilog/log.h"
 #include "napi/native_api.h"
 
 #undef LOG_DOMAIN
 #undef LOG_TAG
-#define LOG_DOMAIN 0x3200   // 自定义业务域
-#define LOG_TAG "PbCpp"     // 日志标签
+#define LOG_DOMAIN 0x3200 // 自定义业务域
+#define LOG_TAG "PbCpp"   // 日志标签
 
 namespace NapiUtils {
 napi_value GetThis(napi_env env, napi_callback_info info);
@@ -160,7 +162,7 @@ napi_value ToBinary(napi_env env, napi_callback_info info) {
     return NapiUtils::CreateUInt8Array(env, bin.data(), bin.size());
 }
 template <typename T>
-T* Unwrap(napi_env env, napi_value arg) {
+T *Unwrap(napi_env env, napi_value arg) {
     static_assert(std::is_base_of_v<google::protobuf::MessageLite, T>,
                   "T must inherit from google::protobuf::MessageLite");
     T *impl = nullptr;
@@ -171,7 +173,7 @@ T* Unwrap(napi_env env, napi_value arg) {
     return impl;
 }
 template <typename T, typename Stub>
-napi_value Wrap(napi_env env, const T& cppValue) {
+napi_value Wrap(napi_env env, const T &cppValue) {
     static_assert(std::is_base_of_v<google::protobuf::MessageLite, T>,
                   "T must inherit from google::protobuf::MessageLite");
     napi_value ctor = nullptr;
@@ -182,6 +184,76 @@ napi_value Wrap(napi_env env, const T& cppValue) {
     copy->CopyFrom(cppValue);
     napi_wrap(env, ins, copy, Stub::Finalizer, nullptr, nullptr);
     return ins;
+}
+napi_value CreateArrayWithValues(napi_env env, const google::protobuf::RepeatedPtrField<std::string> &elements,
+                                 bool isBytes = false);
+template <typename T, typename Stub>
+napi_value CreateArrayWithValues(napi_env env, const google::protobuf::RepeatedPtrField<T> &elements) {
+    static_assert(std::is_base_of_v<google::protobuf::MessageLite, T>,
+                  "T must inherit from google::protobuf::MessageLite");
+    napi_value result = nullptr;
+    napi_status status = napi_create_array_with_length(env, elements.size(), &result);
+    if (status != napi_ok) {
+        OH_LOG_ERROR(LOG_APP, "[NU] Failed to create array from elements");
+        return CreateUndefined(env);
+    }
+    for (size_t i = 0; i < elements.size(); ++i) {
+        status = napi_set_element(env, result, i, NapiUtils::Wrap<T, Stub>(env, elements[i]));
+        if (status != napi_ok) {
+            OH_LOG_ERROR(LOG_APP, "[NU] Failed to set element %{public}llu in array", i);
+            return CreateUndefined(env);
+        }
+    }
+    return result;
+}
+template <typename T>
+napi_value CreateArrayWithValues(napi_env env, const google::protobuf::RepeatedField<T> &elements) {
+    static_assert(!std::is_base_of_v<google::protobuf::MessageLite, T>,
+                  "T mustn't inherit from google::protobuf::MessageLite");
+    napi_value result = nullptr;
+    napi_status status = napi_create_array_with_length(env, elements.size(), &result);
+    if (status != napi_ok) {
+        OH_LOG_ERROR(LOG_APP, "[NU] Failed to create array from elements");
+        return CreateUndefined(env);
+    }
+    for (size_t i = 0; i < elements.size(); ++i) {
+        status = napi_set_element(env, result, i, NapiUtils::CreateScalarValue<T>(env, elements[i]));
+        if (status != napi_ok) {
+            OH_LOG_ERROR(LOG_APP, "[NU] Failed to set element %{public}llu in array", i);
+            return CreateUndefined(env);
+        }
+    }
+    return result;
+}
+void SetFromArrayValue(napi_env env, google::protobuf::RepeatedPtrField<std::string> &repeated, napi_value array,
+                       bool isBytes = false);
+template <typename T>
+void SetFromArrayValue(napi_env env, google::protobuf::RepeatedPtrField<T> &repeated, napi_value array) {
+    static_assert(std::is_base_of_v<google::protobuf::MessageLite, T>,
+                  "T must inherit from google::protobuf::MessageLite");
+    repeated.Clear();
+    uint32_t length = 0;
+    napi_get_array_length(env, array, &length);
+    for (uint32_t i = 0; i < length; ++i) {
+        napi_value element = nullptr;
+        napi_get_element(env, array, i, &element);
+        T *ins = nullptr;
+        napi_unwrap(env, element, reinterpret_cast<void **>(&ins));
+        *repeated.Add() = *ins;
+    }
+}
+template <typename T>
+void SetFromArrayValue(napi_env env, google::protobuf::RepeatedField<T> &repeated, napi_value array) {
+    static_assert(!std::is_base_of_v<google::protobuf::MessageLite, T>,
+                  "T mustn't inherit from google::protobuf::MessageLite");
+    repeated.Clear();
+    uint32_t length = 0;
+    napi_get_array_length(env, array, &length);
+    for (uint32_t i = 0; i < length; ++i) {
+        napi_value element = nullptr;
+        napi_get_element(env, array, i, &element);
+        repeated.Add(NapiUtils::GetScalarValue<T>(env, element));
+    }
 }
 } // namespace NapiUtils
 

@@ -83,6 +83,10 @@ napi_value Example_Stub::Init(napi_env env, napi_value exports) {
         {"bin", nullptr, nullptr, GetBin, SetBin, nullptr, napi_default, nullptr},
         {"nested", nullptr, nullptr, GetNested, SetNested, nullptr, napi_default, nullptr},
         {"kind", nullptr, nullptr, GetKind, SetKind, nullptr, napi_default, nullptr},
+        {"strings", nullptr, nullptr, GetStrings, SetStrings, nullptr, napi_default, nullptr},
+        {"bytess", nullptr, nullptr, GetBytess, SetBytess, nullptr, napi_default, nullptr},
+        {"i64s", nullptr, nullptr, GetI64s, SetI64s, nullptr, napi_default, nullptr},
+        {"repeated", nullptr, nullptr, GetRepeated, SetRepeated, nullptr, napi_default, nullptr},
         {"select", nullptr, nullptr, GetSelect, SetSelect, nullptr, napi_default, nullptr},
 
         {"toBinary", nullptr, ToBinary, nullptr, nullptr, nullptr, napi_default, nullptr},
@@ -97,7 +101,7 @@ napi_value Example_Stub::Init(napi_env env, napi_value exports) {
 }
 
 napi_value Example_Stub::New(napi_env env, napi_callback_info info) {
-    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 15);
+    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 19);
     if (args.size() == 0) {
         return thisArg;
     }
@@ -105,6 +109,14 @@ napi_value Example_Stub::New(napi_env env, napi_callback_info info) {
     auto *impl = new example::Example();
 
     switch (args.size()) {
+    case 19: // fallthrough
+        NapiUtils::SetFromArrayValue<example::Example_Nested>(env, *impl->mutable_repeated(), args[18]);
+    case 18: // fallthrough
+        NapiUtils::SetFromArrayValue<int64_t>(env, *impl->mutable_i64s(), args[17]);
+    case 17: // fallthrough
+        NapiUtils::SetFromArrayValue(env, *impl->mutable_bytess(), args[16], true);
+    case 16: // fallthrough
+        NapiUtils::SetFromArrayValue(env, *impl->mutable_strings(), args[15], false);
     case 15: // fallthrough
         impl->set_kind(static_cast<example::Kind>(NapiUtils::GetScalarValue<int32_t>(env, args[14])));
     case 14: // fallthrough
@@ -373,6 +385,66 @@ napi_value Example_Stub::SetKind(napi_env env, napi_callback_info info) {
     Example *impl = nullptr;
     napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
     impl->set_kind(static_cast<example::Kind>(NapiUtils::GetScalarValue<int32_t>(env, args[0])));
+    return NapiUtils::CreateUndefined(env);
+}
+
+napi_value Example_Stub::GetStrings(napi_env env, napi_callback_info info) {
+    auto thisArg = NapiUtils::GetThis(env, info);
+    Example *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    return NapiUtils::CreateArrayWithValues(env, impl->strings(), false);
+}
+
+napi_value Example_Stub::SetStrings(napi_env env, napi_callback_info info) {
+    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
+    Example *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    NapiUtils::SetFromArrayValue(env, *impl->mutable_strings(), args[0], false);
+    return NapiUtils::CreateUndefined(env);
+}
+
+napi_value Example_Stub::GetBytess(napi_env env, napi_callback_info info) {
+    auto thisArg = NapiUtils::GetThis(env, info);
+    Example *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    return NapiUtils::CreateArrayWithValues(env, impl->bytess(), true);
+}
+
+napi_value Example_Stub::SetBytess(napi_env env, napi_callback_info info) {
+    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
+    Example *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    NapiUtils::SetFromArrayValue(env, *impl->mutable_bytess(), args[0], true);
+    return NapiUtils::CreateUndefined(env);
+}
+
+napi_value Example_Stub::GetI64s(napi_env env, napi_callback_info info) {
+    auto thisArg = NapiUtils::GetThis(env, info);
+    Example *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    return NapiUtils::CreateArrayWithValues<int64_t>(env, impl->i64s());
+}
+
+napi_value Example_Stub::SetI64s(napi_env env, napi_callback_info info) {
+    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
+    Example *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    NapiUtils::SetFromArrayValue<int64_t>(env, *impl->mutable_i64s(), args[0]);
+    return NapiUtils::CreateUndefined(env);
+}
+
+napi_value Example_Stub::GetRepeated(napi_env env, napi_callback_info info) {
+    auto thisArg = NapiUtils::GetThis(env, info);
+    Example *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    return NapiUtils::CreateArrayWithValues<example::Example_Nested, example::Example_Nested_Stub>(env, impl->repeated());
+}
+
+napi_value Example_Stub::SetRepeated(napi_env env, napi_callback_info info) {
+    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
+    Example *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    NapiUtils::SetFromArrayValue<example::Example_Nested>(env, *impl->mutable_repeated(), args[0]);
     return NapiUtils::CreateUndefined(env);
 }
 

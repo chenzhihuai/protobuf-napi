@@ -76,7 +76,9 @@ std::string NapiUtils::GetUInt8ArrayValue(napi_env env, napi_value value) {
 
     if (auto status = napi_get_typedarray_info(env, value, &type, &byteLength, &data, nullptr, nullptr);
         status != napi_ok || type != napi_uint8_array) {
-        OH_LOG_ERROR(LOG_APP, "[NU] Failed to extract UInt8Array from napi_value, status: %{public}d, actual type: %{public}d", status, type);
+        OH_LOG_ERROR(LOG_APP,
+                     "[NU] Failed to extract UInt8Array from napi_value, status: %{public}d, actual type: %{public}d",
+                     status, type);
         return {};
     }
 
@@ -116,4 +118,38 @@ napi_value NapiUtils::FromBinary(napi_env env, napi_callback_info info, google::
     impl->ParseFromArray(dataPtr, length);
     napi_wrap(env, thisArg, impl, finalizer, nullptr, nullptr);
     return thisArg;
+}
+
+napi_value NapiUtils::CreateArrayWithValues(napi_env env,
+                                            const google::protobuf::RepeatedPtrField<std::string> &elements,
+                                            bool isBytes) {
+    napi_value result = nullptr;
+    napi_status status = napi_create_array_with_length(env, elements.size(), &result);
+    if (status != napi_ok) {
+        OH_LOG_ERROR(LOG_APP, "[NU] Failed to create array from elements");
+        return CreateUndefined(env);
+    }
+    for (size_t i = 0; i < elements.size(); ++i) {
+        const auto &element = elements[i];
+        status = napi_set_element(env, result, i,
+                                  isBytes ? CreateUInt8Array(env, element.c_str(), element.size())
+                                          : CreateScalarValue<std::string>(env, element));
+        if (status != napi_ok) {
+            OH_LOG_ERROR(LOG_APP, "[NU] Failed to set element %{public}llu in array", i);
+            return CreateUndefined(env);
+        }
+    }
+    return result;
+}
+
+void NapiUtils::SetFromArrayValue(napi_env env, google::protobuf::RepeatedPtrField<std::string> &repeated,
+                                  napi_value array, bool isBytes) {
+    repeated.Clear();
+    uint32_t length = 0;
+    napi_get_array_length(env, array, &length);
+    for (uint32_t i = 0; i < length; ++i) {
+        napi_value element = nullptr;
+        napi_get_element(env, array, i, &element);
+        repeated.Add(std::move(isBytes ? GetUInt8ArrayValue(env, element) : GetScalarValue<std::string>(env, element)));
+    }
 }

@@ -53,6 +53,11 @@ PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
 inline constexpr Example::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
+        repeated_{},
+        strings_{},
+        bytess_{},
+        i64s_{},
+        _i64s_cached_byte_size_{0},
         name_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
@@ -425,6 +430,11 @@ PROTOBUF_NDEBUG_INLINE Example::Impl_::Impl_(
     const ::example::Example& from_msg)
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
+        repeated_{visibility, arena, from.repeated_},
+        strings_{visibility, arena, from.strings_},
+        bytess_{visibility, arena, from.bytess_},
+        i64s_{visibility, arena, from.i64s_},
+        _i64s_cached_byte_size_{0},
         name_(arena, from.name_),
         bin_(arena, from.bin_),
         select_{},
@@ -471,6 +481,11 @@ PROTOBUF_NDEBUG_INLINE Example::Impl_::Impl_(
     ::google::protobuf::internal::InternalVisibility visibility,
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
+        repeated_{visibility, arena},
+        strings_{visibility, arena},
+        bytess_{visibility, arena},
+        i64s_{visibility, arena},
+        _i64s_cached_byte_size_{0},
         name_(arena),
         bin_(arena),
         select_{},
@@ -528,8 +543,32 @@ inline void* PROTOBUF_NONNULL Example::PlacementNew_(
   return ::new (mem) Example(arena);
 }
 constexpr auto Example::InternalNewImpl_() {
-  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(Example),
-                                            alignof(Example));
+  constexpr auto arena_bits = ::google::protobuf::internal::EncodePlacementArenaOffsets({
+      PROTOBUF_FIELD_OFFSET(Example, _impl_.strings_) +
+          decltype(Example::_impl_.strings_)::
+              InternalGetArenaOffset(
+                  ::google::protobuf::MessageLite::internal_visibility()),
+      PROTOBUF_FIELD_OFFSET(Example, _impl_.bytess_) +
+          decltype(Example::_impl_.bytess_)::
+              InternalGetArenaOffset(
+                  ::google::protobuf::MessageLite::internal_visibility()),
+      PROTOBUF_FIELD_OFFSET(Example, _impl_.i64s_) +
+          decltype(Example::_impl_.i64s_)::
+              InternalGetArenaOffset(
+                  ::google::protobuf::MessageLite::internal_visibility()),
+      PROTOBUF_FIELD_OFFSET(Example, _impl_.repeated_) +
+          decltype(Example::_impl_.repeated_)::
+              InternalGetArenaOffset(
+                  ::google::protobuf::MessageLite::internal_visibility()),
+  });
+  if (arena_bits.has_value()) {
+    return ::google::protobuf::internal::MessageCreator::CopyInit(
+        sizeof(Example), alignof(Example), *arena_bits);
+  } else {
+    return ::google::protobuf::internal::MessageCreator(&Example::PlacementNew_,
+                                 sizeof(Example),
+                                 alignof(Example));
+  }
 }
 constexpr auto Example::InternalGenerateClassData_() {
   return ::google::protobuf::internal::ClassDataLite<16>{
@@ -561,17 +600,17 @@ const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL Example::GetClas
   return Example_class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<5, 17, 1, 46, 2>
+const ::_pbi::TcParseTable<5, 21, 2, 53, 2>
 Example::_table_ = {
   {
     PROTOBUF_FIELD_OFFSET(Example, _impl_._has_bits_),
     0, // no _extensions_
-    17, 248,  // max_field_number, fast_idx_mask
+    21, 248,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4294836224,  // skipmap
+    4292870144,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    17,  // num_field_entries
-    1,  // num_aux_entries
+    21,  // num_field_entries
+    2,  // num_aux_entries
     offsetof(decltype(_table_), aux_entries),
     Example_class_data_.base(),
     nullptr,  // post_loop_handler
@@ -628,10 +667,18 @@ Example::_table_ = {
     // .example.Kind kind = 17;
     {::_pbi::TcParser::FastV32S2,
      {392, 14, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.kind_)}},
-    {::_pbi::TcParser::MiniParse, {}},
-    {::_pbi::TcParser::MiniParse, {}},
-    {::_pbi::TcParser::MiniParse, {}},
-    {::_pbi::TcParser::MiniParse, {}},
+    // repeated .example.Example.Nested repeated = 18;
+    {::_pbi::TcParser::FastMtR2,
+     {402, 63, 1, PROTOBUF_FIELD_OFFSET(Example, _impl_.repeated_)}},
+    // repeated string strings = 19;
+    {::_pbi::TcParser::FastUR2,
+     {410, 63, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.strings_)}},
+    // repeated bytes bytess = 20;
+    {::_pbi::TcParser::FastBR2,
+     {418, 63, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.bytess_)}},
+    // repeated int64 i64s = 21;
+    {::_pbi::TcParser::FastV64P2,
+     {426, 63, 0, PROTOBUF_FIELD_OFFSET(Example, _impl_.i64s_)}},
     {::_pbi::TcParser::MiniParse, {}},
     {::_pbi::TcParser::MiniParse, {}},
     {::_pbi::TcParser::MiniParse, {}},
@@ -696,15 +743,29 @@ Example::_table_ = {
     // .example.Kind kind = 17;
     {PROTOBUF_FIELD_OFFSET(Example, _impl_.kind_), _Internal::kHasBitsOffset + 14, 0,
     (0 | ::_fl::kFcOptional | ::_fl::kOpenEnum)},
+    // repeated .example.Example.Nested repeated = 18;
+    {PROTOBUF_FIELD_OFFSET(Example, _impl_.repeated_), -1, 1,
+    (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
+    // repeated string strings = 19;
+    {PROTOBUF_FIELD_OFFSET(Example, _impl_.strings_), -1, 0,
+    (0 | ::_fl::kFcRepeated | ::_fl::kUtf8String | ::_fl::kRepSString)},
+    // repeated bytes bytess = 20;
+    {PROTOBUF_FIELD_OFFSET(Example, _impl_.bytess_), -1, 0,
+    (0 | ::_fl::kFcRepeated | ::_fl::kBytes | ::_fl::kRepSString)},
+    // repeated int64 i64s = 21;
+    {PROTOBUF_FIELD_OFFSET(Example, _impl_.i64s_), -1, 0,
+    (0 | ::_fl::kFcRepeated | ::_fl::kPackedInt64)},
   }},
   {{
       {::_pbi::TcParser::GetTable<::example::Example_Nested>()},
+      {::_pbi::TcParser::GetTable<::example::Example_Nested>()},
   }},
   {{
-    "\17\4\0\0\0\0\0\0\0\0\0\0\0\0\0\2\0\0\0\0\0\0\0\0"
+    "\17\4\0\0\0\0\0\0\0\0\0\0\0\0\0\2\0\0\0\7\0\0\0\0"
     "example.Example"
     "name"
     "sX"
+    "strings"
   }},
 };
 PROTOBUF_NOINLINE void Example::Clear() {
@@ -714,6 +775,10 @@ PROTOBUF_NOINLINE void Example::Clear() {
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
+  _impl_.repeated_.Clear();
+  _impl_.strings_.Clear();
+  _impl_.bytess_.Clear();
+  _impl_.i64s_.Clear();
   cached_has_bits = _impl_._has_bits_[0];
   if ((cached_has_bits & 0x00000007u) != 0) {
     if ((cached_has_bits & 0x00000001u) != 0) {
@@ -908,6 +973,40 @@ PROTOBUF_NOINLINE void Example::Clear() {
     }
   }
 
+  // repeated .example.Example.Nested repeated = 18;
+  for (unsigned i = 0, n = static_cast<unsigned>(
+                           this_._internal_repeated_size());
+       i < n; i++) {
+    const auto& repfield = this_._internal_repeated().Get(i);
+    target =
+        ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+            18, repfield, repfield.GetCachedSize(),
+            target, stream);
+  }
+
+  // repeated string strings = 19;
+  for (int i = 0, n = this_._internal_strings_size(); i < n; ++i) {
+    const auto& s = this_._internal_strings().Get(i);
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        s.data(), static_cast<int>(s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "example.Example.strings");
+    target = stream->WriteString(19, s, target);
+  }
+
+  // repeated bytes bytess = 20;
+  for (int i = 0, n = this_._internal_bytess_size(); i < n; ++i) {
+    const auto& s = this_._internal_bytess().Get(i);
+    target = stream->WriteBytes(20, s, target);
+  }
+
+  // repeated int64 i64s = 21;
+  {
+    int byte_size = this_._impl_._i64s_cached_byte_size_.Get();
+    if (byte_size > 0) {
+      target = stream->WriteInt64Packed(
+          21, this_._internal_i64s(), byte_size, target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target = stream->WriteRaw(
         this_._internal_metadata_.unknown_fields<std::string>(::google::protobuf::internal::GetEmptyString).data(),
@@ -932,6 +1031,40 @@ PROTOBUF_NOINLINE void Example::Clear() {
   (void)cached_has_bits;
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+   {
+    // repeated .example.Example.Nested repeated = 18;
+    {
+      total_size += 2UL * this_._internal_repeated_size();
+      for (const auto& msg : this_._internal_repeated()) {
+        total_size += ::google::protobuf::internal::WireFormatLite::MessageSize(msg);
+      }
+    }
+    // repeated string strings = 19;
+    {
+      total_size +=
+          2 * ::google::protobuf::internal::FromIntSize(this_._internal_strings().size());
+      for (int i = 0, n = this_._internal_strings().size(); i < n; ++i) {
+        total_size += ::google::protobuf::internal::WireFormatLite::StringSize(
+            this_._internal_strings().Get(i));
+      }
+    }
+    // repeated bytes bytess = 20;
+    {
+      total_size +=
+          2 * ::google::protobuf::internal::FromIntSize(this_._internal_bytess().size());
+      for (int i = 0, n = this_._internal_bytess().size(); i < n; ++i) {
+        total_size += ::google::protobuf::internal::WireFormatLite::BytesSize(
+            this_._internal_bytess().Get(i));
+      }
+    }
+    // repeated int64 i64s = 21;
+    {
+      total_size +=
+          ::_pbi::WireFormatLite::Int64SizeWithPackedTagSize(
+              this_._internal_i64s(), 2,
+              this_._impl_._i64s_cached_byte_size_);
+    }
+  }
   cached_has_bits = this_._impl_._has_bits_[0];
   if ((cached_has_bits & 0x000000ffu) != 0) {
     // string name = 1;
@@ -1066,6 +1199,11 @@ void Example::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google:
   ::uint32_t cached_has_bits = 0;
   (void) cached_has_bits;
 
+  _this->_internal_mutable_repeated()->MergeFrom(
+      from._internal_repeated());
+  _this->_internal_mutable_strings()->MergeFrom(from._internal_strings());
+  _this->_internal_mutable_bytess()->MergeFrom(from._internal_bytess());
+  _this->_internal_mutable_i64s()->MergeFrom(from._internal_i64s());
   cached_has_bits = from._impl_._has_bits_[0];
   if ((cached_has_bits & 0x000000ffu) != 0) {
     if ((cached_has_bits & 0x00000001u) != 0) {
@@ -1201,6 +1339,10 @@ void Example::InternalSwap(Example* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  _impl_.repeated_.InternalSwap(&other->_impl_.repeated_);
+  _impl_.strings_.InternalSwap(&other->_impl_.strings_);
+  _impl_.bytess_.InternalSwap(&other->_impl_.bytess_);
+  _impl_.i64s_.InternalSwap(&other->_impl_.i64s_);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.bin_, &other->_impl_.bin_, arena);
   ::google::protobuf::internal::memswap<

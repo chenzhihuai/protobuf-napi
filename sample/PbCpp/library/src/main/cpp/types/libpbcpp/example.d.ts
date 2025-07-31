@@ -8,6 +8,13 @@ export const enum Kind {
   KindSecond = 2,
 }
 
+export declare class Example_Nested {
+  name: string;
+  constructor(name?: string);
+  toBinary(): Uint8Array;
+  static fromBinary(data: Uint8Array): Example_Nested;
+}
+
 export declare class Example {
   name: string;
   i32: number;
@@ -24,16 +31,14 @@ export declare class Example {
   bin: Uint8Array;
   nested: Example_Nested;
   kind: Kind;
+  strings: string[];
+  bytess: Uint8Array[];
+  i64s: bigint[];
+  repeated: Example_Nested[];
   select: {case: "sX", value: string} | {case: "i_x", value: number} | {case: undefined, value: undefined};
-  constructor(name?: string, i32?: number, i64?: bigint, ui32?: number, ui64?: bigint, fi32?: number, fi64?: bigint, sfi32?: number, sfi64?: bigint, f32?: number, f64?: number, b?: boolean, bin?: Uint8Array, nested?: Example_Nested, kind?: Kind, select?: {case: "sX", value: string} | {case: "i_x", value: number} | {case: undefined, value: undefined});
+  constructor(name?: string, i32?: number, i64?: bigint, ui32?: number, ui64?: bigint, fi32?: number, fi64?: bigint, sfi32?: number, sfi64?: bigint, f32?: number, f64?: number, b?: boolean, bin?: Uint8Array, nested?: Example_Nested, kind?: Kind, strings?: string[], bytess?: Uint8Array[], i64s?: bigint[], repeated?: Example_Nested[], select?: {case: "sX", value: string} | {case: "i_x", value: number} | {case: undefined, value: undefined});
   toBinary(): Uint8Array;
   static fromBinary(data: Uint8Array): Example;
-}
-export declare class Example_Nested {
-  name: string;
-  constructor(name?: string);
-  toBinary(): Uint8Array;
-  static fromBinary(data: Uint8Array): Example_Nested;
 }
 
 // TODO(user): 根据文件级选项生成代码
