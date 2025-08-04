@@ -6,7 +6,7 @@ from google.protobuf.descriptor_pb2 import (
     ServiceDescriptorProto,
     OneofDescriptorProto as OneofDP,
 )
-from google.protobuf.descriptor import Descriptor, FileDescriptor
+from google.protobuf.descriptor import Descriptor, FileDescriptor, EnumDescriptor
 from google.protobuf.descriptor_pool import DescriptorPool
 
 keywords_in_cc = [
@@ -177,16 +177,24 @@ def is_repeated_bytes(field: FieldDP) -> bool:
     return field.type == FieldDP.Type.TYPE_BYTES and field.label == FieldDP.Label.LABEL_REPEATED
 
 
-def is_repeated_message(field: FieldDP) -> bool:
-    return field.type == FieldDP.Type.TYPE_MESSAGE and field.label == FieldDP.Label.LABEL_REPEATED
+def is_repeated_message(field: FieldDP, pool: DescriptorPool, allow_map: bool = False) -> bool:
+    return (
+        field.type == FieldDP.Type.TYPE_MESSAGE
+        and field.label == FieldDP.Label.LABEL_REPEATED
+        and (allow_map or not is_map(field, pool))
+    )
 
 
 def is_repeated_enum(field: FieldDP) -> bool:
     return field.type == FieldDP.Type.TYPE_ENUM and field.label == FieldDP.Label.LABEL_REPEATED
 
 
-def is_map(field: FieldDP) -> bool:
-    return is_repeated_message(field) and field.type_name.endswith(".MapEntry")
+def is_map(field: FieldDP, pool: DescriptorPool) -> bool:
+    if not is_repeated_message(field, pool, allow_map=True):
+        return False
+    type_name = field.type_name[1:] if field.type_name.startswith(".") else field.type_name
+    msg: Descriptor = pool.FindMessageTypeByName(type_name)
+    return msg.GetOptions().map_entry
 
 
 def is_required(field: FieldDP) -> bool:
@@ -197,40 +205,49 @@ def is_repeated(field: FieldDP) -> bool:
     return field.label == FieldDP.Label.LABEL_REPEATED
 
 
-def get_raw_type_name(field: FieldDP, parent_name: str, pkg_name: str) -> str: ...
+def get_raw_type_name_in_cc(field: FieldDP, pool: DescriptorPool) -> str:
+    field_type_name = field.type_name[1:] if field.type_name.startswith(".") else field.type_name
+    pkg_name = ""
+    if is_message(field) or is_repeated_message(field, pool):
+        msg: Descriptor = pool.FindMessageTypeByName(field_type_name)
+        file: FileDescriptor = msg.file
+        pkg_name = file.package
+    elif is_enum(field) or is_repeated_enum(field):
+        enum: EnumDescriptor = pool.FindEnumTypeByName(field_type_name)
+        file: FileDescriptor = enum.file
+        pkg_name = file.package
+    else:
+        return f"/* unsupported type {field.type_name} */"
+    return f"{pkg_name.replace('.', '::')}::{field_type_name[len(pkg_name)+1:].replace('.', '_')}"
 
 
 def get_cpp_type(field: FieldDP, pkg_name: str, pool: DescriptorPool) -> str:
     if is_scalar(field, allow_bytes=True) or is_repeated_scalar(field, allow_bytes=True):
         return proto_scalar_types_mapping_cpp[field.type]
-    if is_message(field) or is_repeated_message(field):
-        field_type_name = field.type_name[1:] if field.type_name.startswith(".") else field.type_name
-        msg: Descriptor = pool.FindMessageTypeByName(field_type_name)
-        file: FileDescriptor = msg.file
-        pkg_name = file.package
-        return f"{pkg_name.replace('.', '::')}::{field.type_name[len(pkg_name)+2:].replace('.', '_')}"
+    if is_message(field) or is_repeated_message(field, pool):
+        return get_raw_type_name_in_cc(field, pool)
     if is_enum(field) or is_repeated_enum(field):
         return "int32_t"
     return f"/* unsupported type {field.type_name} */"
 
 
-def get_ts_type(field: FieldDP, pkg_name: str, map_entry: DescriptorProto | None = None) -> str:
-    if is_map(field) and map_entry is not None:
+def get_ts_type(field: FieldDP, pkg_name: str, pool: DescriptorPool, map_entry: DescriptorProto | None = None) -> str:
+    if is_map(field, pool) and map_entry is not None:
         value = map_entry.field[1]
-        return f"{{ [key: string]: {get_ts_type(value, pkg_name)} }}"
+        return f"{{ [key: string]: {get_ts_type(value, pkg_name, pool)} }}"
     if is_scalar(field, allow_bytes=True):
         return proto_scalar_types_mapping_ts[field.type]
     if is_repeated_scalar(field, allow_bytes=True):
         return f"{proto_scalar_types_mapping_ts[field.type]}[]"
     if is_message(field) or is_enum(field):
         return field.type_name[len(pkg_name) + 2 :].replace(".", "_")
-    if is_repeated_message(field) or is_repeated_enum(field):
+    if is_repeated_message(field, pool) or is_repeated_enum(field):
         return f"{field.type_name[len(pkg_name) + 2 :].replace('.', '_')}[]"
     return f"/* unsupported type {field.type_name} */"
 
 
-def get_ts_oneof_type(fields: list[FieldDP], pkg_name: str) -> str:
-    candidates = [f'{{case: "{field.name}", value: {get_ts_type(field, pkg_name)}}}' for field in fields]
+def get_ts_oneof_type(fields: list[FieldDP], pkg_name: str, pool: DescriptorPool) -> str:
+    candidates = [f'{{case: "{field.name}", value: {get_ts_type(field, pkg_name, pool)}}}' for field in fields]
     candidates.append("{case: undefined, value: undefined}")
     return " | ".join(candidates)
 
@@ -274,7 +291,7 @@ def to_napi_value(field: FieldDP, pkg_name: str, pool: DescriptorPool):
         return f"NapiUtils::CreateArrayWithValues(env, impl->{field_name}(), true)"
     if is_repeated_scalar(field, allow_bytes=True) or is_repeated_enum(field):
         return f"NapiUtils::CreateArrayWithValues<{cpp_type}>(env, impl->{field_name}())"
-    if is_repeated_message(field):
+    if is_repeated_message(field, pool):
         return f"NapiUtils::CreateArrayWithValues<{cpp_type}, {cpp_type}_Stub>(env, impl->{field_name}())"
     return "NapiUtils::CreateUndefined(env)"
 
@@ -287,7 +304,7 @@ def from_napi_value(field: FieldDP, napi_value: str, pkg_name: str, pool: Descri
     if is_scalar(field):
         return f"impl->set_{field_name}(NapiUtils::GetScalarValue<{cpp_type}>(env, {napi_value}))"
     if is_enum(field):
-        enum_type = f"{pkg_name.replace('.', '::')}::{field.type_name[len(pkg_name)+2:].replace('.', '_')}"
+        enum_type = get_raw_type_name_in_cc(field, pool)
         return f"impl->set_{field_name}(static_cast<{enum_type}>(NapiUtils::GetScalarValue<{cpp_type}>(env, {napi_value})))"
     if is_bytes(field):
         return f"impl->set_{field_name}(NapiUtils::GetUInt8ArrayValue(env, {napi_value}))"
@@ -297,7 +314,7 @@ def from_napi_value(field: FieldDP, napi_value: str, pkg_name: str, pool: Descri
         return f"NapiUtils::SetFromArrayValue(env, *impl->mutable_{field_name}(), {napi_value}, false)"
     if is_repeated_bytes(field):
         return f"NapiUtils::SetFromArrayValue(env, *impl->mutable_{field_name}(), {napi_value}, true)"
-    if is_repeated_scalar(field) or is_repeated_message(field):
+    if is_repeated_scalar(field) or is_repeated_message(field, pool):
         return f"NapiUtils::SetFromArrayValue<{cpp_type}>(env, *impl->mutable_{field_name}(), {napi_value})"
     if is_repeated_enum(field):
         return f"NapiUtils::SetFromArrayValue<int32_t>(env, *impl->mutable_{field_name}(), {napi_value})"

@@ -209,7 +209,8 @@ napi_value {msg_name}_Stub::Set{field.name.capitalize()}(napi_env env, napi_call
     def oneof_stub(
         self, oneof: OneofDescriptorProto, fields: list[FieldDescriptorProto], msg_name: str, pkg_name: str
     ) -> Sequence[str]:
-        oneof_kind_in_cc = lambda name: "".join([part.capitalize() for part in name.split("_")])
+        capitalize_initial_letter = lambda s: s[0].upper() + s[1:]
+        oneof_kind_in_cc = lambda name: "".join([capitalize_initial_letter(part) for part in name.split("_")])
         cases_in_getter = [
             f"""\
     case {msg_name}::k{oneof_kind_in_cc(field.name)}: {{
@@ -307,16 +308,25 @@ napi_value {msg_name}_Stub::Set{oneof.name.capitalize()}(napi_env env, napi_call
         message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
         required_fields, optional_fields = split_fields(msg)
         required_members = [
-            f"  required {field.name}: {get_ts_type(field, package_name, map_entry)};" for field in required_fields
+            f"  required {field.name}: {get_ts_type(field, package_name, self.pool, map_entry)};"
+            for field in required_fields
         ]
-        required_params = [f"{field.name}: {get_ts_type(field, package_name, map_entry)}" for field in required_fields]
+        required_params = [
+            f"{field.name}: {get_ts_type(field, package_name, self.pool, map_entry)}" for field in required_fields
+        ]
         optional_members = [
-            f"  {field.name}: {get_ts_type(field, package_name, map_entry)};" for field in optional_fields
+            f"  {field.name}: {get_ts_type(field, package_name, self.pool, map_entry)};" for field in optional_fields
         ]
-        optional_params = [f"{field.name}?: {get_ts_type(field, package_name, map_entry)}" for field in optional_fields]
+        optional_params = [
+            f"{field.name}?: {get_ts_type(field, package_name, self.pool, map_entry)}" for field in optional_fields
+        ]
         oneofs = collect_oneof_fields(msg)
-        oneof_members = [f"  {oneof.name}: {get_ts_oneof_type(fields, package_name)};" for oneof, fields in oneofs]
-        oneof_params = [f"{oneof.name}?: {get_ts_oneof_type(fields, package_name)}" for oneof, fields in oneofs]
+        oneof_members = [
+            f"  {oneof.name}: {get_ts_oneof_type(fields, package_name, self.pool)};" for oneof, fields in oneofs
+        ]
+        oneof_params = [
+            f"{oneof.name}?: {get_ts_oneof_type(fields, package_name, self.pool)}" for oneof, fields in oneofs
+        ]
         return [
             f"export declare class {message_name} {{",
             "\n".join([*required_members, *optional_members, *oneof_members]),
