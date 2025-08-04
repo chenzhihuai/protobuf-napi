@@ -209,9 +209,10 @@ napi_value {msg_name}_Stub::Set{field.name.capitalize()}(napi_env env, napi_call
     def oneof_stub(
         self, oneof: OneofDescriptorProto, fields: list[FieldDescriptorProto], msg_name: str, pkg_name: str
     ) -> Sequence[str]:
+        oneof_kind_in_cc = lambda name: "".join([part.capitalize() for part in name.split("_")])
         cases_in_getter = [
             f"""\
-    case {msg_name}::k{field.name.replace("_", "").upper()}: {{
+    case {msg_name}::k{oneof_kind_in_cc(field.name)}: {{
         case_ = NapiUtils::CreateScalarValue<std::string>(env, "{field.name}");
         value = {to_napi_value(field, pkg_name, self.pool)};
         break;
@@ -251,7 +252,7 @@ napi_value {msg_name}_Stub::Get{oneof.name.capitalize()}(napi_env env, napi_call
 }}
 """,
             f"""\
-napi_value {msg_name}_Stub::SetSelect(napi_env env, napi_callback_info info) {{
+napi_value {msg_name}_Stub::Set{oneof.name.capitalize()}(napi_env env, napi_callback_info info) {{
     auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
     {msg_name} *impl = nullptr;
     napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));

@@ -9,6 +9,101 @@ from google.protobuf.descriptor_pb2 import (
 from google.protobuf.descriptor import Descriptor, FileDescriptor
 from google.protobuf.descriptor_pool import DescriptorPool
 
+keywords_in_cc = [
+    "alignas",
+    "alignof",
+    "and",
+    "and_eq",
+    "asm",
+    "auto",
+    "bitand",
+    "bitor",
+    "bool",
+    "break",
+    "case",
+    "catch",
+    "char",
+    "class",
+    "compl",
+    "const",
+    "constexpr",
+    "const_cast",
+    "continue",
+    "decltype",
+    "default",
+    "delete",
+    "do",
+    "double",
+    "dynamic_cast",
+    "else",
+    "enum",
+    "explicit",
+    "export",
+    "extern",
+    "false",
+    "float",
+    "for",
+    "friend",
+    "goto",
+    "if",
+    "inline",
+    "int",
+    "long",
+    "mutable",
+    "namespace",
+    "new",
+    "noexcept",
+    "not",
+    "not_eq",
+    "nullptr",
+    "operator",
+    "or",
+    "or_eq",
+    "private",
+    "protected",
+    "public",
+    "register",
+    "reinterpret_cast",
+    "return",
+    "short",
+    "signed",
+    "sizeof",
+    "static",
+    "static_assert",
+    "static_cast",
+    "struct",
+    "switch",
+    "template",
+    "this",
+    "thread_local",
+    "throw",
+    "true",
+    "try",
+    "typedef",
+    "typeid",
+    "typename",
+    "union",
+    "unsigned",
+    "using",
+    "virtual",
+    "void",
+    "volatile",
+    "wchar_t",
+    "while",
+    "xor",
+    "xor_eq",
+    "char8_t",
+    "char16_t",
+    "char32_t",
+    "concept",
+    "consteval",
+    "constinit",
+    "co_await",
+    "co_return",
+    "co_yield",
+    "requires",
+]
+
 proto_scalar_types_mapping_cpp = {
     FieldDP.Type.TYPE_INT32: "int32_t",
     FieldDP.Type.TYPE_INT64: "int64_t",
@@ -165,6 +260,8 @@ def collect_oneof_fields(msg: DescriptorProto) -> list[tuple[OneofDP, list[Field
 def to_napi_value(field: FieldDP, pkg_name: str, pool: DescriptorPool):
     cpp_type = get_cpp_type(field, pkg_name, pool)
     field_name = field.name.lower()
+    if field_name in keywords_in_cc:
+        field_name += "_"
     if is_scalar(field) or is_enum(field):
         return f"NapiUtils::CreateScalarValue<{cpp_type}>(env, impl->{field_name}())"
     if is_bytes(field):
@@ -185,6 +282,8 @@ def to_napi_value(field: FieldDP, pkg_name: str, pool: DescriptorPool):
 def from_napi_value(field: FieldDP, napi_value: str, pkg_name: str, pool: DescriptorPool):
     cpp_type = get_cpp_type(field, pkg_name, pool)
     field_name = field.name.lower()
+    if field_name in keywords_in_cc:
+        field_name += "_"
     if is_scalar(field):
         return f"impl->set_{field_name}(NapiUtils::GetScalarValue<{cpp_type}>(env, {napi_value}))"
     if is_enum(field):
