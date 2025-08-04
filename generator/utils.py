@@ -109,7 +109,8 @@ def get_cpp_type(field: FieldDP, pkg_name: str, pool: DescriptorPool) -> str:
     if is_scalar(field, allow_bytes=True) or is_repeated_scalar(field, allow_bytes=True):
         return proto_scalar_types_mapping_cpp[field.type]
     if is_message(field) or is_repeated_message(field):
-        msg: Descriptor = pool.FindMessageTypeByName(field.type_name)
+        field_type_name = field.type_name[1:] if field.type_name.startswith(".") else field.type_name
+        msg: Descriptor = pool.FindMessageTypeByName(field_type_name)
         file: FileDescriptor = msg.file
         pkg_name = file.package
         return f"{pkg_name.replace('.', '::')}::{field.type_name[len(pkg_name)+2:].replace('.', '_')}"

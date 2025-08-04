@@ -44,6 +44,11 @@ def _generate_single_file_header(
     lines.append("// source: " + proto.fd.name)
     lines.append("")
 
+    header_macro = proto.cc_header_guard
+    lines.append(f"#ifndef {header_macro}")
+    lines.append(f"#define {header_macro}")
+    lines.append("")
+
     # 2. 依赖 import
     for dep in proto.fd.dependency:
         lines.append(f'#include "{file_map[dep].cc_module_name}"')
@@ -81,6 +86,8 @@ def _generate_single_file_header(
         lines.extend(_generate_file_options_header(proto.fd.options, renderer))
 
     lines.append("} // namespace " + namespace)
+    lines.append("")
+    lines.append(f"#endif // {header_macro}")
     return "\n".join(lines)
 
 
@@ -106,6 +113,8 @@ def _generate_message_header(
 
     # 嵌套消息
     for nested_msg in msg.nested_type:
+        if nested_msg.options.map_entry:
+            continue
         lines.extend(  # type: ignore
             _generate_message_header(nested_msg, renderer, parent_name=message_name, pkg_name=pkg_name)
         )
@@ -201,6 +210,8 @@ def _generate_message(
 
     # 嵌套消息
     for nested_msg in msg.nested_type:
+        if nested_msg.options.map_entry:
+            continue
         lines.extend(_generate_message(nested_msg, renderer, parent_name=message_name, pkg_name=pkg_name))  # type: ignore
 
     lines.extend(renderer.message_init_stub(msg, parent_name))  # type: ignore
