@@ -504,5 +504,233 @@ napi_value Example_Stub::SetSelect(napi_env env, napi_callback_info info) {
 }
 
 
+napi_ref Person_Stub::ctorRef = nullptr;
+napi_value Person_Stub::Init(napi_env env, napi_value exports) {
+    napi_property_descriptor properties[] = {
+
+        {"name", nullptr, nullptr, GetName, SetName, nullptr, napi_default, nullptr},
+        {"age", nullptr, nullptr, GetAge, SetAge, nullptr, napi_default, nullptr},
+        {"attributes", nullptr, nullptr, GetAttributes, SetAttributes, nullptr, napi_default, nullptr},
+        {"addresses", nullptr, nullptr, GetAddresses, SetAddresses, nullptr, napi_default, nullptr},
+        {"emails", nullptr, nullptr, GetEmails, SetEmails, nullptr, napi_default, nullptr},
+
+        {"toBinary", nullptr, ToBinary, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"fromBinary", nullptr, FromBinary, nullptr, nullptr, nullptr, napi_static, nullptr},
+    };
+    napi_value ctor = nullptr;
+    napi_define_class(env, "Person", NAPI_AUTO_LENGTH, New, nullptr, sizeof(properties) / sizeof(properties[0]),
+                    properties, &ctor);
+    napi_create_reference(env, ctor, 1, &ctorRef);
+    napi_set_named_property(env, exports, "Person", ctor);
+    return exports;
+}
+
+napi_value Person_Stub::New(napi_env env, napi_callback_info info) {
+    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 5);
+    if (args.size() == 0) {
+        return thisArg;
+    }
+
+    auto *impl = new example::Person();
+
+    switch (args.size()) {
+    case 5: // fallthrough
+        NapiUtils::SetFromArrayValue(env, *impl->mutable_emails(), args[4], false);
+    case 4: // fallthrough
+        NapiUtils::SetFromMapValue(env, *impl->mutable_addresses(), args[3]);
+    case 3: // fallthrough
+        NapiUtils::SetFromMapValue(env, *impl->mutable_attributes(), args[2]);
+    case 2: // fallthrough
+        impl->set_age(NapiUtils::GetScalarValue<int32_t>(env, args[1]));
+    case 1: // fallthrough
+        impl->set_name(NapiUtils::GetScalarValue<std::string>(env, args[0]));
+    default:
+        break;
+    }
+    napi_wrap(env, thisArg, impl, Finalizer, nullptr, nullptr);
+    return thisArg;
+}
+
+napi_value Person_Stub::FromBinary(napi_env env, napi_callback_info info) {
+    example::Person *impl = new example::Person();
+    return NapiUtils::FromBinary(env, info, impl, ctorRef, Finalizer);
+}
+
+napi_value Person_Stub::ToBinary(napi_env env, napi_callback_info info) {
+    return NapiUtils::ToBinary<example::Person>(env, info);
+}
+
+napi_value Person_Stub::GetName(napi_env env, napi_callback_info info) {
+    auto thisArg = NapiUtils::GetThis(env, info);
+    Person *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    return NapiUtils::CreateScalarValue<std::string>(env, impl->name());
+}
+
+napi_value Person_Stub::SetName(napi_env env, napi_callback_info info) {
+    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
+    Person *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    impl->set_name(NapiUtils::GetScalarValue<std::string>(env, args[0]));
+    return NapiUtils::CreateUndefined(env);
+}
+
+napi_value Person_Stub::GetAge(napi_env env, napi_callback_info info) {
+    auto thisArg = NapiUtils::GetThis(env, info);
+    Person *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    return NapiUtils::CreateScalarValue<int32_t>(env, impl->age());
+}
+
+napi_value Person_Stub::SetAge(napi_env env, napi_callback_info info) {
+    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
+    Person *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    impl->set_age(NapiUtils::GetScalarValue<int32_t>(env, args[0]));
+    return NapiUtils::CreateUndefined(env);
+}
+
+napi_value Person_Stub::GetAttributes(napi_env env, napi_callback_info info) {
+    auto thisArg = NapiUtils::GetThis(env, info);
+    Person *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    return NapiUtils::CreateMapWithValues<std::string/*unused*/>(env, impl->attributes());
+}
+
+napi_value Person_Stub::SetAttributes(napi_env env, napi_callback_info info) {
+    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
+    Person *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    NapiUtils::SetFromMapValue(env, *impl->mutable_attributes(), args[0]);
+    return NapiUtils::CreateUndefined(env);
+}
+
+napi_value Person_Stub::GetAddresses(napi_env env, napi_callback_info info) {
+    auto thisArg = NapiUtils::GetThis(env, info);
+    Person *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    return NapiUtils::CreateMapWithValues<example::Address_Stub>(env, impl->addresses());
+}
+
+napi_value Person_Stub::SetAddresses(napi_env env, napi_callback_info info) {
+    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
+    Person *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    NapiUtils::SetFromMapValue(env, *impl->mutable_addresses(), args[0]);
+    return NapiUtils::CreateUndefined(env);
+}
+
+napi_value Person_Stub::GetEmails(napi_env env, napi_callback_info info) {
+    auto thisArg = NapiUtils::GetThis(env, info);
+    Person *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    return NapiUtils::CreateArrayWithValues(env, impl->emails(), false);
+}
+
+napi_value Person_Stub::SetEmails(napi_env env, napi_callback_info info) {
+    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
+    Person *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    NapiUtils::SetFromArrayValue(env, *impl->mutable_emails(), args[0], false);
+    return NapiUtils::CreateUndefined(env);
+}
+
+
+napi_ref Address_Stub::ctorRef = nullptr;
+napi_value Address_Stub::Init(napi_env env, napi_value exports) {
+    napi_property_descriptor properties[] = {
+
+        {"street", nullptr, nullptr, GetStreet, SetStreet, nullptr, napi_default, nullptr},
+        {"city", nullptr, nullptr, GetCity, SetCity, nullptr, napi_default, nullptr},
+        {"country", nullptr, nullptr, GetCountry, SetCountry, nullptr, napi_default, nullptr},
+
+        {"toBinary", nullptr, ToBinary, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"fromBinary", nullptr, FromBinary, nullptr, nullptr, nullptr, napi_static, nullptr},
+    };
+    napi_value ctor = nullptr;
+    napi_define_class(env, "Address", NAPI_AUTO_LENGTH, New, nullptr, sizeof(properties) / sizeof(properties[0]),
+                    properties, &ctor);
+    napi_create_reference(env, ctor, 1, &ctorRef);
+    napi_set_named_property(env, exports, "Address", ctor);
+    return exports;
+}
+
+napi_value Address_Stub::New(napi_env env, napi_callback_info info) {
+    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 3);
+    if (args.size() == 0) {
+        return thisArg;
+    }
+
+    auto *impl = new example::Address();
+
+    switch (args.size()) {
+    case 3: // fallthrough
+        impl->set_country(NapiUtils::GetScalarValue<std::string>(env, args[2]));
+    case 2: // fallthrough
+        impl->set_city(NapiUtils::GetScalarValue<std::string>(env, args[1]));
+    case 1: // fallthrough
+        impl->set_street(NapiUtils::GetScalarValue<std::string>(env, args[0]));
+    default:
+        break;
+    }
+    napi_wrap(env, thisArg, impl, Finalizer, nullptr, nullptr);
+    return thisArg;
+}
+
+napi_value Address_Stub::FromBinary(napi_env env, napi_callback_info info) {
+    example::Address *impl = new example::Address();
+    return NapiUtils::FromBinary(env, info, impl, ctorRef, Finalizer);
+}
+
+napi_value Address_Stub::ToBinary(napi_env env, napi_callback_info info) {
+    return NapiUtils::ToBinary<example::Address>(env, info);
+}
+
+napi_value Address_Stub::GetStreet(napi_env env, napi_callback_info info) {
+    auto thisArg = NapiUtils::GetThis(env, info);
+    Address *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    return NapiUtils::CreateScalarValue<std::string>(env, impl->street());
+}
+
+napi_value Address_Stub::SetStreet(napi_env env, napi_callback_info info) {
+    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
+    Address *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    impl->set_street(NapiUtils::GetScalarValue<std::string>(env, args[0]));
+    return NapiUtils::CreateUndefined(env);
+}
+
+napi_value Address_Stub::GetCity(napi_env env, napi_callback_info info) {
+    auto thisArg = NapiUtils::GetThis(env, info);
+    Address *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    return NapiUtils::CreateScalarValue<std::string>(env, impl->city());
+}
+
+napi_value Address_Stub::SetCity(napi_env env, napi_callback_info info) {
+    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
+    Address *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    impl->set_city(NapiUtils::GetScalarValue<std::string>(env, args[0]));
+    return NapiUtils::CreateUndefined(env);
+}
+
+napi_value Address_Stub::GetCountry(napi_env env, napi_callback_info info) {
+    auto thisArg = NapiUtils::GetThis(env, info);
+    Address *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    return NapiUtils::CreateScalarValue<std::string>(env, impl->country());
+}
+
+napi_value Address_Stub::SetCountry(napi_env env, napi_callback_info info) {
+    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
+    Address *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    impl->set_country(NapiUtils::GetScalarValue<std::string>(env, args[0]));
+    return NapiUtils::CreateUndefined(env);
+}
+
+
 // TODO(user): 根据文件级选项生成代码
 } // namespace example

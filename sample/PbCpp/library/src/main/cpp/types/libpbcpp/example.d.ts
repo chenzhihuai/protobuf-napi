@@ -41,4 +41,24 @@ export declare class Example {
   static fromBinary(data: Uint8Array): Example;
 }
 
+export declare class Person {
+  name: string;
+  age: number;
+  attributes: { [key: string]: string };
+  addresses: { [key: string]: Address };
+  emails: string[];
+  constructor(name?: string, age?: number, attributes?: { [key: string]: string }, addresses?: { [key: string]: Address }, emails?: string[]);
+  toBinary(): Uint8Array;
+  static fromBinary(data: Uint8Array): Person;
+}
+
+export declare class Address {
+  street: string;
+  city: string;
+  country: string;
+  constructor(street?: string, city?: string, country?: string);
+  toBinary(): Uint8Array;
+  static fromBinary(data: Uint8Array): Address;
+}
+
 // TODO(user): 根据文件级选项生成代码

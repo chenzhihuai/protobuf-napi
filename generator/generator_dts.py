@@ -77,16 +77,14 @@ def _generate_message_dts(
         lines.extend(_generate_enum_dts(nested_enum, renderer, parent_name=message_name, package_name=package_name))
         lines.append("")
 
-    map_entry = None
     # 嵌套消息
     for nested_msg in msg.nested_type:
         if nested_msg.options.map_entry:
-            map_entry = nested_msg
-        else:
-            lines.extend(_generate_message_dts(nested_msg, renderer, parent_name=message_name, package_name=package_name))  # type: ignore
-            lines.append("")
+            continue
+        lines.extend(_generate_message_dts(nested_msg, renderer, parent_name=message_name, package_name=package_name))  # type: ignore
+        lines.append("")
 
-    lines.extend(renderer.message_stub_dts(msg, parent_name, package_name, map_entry))  # type: ignore
+    lines.extend(renderer.message_stub_dts(msg, parent_name, package_name))  # type: ignore
 
     return lines
 

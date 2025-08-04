@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <string>
 #include <vector>
+#include <map>
 
 #include "google/protobuf/message_lite.h"
 #include "google/protobuf/repeated_field.h"
@@ -255,6 +256,155 @@ void SetFromArrayValue(napi_env env, google::protobuf::RepeatedField<T> &repeate
         repeated.Add(NapiUtils::GetScalarValue<T>(env, element));
     }
 }
+
+template <typename ValueStubType, typename ProtoMapType>
+napi_value CreateMapWithValues(napi_env env, const ProtoMapType &protoMap) {
+    napi_value result = nullptr;
+    napi_status status = napi_create_object(env, &result);
+    if (status != napi_ok) {
+        OH_LOG_ERROR(LOG_APP, "[NU] Failed to create proto map object");
+        return CreateUndefined(env);
+    }
+
+    for (const auto &pair : protoMap) {
+        napi_value key = nullptr;
+        napi_value value = nullptr;
+
+        using KeyType = typename ProtoMapType::key_type;
+        using ValueType = typename ProtoMapType::mapped_type;
+
+        // 转换key - 支持protobuf所有有效的key类型
+        if constexpr (std::is_same_v<KeyType, std::string>) {
+            key = CreateScalarValue<std::string>(env, pair.first);
+        } else if constexpr (std::is_integral_v<KeyType>) {
+            key = CreateScalarValue<KeyType>(env, pair.first);
+        } else {
+            OH_LOG_ERROR(LOG_APP, "[NU] Unsupported map key type");
+            continue;
+        }
+
+        // 转换value - 支持除map外的所有类型
+        if constexpr (std::is_arithmetic_v<ValueType> || std::is_same_v<ValueType, std::string> ||
+                      std::is_same_v<ValueType, bool>) {
+            value = CreateScalarValue<ValueType>(env, pair.second);
+        } else if constexpr (std::is_base_of_v<google::protobuf::MessageLite, ValueType>) {
+            // 对于消息类型，需要特殊处理
+            // 这里假设每个消息类型都有对应的Stub类
+            value = Wrap<ValueType, ValueStubType>(env, pair.second);
+        } else if constexpr (std::is_enum_v<ValueType>) {
+            value = CreateScalarValue<int32_t>(env, static_cast<int32_t>(pair.second));
+        } else {
+            OH_LOG_ERROR(LOG_APP, "[NU] Unsupported map value type");
+            continue;
+        }
+
+        if (key != nullptr && value != nullptr) {
+            if constexpr (std::is_same_v<KeyType, std::string>) {
+                status = napi_set_named_property(env, result, pair.first.c_str(), value);
+            } else {
+                // 数字key转为字符串属性名
+                std::string keyStr = std::to_string(pair.first);
+                status = napi_set_named_property(env, result, keyStr.c_str(), value);
+            }
+
+            if (status != napi_ok) {
+                OH_LOG_ERROR(LOG_APP, "[NU] Failed to set proto map property");
+            }
+        }
+    }
+
+    return result;
+}
+
+template <typename MapFieldType>
+void SetFromMapValue(napi_env env, MapFieldType &mapField, napi_value napiMap) {
+    using KeyType = typename MapFieldType::key_type;
+    using ValueType = typename MapFieldType::mapped_type;
+
+    // 验证输入是对象
+    napi_valuetype valueType;
+    napi_status status = napi_typeof(env, napiMap, &valueType);
+    if (status != napi_ok || valueType != napi_object) {
+        OH_LOG_ERROR(LOG_APP, "[NU] Expected object for map field");
+        return;
+    }
+
+    // 清空现有map
+    mapField.clear();
+
+    // 获取属性名
+    napi_value propertyNames = nullptr;
+    status = napi_get_property_names(env, napiMap, &propertyNames);
+    if (status != napi_ok) {
+        OH_LOG_ERROR(LOG_APP, "[NU] Failed to get property names");
+        return;
+    }
+
+    uint32_t length = 0;
+    status = napi_get_array_length(env, propertyNames, &length);
+    if (status != napi_ok) {
+        OH_LOG_ERROR(LOG_APP, "[NU] Failed to get property names length");
+        return;
+    }
+
+    // 遍历属性
+    for (uint32_t i = 0; i < length; i++) {
+        napi_value propertyName = nullptr;
+        status = napi_get_element(env, propertyNames, i, &propertyName);
+        if (status != napi_ok)
+            continue;
+
+        napi_value propertyValue = nullptr;
+        status = napi_get_property(env, napiMap, propertyName, &propertyValue);
+        if (status != napi_ok)
+            continue;
+
+        // 转换key
+        KeyType key;
+        if constexpr (std::is_same_v<KeyType, std::string>) {
+            key = GetScalarValue<std::string>(env, propertyName);
+        } else if constexpr (std::is_integral_v<KeyType>) {
+            std::string keyStr = GetScalarValue<std::string>(env, propertyName);
+            try {
+                if constexpr (std::is_signed_v<KeyType>) {
+                    key = static_cast<KeyType>(std::stoll(keyStr));
+                } else {
+                    key = static_cast<KeyType>(std::stoull(keyStr));
+                }
+            } catch (const std::exception &e) {
+                OH_LOG_ERROR(LOG_APP, "[NU] Failed to convert key: %{public}s", e.what());
+                continue;
+            }
+        } else {
+            OH_LOG_ERROR(LOG_APP, "[NU] Unsupported map key type");
+            continue;
+        }
+
+        // 转换value
+        ValueType val;
+        if constexpr (std::is_arithmetic_v<ValueType> || std::is_same_v<ValueType, std::string> ||
+                      std::is_same_v<ValueType, bool>) {
+            val = GetScalarValue<ValueType>(env, propertyValue);
+        } else if constexpr (std::is_base_of_v<google::protobuf::MessageLite, ValueType>) {
+            ValueType *unwrapped = Unwrap<ValueType>(env, propertyValue);
+            if (unwrapped) {
+                val.CopyFrom(*unwrapped);
+            } else {
+                continue;
+            }
+        } else if constexpr (std::is_enum_v<ValueType>) {
+            int32_t enumValue = GetScalarValue<int32_t>(env, propertyValue);
+            val = static_cast<ValueType>(enumValue);
+        } else {
+            OH_LOG_ERROR(LOG_APP, "[NU] Unsupported map value type");
+            continue;
+        }
+
+        // 设置到protobuf map中
+        mapField[key] = val;
+    }
+}
+
 } // namespace NapiUtils
 
 #endif // NAPI_UTILS_H

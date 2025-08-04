@@ -26,6 +26,9 @@
 #include "google/protobuf/message_lite.h"
 #include "google/protobuf/repeated_field.h"  // IWYU pragma: export
 #include "google/protobuf/extension_set.h"  // IWYU pragma: export
+#include "google/protobuf/map.h"  // IWYU pragma: export
+#include "google/protobuf/map_type_handler.h"  // IWYU pragma: export
+#include "google/protobuf/map_field_lite.h"
 #include "google/protobuf/generated_enum_util.h"
 // @@protoc_insertion_point(includes)
 
@@ -50,6 +53,10 @@ struct TableStruct_example_2eproto {
 namespace example {
 enum Kind : int;
 extern const uint32_t Kind_internal_data_[];
+class Address;
+struct AddressDefaultTypeInternal;
+extern AddressDefaultTypeInternal _Address_default_instance_;
+extern const ::google::protobuf::internal::ClassDataLite<16> Address_class_data_;
 class Example;
 struct ExampleDefaultTypeInternal;
 extern ExampleDefaultTypeInternal _Example_default_instance_;
@@ -58,6 +65,10 @@ class Example_Nested;
 struct Example_NestedDefaultTypeInternal;
 extern Example_NestedDefaultTypeInternal _Example_Nested_default_instance_;
 extern const ::google::protobuf::internal::ClassDataLite<23> Example_Nested_class_data_;
+class Person;
+struct PersonDefaultTypeInternal;
+extern PersonDefaultTypeInternal _Person_default_instance_;
+extern const ::google::protobuf::internal::ClassDataLite<15> Person_class_data_;
 }  // namespace example
 namespace google {
 namespace protobuf {
@@ -100,6 +111,8 @@ bool Kind_Parse(
 
 // ===================================================================
 
+
+// -------------------------------------------------------------------
 
 // -------------------------------------------------------------------
 
@@ -285,6 +298,226 @@ class Example_Nested final : public ::google::protobuf::MessageLite
 };
 
 extern const ::google::protobuf::internal::ClassDataLite<23> Example_Nested_class_data_;
+// -------------------------------------------------------------------
+
+class Address final : public ::google::protobuf::MessageLite
+/* @@protoc_insertion_point(class_definition:example.Address) */ {
+ public:
+  inline Address() : Address(nullptr) {}
+  ~Address() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(Address* PROTOBUF_NONNULL msg, std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(Address));
+  }
+#endif
+
+  template <typename = void>
+  explicit PROTOBUF_CONSTEXPR Address(::google::protobuf::internal::ConstantInitialized);
+
+  inline Address(const Address& from) : Address(nullptr, from) {}
+  inline Address(Address&& from) noexcept
+      : Address(nullptr, std::move(from)) {}
+  inline Address& operator=(const Address& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline Address& operator=(Address&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const std::string& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<std::string>(::google::protobuf::internal::GetEmptyString);
+  }
+  inline std::string* PROTOBUF_NONNULL mutable_unknown_fields()
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<std::string>();
+  }
+
+  static const Address& default_instance() {
+    return *reinterpret_cast<const Address*>(
+        &_Address_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages = 5;
+  friend void swap(Address& a, Address& b) { a.Swap(&b); }
+  inline void Swap(Address* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(Address* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  Address* PROTOBUF_NONNULL New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::MessageLite::DefaultConstruct<Address>(arena);
+  }
+  void CopyFrom(const Address& from);
+  void MergeFrom(const Address& from) { Address::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  ::size_t ByteSizeLong() const final;
+  ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(Address* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "example.Address"; }
+
+ protected:
+  explicit Address(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  Address(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Address& from);
+  Address(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, Address&& from) noexcept
+      : Address(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_();
+
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kStreetFieldNumber = 1,
+    kCityFieldNumber = 2,
+    kCountryFieldNumber = 3,
+  };
+  // string street = 1;
+  void clear_street() ;
+  const std::string& street() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_street(Arg_&& arg, Args_... args);
+  std::string* PROTOBUF_NONNULL mutable_street();
+  [[nodiscard]] std::string* PROTOBUF_NULLABLE release_street();
+  void set_allocated_street(std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const std::string& _internal_street() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_street(const std::string& value);
+  std::string* PROTOBUF_NONNULL _internal_mutable_street();
+
+  public:
+  // string city = 2;
+  void clear_city() ;
+  const std::string& city() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_city(Arg_&& arg, Args_... args);
+  std::string* PROTOBUF_NONNULL mutable_city();
+  [[nodiscard]] std::string* PROTOBUF_NULLABLE release_city();
+  void set_allocated_city(std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const std::string& _internal_city() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_city(const std::string& value);
+  std::string* PROTOBUF_NONNULL _internal_mutable_city();
+
+  public:
+  // string country = 3;
+  void clear_country() ;
+  const std::string& country() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_country(Arg_&& arg, Args_... args);
+  std::string* PROTOBUF_NONNULL mutable_country();
+  [[nodiscard]] std::string* PROTOBUF_NULLABLE release_country();
+  void set_allocated_country(std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const std::string& _internal_country() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_country(const std::string& value);
+  std::string* PROTOBUF_NONNULL _internal_mutable_country();
+
+  public:
+  // @@protoc_insertion_point(class_scope:example.Address)
+ private:
+  class _Internal;
+  friend class ::google::protobuf::internal::TcParser;
+  static const ::google::protobuf::internal::TcParseTable<2, 3,
+                                   0, 41,
+                                   2>
+      _table_;
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const Address& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::google::protobuf::internal::ArenaStringPtr street_;
+    ::google::protobuf::internal::ArenaStringPtr city_;
+    ::google::protobuf::internal::ArenaStringPtr country_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_example_2eproto;
+};
+
+extern const ::google::protobuf::internal::ClassDataLite<16> Address_class_data_;
+// -------------------------------------------------------------------
+
 // -------------------------------------------------------------------
 
 class Example final : public ::google::protobuf::MessageLite
@@ -783,6 +1016,260 @@ class Example final : public ::google::protobuf::MessageLite
 };
 
 extern const ::google::protobuf::internal::ClassDataLite<16> Example_class_data_;
+// -------------------------------------------------------------------
+
+class Person final : public ::google::protobuf::MessageLite
+/* @@protoc_insertion_point(class_definition:example.Person) */ {
+ public:
+  inline Person() : Person(nullptr) {}
+  ~Person() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(Person* PROTOBUF_NONNULL msg, std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(Person));
+  }
+#endif
+
+  template <typename = void>
+  explicit PROTOBUF_CONSTEXPR Person(::google::protobuf::internal::ConstantInitialized);
+
+  inline Person(const Person& from) : Person(nullptr, from) {}
+  inline Person(Person&& from) noexcept
+      : Person(nullptr, std::move(from)) {}
+  inline Person& operator=(const Person& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline Person& operator=(Person&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const std::string& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<std::string>(::google::protobuf::internal::GetEmptyString);
+  }
+  inline std::string* PROTOBUF_NONNULL mutable_unknown_fields()
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<std::string>();
+  }
+
+  static const Person& default_instance() {
+    return *reinterpret_cast<const Person*>(
+        &_Person_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages = 4;
+  friend void swap(Person& a, Person& b) { a.Swap(&b); }
+  inline void Swap(Person* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(Person* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  Person* PROTOBUF_NONNULL New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::MessageLite::DefaultConstruct<Person>(arena);
+  }
+  void CopyFrom(const Person& from);
+  void MergeFrom(const Person& from) { Person::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  ::size_t ByteSizeLong() const final;
+  ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(Person* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "example.Person"; }
+
+ protected:
+  explicit Person(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  Person(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Person& from);
+  Person(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, Person&& from) noexcept
+      : Person(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_();
+
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kAttributesFieldNumber = 3,
+    kAddressesFieldNumber = 4,
+    kEmailsFieldNumber = 5,
+    kNameFieldNumber = 1,
+    kAgeFieldNumber = 2,
+  };
+  // map<string, string> attributes = 3;
+  int attributes_size() const;
+  private:
+  int _internal_attributes_size() const;
+
+  public:
+  void clear_attributes() ;
+  const ::google::protobuf::Map<std::string, std::string>& attributes() const;
+  ::google::protobuf::Map<std::string, std::string>* PROTOBUF_NONNULL mutable_attributes();
+
+  private:
+  const ::google::protobuf::Map<std::string, std::string>& _internal_attributes() const;
+  ::google::protobuf::Map<std::string, std::string>* PROTOBUF_NONNULL _internal_mutable_attributes();
+
+  public:
+  // map<int32, .example.Address> addresses = 4;
+  int addresses_size() const;
+  private:
+  int _internal_addresses_size() const;
+
+  public:
+  void clear_addresses() ;
+  const ::google::protobuf::Map<::int32_t, ::example::Address>& addresses() const;
+  ::google::protobuf::Map<::int32_t, ::example::Address>* PROTOBUF_NONNULL mutable_addresses();
+
+  private:
+  const ::google::protobuf::Map<::int32_t, ::example::Address>& _internal_addresses() const;
+  ::google::protobuf::Map<::int32_t, ::example::Address>* PROTOBUF_NONNULL _internal_mutable_addresses();
+
+  public:
+  // repeated string emails = 5;
+  int emails_size() const;
+  private:
+  int _internal_emails_size() const;
+
+  public:
+  void clear_emails() ;
+  const std::string& emails(int index) const;
+  std::string* PROTOBUF_NONNULL mutable_emails(int index);
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_emails(int index, Arg_&& value, Args_... args);
+  std::string* PROTOBUF_NONNULL add_emails();
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void add_emails(Arg_&& value, Args_... args);
+  const ::google::protobuf::RepeatedPtrField<std::string>& emails() const;
+  ::google::protobuf::RepeatedPtrField<std::string>* PROTOBUF_NONNULL mutable_emails();
+
+  private:
+  const ::google::protobuf::RepeatedPtrField<std::string>& _internal_emails() const;
+  ::google::protobuf::RepeatedPtrField<std::string>* PROTOBUF_NONNULL _internal_mutable_emails();
+
+  public:
+  // string name = 1;
+  void clear_name() ;
+  const std::string& name() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_name(Arg_&& arg, Args_... args);
+  std::string* PROTOBUF_NONNULL mutable_name();
+  [[nodiscard]] std::string* PROTOBUF_NULLABLE release_name();
+  void set_allocated_name(std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const std::string& _internal_name() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const std::string& value);
+  std::string* PROTOBUF_NONNULL _internal_mutable_name();
+
+  public:
+  // int32 age = 2;
+  void clear_age() ;
+  ::int32_t age() const;
+  void set_age(::int32_t value);
+
+  private:
+  ::int32_t _internal_age() const;
+  void _internal_set_age(::int32_t value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:example.Person)
+ private:
+  class _Internal;
+  friend class ::google::protobuf::internal::TcParser;
+  static const ::google::protobuf::internal::TcParseTable<3, 5,
+                                   3, 43,
+                                   2>
+      _table_;
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const Person& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::google::protobuf::internal::MapFieldLite<std::string, std::string> attributes_;
+    ::google::protobuf::internal::MapFieldLite<::int32_t, ::example::Address> addresses_;
+    ::google::protobuf::RepeatedPtrField<std::string> emails_;
+    ::google::protobuf::internal::ArenaStringPtr name_;
+    ::int32_t age_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_example_2eproto;
+};
+
+extern const ::google::protobuf::internal::ClassDataLite<15> Person_class_data_;
 
 // ===================================================================
 
@@ -1736,6 +2223,424 @@ inline void Example::clear_has_select() {
 inline Example::SelectCase Example::select_case() const {
   return Example::SelectCase(_impl_._oneof_case_[0]);
 }
+// -------------------------------------------------------------------
+
+// -------------------------------------------------------------------
+
+// -------------------------------------------------------------------
+
+// Person
+
+// string name = 1;
+inline void Person::clear_name() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.name_.ClearToEmpty();
+  _impl_._has_bits_[0] &= ~0x00000001u;
+}
+inline const std::string& Person::name() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:example.Person.name)
+  return _internal_name();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void Person::set_name(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_._has_bits_[0] |= 0x00000001u;
+  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:example.Person.name)
+}
+inline std::string* PROTOBUF_NONNULL Person::mutable_name()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_name();
+  // @@protoc_insertion_point(field_mutable:example.Person.name)
+  return _s;
+}
+inline const std::string& Person::_internal_name() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.name_.Get();
+}
+inline void Person::_internal_set_name(const std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_._has_bits_[0] |= 0x00000001u;
+  _impl_.name_.Set(value, GetArena());
+}
+inline std::string* PROTOBUF_NONNULL Person::_internal_mutable_name() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_._has_bits_[0] |= 0x00000001u;
+  return _impl_.name_.Mutable( GetArena());
+}
+inline std::string* PROTOBUF_NULLABLE Person::release_name() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:example.Person.name)
+  if ((_impl_._has_bits_[0] & 0x00000001u) == 0) {
+    return nullptr;
+  }
+  _impl_._has_bits_[0] &= ~0x00000001u;
+  auto* released = _impl_.name_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.name_.Set("", GetArena());
+  }
+  return released;
+}
+inline void Person::set_allocated_name(std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    _impl_._has_bits_[0] |= 0x00000001u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000001u;
+  }
+  _impl_.name_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
+    _impl_.name_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:example.Person.name)
+}
+
+// int32 age = 2;
+inline void Person::clear_age() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.age_ = 0;
+  _impl_._has_bits_[0] &= ~0x00000002u;
+}
+inline ::int32_t Person::age() const {
+  // @@protoc_insertion_point(field_get:example.Person.age)
+  return _internal_age();
+}
+inline void Person::set_age(::int32_t value) {
+  _internal_set_age(value);
+  _impl_._has_bits_[0] |= 0x00000002u;
+  // @@protoc_insertion_point(field_set:example.Person.age)
+}
+inline ::int32_t Person::_internal_age() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.age_;
+}
+inline void Person::_internal_set_age(::int32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.age_ = value;
+}
+
+// map<string, string> attributes = 3;
+inline int Person::_internal_attributes_size() const {
+  return _internal_attributes().size();
+}
+inline int Person::attributes_size() const {
+  return _internal_attributes_size();
+}
+inline void Person::clear_attributes() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.attributes_.Clear();
+}
+inline const ::google::protobuf::Map<std::string, std::string>& Person::_internal_attributes() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.attributes_.GetMap();
+}
+inline const ::google::protobuf::Map<std::string, std::string>& Person::attributes() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_map:example.Person.attributes)
+  return _internal_attributes();
+}
+inline ::google::protobuf::Map<std::string, std::string>* PROTOBUF_NONNULL Person::_internal_mutable_attributes() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.attributes_.MutableMap();
+}
+inline ::google::protobuf::Map<std::string, std::string>* PROTOBUF_NONNULL Person::mutable_attributes()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_mutable_map:example.Person.attributes)
+  return _internal_mutable_attributes();
+}
+
+// map<int32, .example.Address> addresses = 4;
+inline int Person::_internal_addresses_size() const {
+  return _internal_addresses().size();
+}
+inline int Person::addresses_size() const {
+  return _internal_addresses_size();
+}
+inline void Person::clear_addresses() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.addresses_.Clear();
+}
+inline const ::google::protobuf::Map<::int32_t, ::example::Address>& Person::_internal_addresses() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.addresses_.GetMap();
+}
+inline const ::google::protobuf::Map<::int32_t, ::example::Address>& Person::addresses() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_map:example.Person.addresses)
+  return _internal_addresses();
+}
+inline ::google::protobuf::Map<::int32_t, ::example::Address>* PROTOBUF_NONNULL Person::_internal_mutable_addresses() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.addresses_.MutableMap();
+}
+inline ::google::protobuf::Map<::int32_t, ::example::Address>* PROTOBUF_NONNULL Person::mutable_addresses()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_mutable_map:example.Person.addresses)
+  return _internal_mutable_addresses();
+}
+
+// repeated string emails = 5;
+inline int Person::_internal_emails_size() const {
+  return _internal_emails().size();
+}
+inline int Person::emails_size() const {
+  return _internal_emails_size();
+}
+inline void Person::clear_emails() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.emails_.Clear();
+}
+inline std::string* PROTOBUF_NONNULL Person::add_emails()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  std::string* _s = _internal_mutable_emails()->Add();
+  // @@protoc_insertion_point(field_add_mutable:example.Person.emails)
+  return _s;
+}
+inline const std::string& Person::emails(int index) const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:example.Person.emails)
+  return _internal_emails().Get(index);
+}
+inline std::string* PROTOBUF_NONNULL Person::mutable_emails(int index)
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_mutable:example.Person.emails)
+  return _internal_mutable_emails()->Mutable(index);
+}
+template <typename Arg_, typename... Args_>
+inline void Person::set_emails(int index, Arg_&& value, Args_... args) {
+  ::google::protobuf::internal::AssignToString(*_internal_mutable_emails()->Mutable(index), std::forward<Arg_>(value),
+                        args... );
+  // @@protoc_insertion_point(field_set:example.Person.emails)
+}
+template <typename Arg_, typename... Args_>
+inline void Person::add_emails(Arg_&& value, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::google::protobuf::internal::AddToRepeatedPtrField(*_internal_mutable_emails(),
+                               std::forward<Arg_>(value),
+                               args... );
+  // @@protoc_insertion_point(field_add:example.Person.emails)
+}
+inline const ::google::protobuf::RepeatedPtrField<std::string>& Person::emails() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_list:example.Person.emails)
+  return _internal_emails();
+}
+inline ::google::protobuf::RepeatedPtrField<std::string>* PROTOBUF_NONNULL
+Person::mutable_emails() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_mutable_list:example.Person.emails)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _internal_mutable_emails();
+}
+inline const ::google::protobuf::RepeatedPtrField<std::string>&
+Person::_internal_emails() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.emails_;
+}
+inline ::google::protobuf::RepeatedPtrField<std::string>* PROTOBUF_NONNULL
+Person::_internal_mutable_emails() {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return &_impl_.emails_;
+}
+
+// -------------------------------------------------------------------
+
+// Address
+
+// string street = 1;
+inline void Address::clear_street() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.street_.ClearToEmpty();
+  _impl_._has_bits_[0] &= ~0x00000001u;
+}
+inline const std::string& Address::street() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:example.Address.street)
+  return _internal_street();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void Address::set_street(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_._has_bits_[0] |= 0x00000001u;
+  _impl_.street_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:example.Address.street)
+}
+inline std::string* PROTOBUF_NONNULL Address::mutable_street()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_street();
+  // @@protoc_insertion_point(field_mutable:example.Address.street)
+  return _s;
+}
+inline const std::string& Address::_internal_street() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.street_.Get();
+}
+inline void Address::_internal_set_street(const std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_._has_bits_[0] |= 0x00000001u;
+  _impl_.street_.Set(value, GetArena());
+}
+inline std::string* PROTOBUF_NONNULL Address::_internal_mutable_street() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_._has_bits_[0] |= 0x00000001u;
+  return _impl_.street_.Mutable( GetArena());
+}
+inline std::string* PROTOBUF_NULLABLE Address::release_street() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:example.Address.street)
+  if ((_impl_._has_bits_[0] & 0x00000001u) == 0) {
+    return nullptr;
+  }
+  _impl_._has_bits_[0] &= ~0x00000001u;
+  auto* released = _impl_.street_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.street_.Set("", GetArena());
+  }
+  return released;
+}
+inline void Address::set_allocated_street(std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    _impl_._has_bits_[0] |= 0x00000001u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000001u;
+  }
+  _impl_.street_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.street_.IsDefault()) {
+    _impl_.street_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:example.Address.street)
+}
+
+// string city = 2;
+inline void Address::clear_city() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.city_.ClearToEmpty();
+  _impl_._has_bits_[0] &= ~0x00000002u;
+}
+inline const std::string& Address::city() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:example.Address.city)
+  return _internal_city();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void Address::set_city(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_._has_bits_[0] |= 0x00000002u;
+  _impl_.city_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:example.Address.city)
+}
+inline std::string* PROTOBUF_NONNULL Address::mutable_city()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_city();
+  // @@protoc_insertion_point(field_mutable:example.Address.city)
+  return _s;
+}
+inline const std::string& Address::_internal_city() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.city_.Get();
+}
+inline void Address::_internal_set_city(const std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_._has_bits_[0] |= 0x00000002u;
+  _impl_.city_.Set(value, GetArena());
+}
+inline std::string* PROTOBUF_NONNULL Address::_internal_mutable_city() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_._has_bits_[0] |= 0x00000002u;
+  return _impl_.city_.Mutable( GetArena());
+}
+inline std::string* PROTOBUF_NULLABLE Address::release_city() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:example.Address.city)
+  if ((_impl_._has_bits_[0] & 0x00000002u) == 0) {
+    return nullptr;
+  }
+  _impl_._has_bits_[0] &= ~0x00000002u;
+  auto* released = _impl_.city_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.city_.Set("", GetArena());
+  }
+  return released;
+}
+inline void Address::set_allocated_city(std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    _impl_._has_bits_[0] |= 0x00000002u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000002u;
+  }
+  _impl_.city_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.city_.IsDefault()) {
+    _impl_.city_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:example.Address.city)
+}
+
+// string country = 3;
+inline void Address::clear_country() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.country_.ClearToEmpty();
+  _impl_._has_bits_[0] &= ~0x00000004u;
+}
+inline const std::string& Address::country() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:example.Address.country)
+  return _internal_country();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void Address::set_country(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_._has_bits_[0] |= 0x00000004u;
+  _impl_.country_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:example.Address.country)
+}
+inline std::string* PROTOBUF_NONNULL Address::mutable_country()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_country();
+  // @@protoc_insertion_point(field_mutable:example.Address.country)
+  return _s;
+}
+inline const std::string& Address::_internal_country() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.country_.Get();
+}
+inline void Address::_internal_set_country(const std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_._has_bits_[0] |= 0x00000004u;
+  _impl_.country_.Set(value, GetArena());
+}
+inline std::string* PROTOBUF_NONNULL Address::_internal_mutable_country() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_._has_bits_[0] |= 0x00000004u;
+  return _impl_.country_.Mutable( GetArena());
+}
+inline std::string* PROTOBUF_NULLABLE Address::release_country() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:example.Address.country)
+  if ((_impl_._has_bits_[0] & 0x00000004u) == 0) {
+    return nullptr;
+  }
+  _impl_._has_bits_[0] &= ~0x00000004u;
+  auto* released = _impl_.country_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.country_.Set("", GetArena());
+  }
+  return released;
+}
+inline void Address::set_allocated_country(std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    _impl_._has_bits_[0] |= 0x00000004u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000004u;
+  }
+  _impl_.country_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.country_.IsDefault()) {
+    _impl_.country_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:example.Address.country)
+}
+
 #ifdef __GNUC__
 #pragma GCC diagnostic pop
 #endif  // __GNUC__
