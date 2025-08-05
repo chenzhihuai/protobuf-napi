@@ -114,7 +114,7 @@ proto_scalar_types_mapping_cpp = {
     FieldDP.Type.TYPE_SFIXED32: "int32_t",
     FieldDP.Type.TYPE_SFIXED64: "int64_t",
     FieldDP.Type.TYPE_DOUBLE: "double",
-    FieldDP.Type.TYPE_FLOAT: "double",
+    FieldDP.Type.TYPE_FLOAT: "float",
     FieldDP.Type.TYPE_BOOL: "bool",
     FieldDP.Type.TYPE_STRING: "std::string",
     FieldDP.Type.TYPE_BYTES: "std::string",
