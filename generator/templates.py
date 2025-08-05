@@ -8,6 +8,7 @@ from google.protobuf.descriptor_pb2 import (
     OneofDescriptorProto,
 )
 from google.protobuf.descriptor_pool import DescriptorPool
+from .descriptor_ext import ProtoFile
 from .utils import (
     get_ts_type,
     get_ts_oneof_type,
@@ -23,6 +24,10 @@ import sys
 class TemplateRenderer:
     def __init__(self, pool: DescriptorPool) -> None:
         self.pool = pool
+        self.classes = []
+
+    def clear_classes(self):
+        self.classes = []
 
     # ---------- 枚举 ----------
     def enum_stub(self, enum: EnumDescriptorProto) -> Sequence[str]:
@@ -33,11 +38,12 @@ class TemplateRenderer:
     # ---------- 消息 ----------
     def message_stub_header(self, msg: DescriptorProto, parent_name: str = "", namespace: str = "") -> Sequence[str]:
         print(msg, file=sys.stderr)
-        message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
-
         # Skip map entry types - they don't need stub classes
         if msg.options and msg.options.map_entry:
             return []
+
+        message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
+        self.classes.append(message_name)
 
         fields = [
             f"""\
@@ -77,6 +83,37 @@ private:
             *oneofs,
             f"}}; // class {message_name}_Stub",
         ]
+
+    def one_init_per_header(self, proto: ProtoFile):
+        inites = [f"    {cls}_Stub::Init(env, exports);" for cls in self.classes]
+        return [
+            f"""\
+inline napi_value Init_{proto.file_basename}(napi_env env, napi_value exports) {{
+    using namespace {proto.package_name.replace(".", "::")};
+""",
+            *inites,
+            """\
+    return exports;
+}
+""",
+        ]
+
+    def all_in_one_init(self, inites: Sequence[tuple[str, ProtoFile]]):
+        includes = [f'#include "{init[0]}"' for init in inites]
+        calls = [f"    Init_{init[1].file_basename}(env, exports);" for init in inites]
+        codes = [
+            *includes,
+            "",
+            """\
+inline napi_value InitAllInOne(napi_env env, napi_value exports) {\
+""",
+            *calls,
+            """\
+    return exports;
+}
+""",
+        ]
+        return "\n".join(codes)
 
     ################################## .napi.cc ###################################
 

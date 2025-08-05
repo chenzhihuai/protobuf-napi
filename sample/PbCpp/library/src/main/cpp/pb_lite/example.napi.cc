@@ -128,7 +128,7 @@ napi_value Example_Stub::New(napi_env env, napi_callback_info info) {
     case 11: // fallthrough
         impl->set_f64(NapiUtils::GetScalarValue<double>(env, args[10]));
     case 10: // fallthrough
-        impl->set_f32(NapiUtils::GetScalarValue<double>(env, args[9]));
+        impl->set_f32(NapiUtils::GetScalarValue<float>(env, args[9]));
     case 9: // fallthrough
         impl->set_sfi64(NapiUtils::GetScalarValue<int64_t>(env, args[8]));
     case 8: // fallthrough
@@ -302,14 +302,14 @@ napi_value Example_Stub::GetF32(napi_env env, napi_callback_info info) {
     auto thisArg = NapiUtils::GetThis(env, info);
     Example *impl = nullptr;
     napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
-    return NapiUtils::CreateScalarValue<double>(env, impl->f32());
+    return NapiUtils::CreateScalarValue<float>(env, impl->f32());
 }
 
 napi_value Example_Stub::SetF32(napi_env env, napi_callback_info info) {
     auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
     Example *impl = nullptr;
     napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
-    impl->set_f32(NapiUtils::GetScalarValue<double>(env, args[0]));
+    impl->set_f32(NapiUtils::GetScalarValue<float>(env, args[0]));
     return NapiUtils::CreateUndefined(env);
 }
 

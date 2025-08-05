@@ -48,10 +48,10 @@ napi_value CreateScalarValue(napi_env env, T value) {
         }
     } else if constexpr (std::is_same_v<T, uint64_t>) {
         if (napi_create_bigint_uint64(env, value, &result) != napi_ok) {
-            OH_LOG_ERROR(LOG_APP, "[NU] Failed to create uint64 from %{public}llu", value);
+            OH_LOG_ERROR(LOG_APP, "[NU] Failed to create uint64 from %{public}lu", value);
             return CreateUndefined(env);
         } else {
-            OH_LOG_INFO(LOG_APP, "[NU] Created uint64 from %{public}llu", value);
+            OH_LOG_INFO(LOG_APP, "[NU] Created uint64 from %{public}lu", value);
         }
     } else if constexpr (std::is_same_v<T, float> || std::is_same_v<T, double>) {
         if (napi_create_double(env, value, &result) != napi_ok) {
@@ -113,13 +113,15 @@ T GetScalarValue(napi_env env, napi_value value) {
             OH_LOG_ERROR(LOG_APP, "[NU] Failed to extract uint64");
             return 0;
         } else {
-            OH_LOG_INFO(LOG_APP, "[NU] Extracted uint64 %{public}llu", result);
+            OH_LOG_INFO(LOG_APP, "[NU] Extracted uint64 %{public}lu", result);
         }
     } else if constexpr (std::is_same_v<T, float> || std::is_same_v<T, double>) {
-        if (napi_get_value_double(env, value, &result) != napi_ok) {
+        double temp = 0.0;
+        if (napi_get_value_double(env, value, &temp) != napi_ok) {
             OH_LOG_ERROR(LOG_APP, "[NU] Failed to extract double");
             return 0.0;
         } else {
+            result = static_cast<T>(temp);
             OH_LOG_INFO(LOG_APP, "[NU] Extracted float/double %{public}f", result);
         }
     } else if constexpr (std::is_same_v<T, bool>) {
@@ -201,7 +203,7 @@ napi_value CreateArrayWithValues(napi_env env, const google::protobuf::RepeatedP
     for (size_t i = 0; i < elements.size(); ++i) {
         status = napi_set_element(env, result, i, NapiUtils::Wrap<T, Stub>(env, elements[i]));
         if (status != napi_ok) {
-            OH_LOG_ERROR(LOG_APP, "[NU] Failed to set element %{public}llu in array", i);
+            OH_LOG_ERROR(LOG_APP, "[NU] Failed to set element %{public}lu in array", i);
             return CreateUndefined(env);
         }
     }
@@ -220,7 +222,7 @@ napi_value CreateArrayWithValues(napi_env env, const google::protobuf::RepeatedF
     for (size_t i = 0; i < elements.size(); ++i) {
         status = napi_set_element(env, result, i, NapiUtils::CreateScalarValue<T>(env, elements[i]));
         if (status != napi_ok) {
-            OH_LOG_ERROR(LOG_APP, "[NU] Failed to set element %{public}llu in array", i);
+            OH_LOG_ERROR(LOG_APP, "[NU] Failed to set element %{public}lu in array", i);
             return CreateUndefined(env);
         }
     }
@@ -365,15 +367,10 @@ void SetFromMapValue(napi_env env, MapFieldType &mapField, napi_value napiMap) {
             key = GetScalarValue<std::string>(env, propertyName);
         } else if constexpr (std::is_integral_v<KeyType>) {
             std::string keyStr = GetScalarValue<std::string>(env, propertyName);
-            try {
-                if constexpr (std::is_signed_v<KeyType>) {
-                    key = static_cast<KeyType>(std::stoll(keyStr));
-                } else {
-                    key = static_cast<KeyType>(std::stoull(keyStr));
-                }
-            } catch (const std::exception &e) {
-                OH_LOG_ERROR(LOG_APP, "[NU] Failed to convert key: %{public}s", e.what());
-                continue;
+            if constexpr (std::is_signed_v<KeyType>) {
+                key = static_cast<KeyType>(std::stoll(keyStr));
+            } else {
+                key = static_cast<KeyType>(std::stoull(keyStr));
             }
         } else {
             OH_LOG_ERROR(LOG_APP, "[NU] Unsupported map key type");

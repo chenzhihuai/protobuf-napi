@@ -61,6 +61,8 @@ def _generate_single_file_header(
     namespace = pkg_name.replace(".", "::")
     lines.append(f"namespace {namespace} {{")
 
+    renderer.clear_classes()
+
     # 3. 枚举 [不需要为枚举生成额外的代码]
     # for enum in proto.fd.enum_type:
     #     lines.extend(_generate_enum_header(enum, renderer, package_name=pkg_name))
@@ -87,6 +89,7 @@ def _generate_single_file_header(
 
     lines.append("} // namespace " + namespace)
     lines.append("")
+    lines.extend(renderer.one_init_per_header(proto))
     lines.append(f"#endif // {header_macro}")
     return "\n".join(lines)
 

@@ -22,16 +22,20 @@ def generate_code(request: plugin.CodeGeneratorRequest) -> plugin.CodeGeneratorR
     for fd in request.proto_file:
         pool.Add(fd)
     renderer = TemplateRenderer(pool)
+    all_in_one_init = []
     for file_to_gen in request.file_to_generate:
         proto_file = file_map[file_to_gen]
         header_content, cc_content, dts_content = _generate_single_file(proto_file, file_map, renderer)
         header_name, cc_name, dts_name = _output_filename(file_to_gen)
         response.file.add(name=header_name, content=header_content)
         response.file.add(name=cc_name, content=cc_content)
+        all_in_one_init.append((header_name, proto_file))
 
         dts_path = pathlib.Path(opts.dts_out) / dts_name
         os.makedirs(dts_path.parent, exist_ok=True)
         dts_path.write_text(dts_content)
+
+    response.file.add(name="napi_init.h", content=renderer.all_in_one_init(all_in_one_init))
 
     response.file.add(
         name="napi_utils.h", content=(pathlib.Path(__file__).parent.parent / "cpp/napi_utils.h").read_text()

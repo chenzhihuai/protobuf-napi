@@ -13,6 +13,10 @@ class ProtoFile:
         return self.fd.package
 
     @property
+    def file_basename(self) -> str:
+        return self.fd.name.rstrip(".proto").replace("/", "_").replace(" ", "_").replace(".", "_")
+
+    @property
     def cc_header_guard(self) -> str:
         # 例：foo/bar.proto -> FOO_BAR_NAPI_H_
         return self.fd.name.replace("/", "_").replace(".proto", "_napi_h").replace(".", "_").upper()

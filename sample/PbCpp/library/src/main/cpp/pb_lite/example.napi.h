@@ -173,4 +173,12 @@ private:
 // TODO(user): 根据文件级选项生成代码
 } // namespace example
 
+napi_value Init_example(napi_env env, napi_value exports) {
+    Example_Stub::Init(env, exports);
+    Example_Nested_Stub::Init(env, exports);
+    Person_Stub::Init(env, exports);
+    Address_Stub::Init(env, exports);
+    return exports;
+}
+
 #endif // EXAMPLE_NAPI_H
