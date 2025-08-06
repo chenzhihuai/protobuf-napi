@@ -26,7 +26,9 @@ def _generate_single_file_dts(proto: ProtoFile, file_map: Mapping[str, ProtoFile
 
     # 2. 依赖 import
     for dep in proto.fd.dependency:
-        lines.append(f'import * from "{file_map[dep].cc_dts_name}"')
+        lines.append(
+            f'import {{ {", ".join(all_symbols_in_file(file_map[dep]))} }} from "./{file_map[dep].cc_dts_name[:-5]}"'
+        )
     lines.append("")
 
     pkg_name = proto.fd.package
@@ -105,3 +107,9 @@ def _generate_extension_dts(ext: FieldDescriptorProto, renderer: TemplateRendere
 def _generate_file_options_dts(options, renderer: TemplateRenderer) -> Sequence[str]:
     return renderer.file_options_stub(options)
     # TODO(user): 填充 file_options_stub 模板
+
+
+def all_symbols_in_file(proto: ProtoFile) -> Sequence[str]:
+    return [msg.name for msg in proto.fd.message_type if not msg.options.map_entry] + [
+        enum.name for enum in proto.fd.enum_type
+    ]

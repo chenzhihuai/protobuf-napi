@@ -109,6 +109,8 @@ proto_scalar_types_mapping_cpp = {
     FieldDP.Type.TYPE_INT64: "int64_t",
     FieldDP.Type.TYPE_UINT32: "uint32_t",
     FieldDP.Type.TYPE_UINT64: "uint64_t",
+    FieldDP.Type.TYPE_SINT32: "int32_t",
+    FieldDP.Type.TYPE_SINT64: "int64_t",
     FieldDP.Type.TYPE_FIXED32: "uint32_t",
     FieldDP.Type.TYPE_FIXED64: "uint64_t",
     FieldDP.Type.TYPE_SFIXED32: "int32_t",
@@ -125,6 +127,8 @@ proto_scalar_types_mapping_ts = {
     FieldDP.Type.TYPE_INT64: "bigint",
     FieldDP.Type.TYPE_UINT32: "number",
     FieldDP.Type.TYPE_UINT64: "bigint",
+    FieldDP.Type.TYPE_SINT32: "number",
+    FieldDP.Type.TYPE_SINT64: "bigint",
     FieldDP.Type.TYPE_FIXED32: "number",
     FieldDP.Type.TYPE_FIXED64: "bigint",
     FieldDP.Type.TYPE_SFIXED32: "number",
@@ -205,9 +209,7 @@ def is_repeated(field: FieldDP) -> bool:
     return field.label == FieldDP.Label.LABEL_REPEATED
 
 
-def get_raw_type_name_in_cc(field: FieldDP, pool: DescriptorPool) -> str:
-    if is_scalar(field, allow_bytes=True):
-        return proto_scalar_types_mapping_cpp[field.type]
+def split_package_and_type_name_of_field_type(field: FieldDP, pool: DescriptorPool):
     field_type_name = field.type_name[1:] if field.type_name.startswith(".") else field.type_name
     pkg_name = ""
     if is_message(field) or is_repeated_message(field, pool):
@@ -219,8 +221,15 @@ def get_raw_type_name_in_cc(field: FieldDP, pool: DescriptorPool) -> str:
         file: FileDescriptor = enum.file
         pkg_name = file.package
     else:
-        return f"/* unsupported type {field.type_name} */"
-    return f"{pkg_name.replace('.', '::')}::{field_type_name[len(pkg_name)+1:].replace('.', '_')}"
+        return "", f"/* unsupported type {field_type_name} */"
+    return pkg_name, field_type_name[len(pkg_name) + 1 :]
+
+
+def get_raw_type_name_in_cc(field: FieldDP, pool: DescriptorPool) -> str:
+    if is_scalar(field, allow_bytes=True):
+        return proto_scalar_types_mapping_cpp[field.type]
+    pkg_name, type_name = split_package_and_type_name_of_field_type(field, pool)
+    return f"{pkg_name.replace('.', '::')}::{type_name.replace('.', '_')}"
 
 
 def get_cpp_type(field: FieldDP, pkg_name: str, pool: DescriptorPool) -> str:
@@ -251,6 +260,7 @@ def get_map_value_cpp_type(field: FieldDP, pool: DescriptorPool) -> tuple[FieldD
 
 
 def get_ts_type(field: FieldDP, pkg_name: str, pool: DescriptorPool) -> str:
+    pkg_name, type_name = split_package_and_type_name_of_field_type(field, pool)
     if is_map(field, pool):
         value_field = get_FieldDP_of_value_in_map(field, pool)
         assert value_field
@@ -260,9 +270,9 @@ def get_ts_type(field: FieldDP, pkg_name: str, pool: DescriptorPool) -> str:
     if is_repeated_scalar(field, allow_bytes=True):
         return f"{proto_scalar_types_mapping_ts[field.type]}[]"
     if is_message(field) or is_enum(field):
-        return field.type_name[len(pkg_name) + 2 :].replace(".", "_")
+        return type_name.replace(".", "_")
     if is_repeated_message(field, pool) or is_repeated_enum(field):
-        return f"{field.type_name[len(pkg_name) + 2 :].replace('.', '_')}[]"
+        return f"{type_name.replace('.', '_')}[]"
     return f"/* unsupported type {field.type_name} */"
 
 
