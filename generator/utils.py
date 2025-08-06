@@ -141,6 +141,14 @@ proto_scalar_types_mapping_ts = {
 }
 
 
+def to_json_name(name: str):
+    upper_initial_letter = lambda s: s[0].upper() + s[1:]
+    parts = [p for p in name.split("_") if p != ""]
+    if name.startswith("_"):
+        parts[0] = upper_initial_letter(parts[0])
+    return parts[0] + "".join([upper_initial_letter(p) for p in parts[1:]])
+
+
 def is_scalar(field: FieldDP, allow_bytes: bool = False) -> bool:
     return (
         field.type in proto_scalar_types_mapping_cpp
@@ -277,7 +285,7 @@ def get_ts_type(field: FieldDP, pkg_name: str, pool: DescriptorPool) -> str:
 
 
 def get_ts_oneof_type(fields: list[FieldDP], pkg_name: str, pool: DescriptorPool) -> str:
-    candidates = [f'{{case: "{field.name}", value: {get_ts_type(field, pkg_name, pool)}}}' for field in fields]
+    candidates = [f'{{case: "{field.json_name}", value: {get_ts_type(field, pkg_name, pool)}}}' for field in fields]
     candidates.append("{case: undefined, value: undefined}")
     return " | ".join(candidates)
 

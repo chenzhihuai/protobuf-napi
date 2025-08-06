@@ -16,6 +16,7 @@ from .utils import (
     from_napi_value,
     to_napi_value,
     collect_oneof_fields,
+    to_json_name
 )
 
 import sys
@@ -134,13 +135,13 @@ inline napi_value InitAllInOne(napi_env env, napi_value exports) {\
             return []
 
         fields = [
-            f'        {{"{field.name}", nullptr, nullptr, Get{field.name.capitalize()}, Set{field.name.capitalize()}, nullptr, napi_default, nullptr}},'
+            f'        {{"{field.json_name}", nullptr, nullptr, Get{field.name.capitalize()}, Set{field.name.capitalize()}, nullptr, napi_default, nullptr}},'
             for field in msg.field
             if not field.HasField("oneof_index")
         ]
         fields.extend(
             [
-                f'        {{"{field.name}", nullptr, nullptr, Get{field.name.capitalize()}, Set{field.name.capitalize()}, nullptr, napi_default, nullptr}},'
+                f'        {{"{to_json_name(field.name)}", nullptr, nullptr, Get{field.name.capitalize()}, Set{field.name.capitalize()}, nullptr, napi_default, nullptr}},'
                 for field in msg.oneof_decl
             ]
         )
@@ -393,16 +394,16 @@ napi_value {msg_name}_Stub::Set{oneof.name.capitalize()}(napi_env env, napi_call
 
         required_fields, optional_fields = split_fields(msg)
         required_members = [
-            f"  required {field.name}: {get_ts_type(field, package_name, self.pool)};" for field in required_fields
+            f"  required {field.json_name}: {get_ts_type(field, package_name, self.pool)};" for field in required_fields
         ]
-        required_params = [f"{field.name}: {get_ts_type(field, package_name, self.pool)}" for field in required_fields]
+        required_params = [f"{field.json_name}: {get_ts_type(field, package_name, self.pool)}" for field in required_fields]
         optional_members = [
-            f"  {field.name}: {get_ts_type(field, package_name, self.pool)};" for field in optional_fields
+            f"  {field.json_name}: {get_ts_type(field, package_name, self.pool)};" for field in optional_fields
         ]
-        optional_params = [f"{field.name}?: {get_ts_type(field, package_name, self.pool)}" for field in optional_fields]
+        optional_params = [f"{field.json_name}?: {get_ts_type(field, package_name, self.pool)}" for field in optional_fields]
         oneofs = collect_oneof_fields(msg)
         oneof_members = [
-            f"  {oneof.name}: {get_ts_oneof_type(fields, package_name, self.pool)};" for oneof, fields in oneofs
+            f"  {to_json_name(oneof.name)}: {get_ts_oneof_type(fields, package_name, self.pool)};" for oneof, fields in oneofs
         ]
         oneof_params = [
             f"{oneof.name}?: {get_ts_oneof_type(fields, package_name, self.pool)}" for oneof, fields in oneofs
