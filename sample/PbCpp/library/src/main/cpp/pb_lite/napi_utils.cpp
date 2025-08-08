@@ -35,13 +35,30 @@ std::tuple<napi_value, std::vector<napi_value>> NapiUtils::GetThisAndArgs(napi_e
 }
 
 napi_value NapiUtils::CreateUndefined(napi_env env) {
-    napi_value undefined;
-    auto status = napi_get_undefined(env, &undefined);
-    if (status != napi_ok) {
+    napi_value undefined = nullptr;
+    if (napi_get_undefined(env, &undefined) != napi_ok) {
         OH_LOG_ERROR(LOG_APP, "[NU] Failed to get undefined");
-        return CreateUndefined(env);
+        return nullptr;
     }
     return undefined;
+}
+
+napi_value NapiUtils::CreateNull(napi_env env) {
+    napi_value null = nullptr;
+    if (napi_get_null(env, &null) != napi_ok) {
+        OH_LOG_ERROR(LOG_APP, "[NU] Failed to get null");
+        return nullptr;
+    }
+    return null;
+}
+
+bool NapiUtils::IsNull(napi_env env, napi_value value) {
+    napi_valuetype type = napi_undefined;
+    if (napi_typeof(env, value, &type) != napi_ok) {
+        OH_LOG_ERROR(LOG_APP, "[NU] Failed to get value type");
+        return false;
+    }
+    return type == napi_null;
 }
 
 napi_value NapiUtils::CreateUInt8Array(napi_env env, const char *data, size_t length) {
@@ -108,7 +125,8 @@ napi_value NapiUtils::FromBinary(napi_env env, napi_callback_info info, google::
     napi_value ctor = nullptr;
     napi_value thisArg = nullptr;
     napi_get_reference_value(env, ctorRef, &ctor);
-    napi_new_instance(env, ctor, 0, nullptr, &thisArg);
+    napi_value ctorArgs[1] = {NapiUtils::CreateNull(env)};
+    napi_new_instance(env, ctor, 1, ctorArgs, &thisArg);
 
     napi_typedarray_type type;
     size_t length = 0;

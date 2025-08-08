@@ -25,7 +25,7 @@ napi_value Example_Nested_Stub::Init(napi_env env, napi_value exports) {
 
 napi_value Example_Nested_Stub::New(napi_env env, napi_callback_info info) {
     auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
-    if (args.size() == 0) {
+    if (args.size() == 1 && NapiUtils::IsNull(env, args[0])) {
         return thisArg;
     }
 
@@ -102,7 +102,7 @@ napi_value Example_Stub::Init(napi_env env, napi_value exports) {
 
 napi_value Example_Stub::New(napi_env env, napi_callback_info info) {
     auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 19);
-    if (args.size() == 0) {
+    if (args.size() == 1 && NapiUtils::IsNull(env, args[0])) {
         return thisArg;
     }
 
@@ -527,7 +527,7 @@ napi_value Person_Stub::Init(napi_env env, napi_value exports) {
 
 napi_value Person_Stub::New(napi_env env, napi_callback_info info) {
     auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 5);
-    if (args.size() == 0) {
+    if (args.size() == 1 && NapiUtils::IsNull(env, args[0])) {
         return thisArg;
     }
 
@@ -657,7 +657,7 @@ napi_value Address_Stub::Init(napi_env env, napi_value exports) {
 
 napi_value Address_Stub::New(napi_env env, napi_callback_info info) {
     auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 3);
-    if (args.size() == 0) {
+    if (args.size() == 1 && NapiUtils::IsNull(env, args[0])) {
         return thisArg;
     }
 

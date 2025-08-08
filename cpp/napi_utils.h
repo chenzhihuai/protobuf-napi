@@ -22,6 +22,8 @@ napi_value GetThis(napi_env env, napi_callback_info info);
 std::vector<napi_value> GetArgs(napi_env env, napi_callback_info info, size_t argc);
 std::tuple<napi_value, std::vector<napi_value>> GetThisAndArgs(napi_env env, napi_callback_info info, size_t argc);
 napi_value CreateUndefined(napi_env env);
+napi_value CreateNull(napi_env env);
+bool IsNull(napi_env env, napi_value value);
 template <typename T>
 napi_value CreateScalarValue(napi_env env, T value) {
     napi_value result = nullptr;

@@ -197,7 +197,7 @@ napi_value {message_name}_Stub::Init(napi_env env, napi_value exports) {{
             f"""\
 napi_value {message_name}_Stub::New(napi_env env, napi_callback_info info) {{
     auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, {total});
-    if (args.size() == 0) {{
+    if (args.size() == 1 && NapiUtils::IsNull(env, args[0])) {{
         return thisArg;
     }}
 
