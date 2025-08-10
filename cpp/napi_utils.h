@@ -242,9 +242,8 @@ void SetFromArrayValue(napi_env env, google::protobuf::RepeatedPtrField<T> &repe
     for (uint32_t i = 0; i < length; ++i) {
         napi_value element = nullptr;
         napi_get_element(env, array, i, &element);
-        T *ins = nullptr;
-        napi_unwrap(env, element, reinterpret_cast<void **>(&ins));
-        *repeated.Add() = *ins;
+        T *impl = NapiUtils::Unwrap<T>(env, element);
+        repeated.Add()->CopyFrom(*impl); // TODO: 考虑将Add出来的新实例替换ArkTS对象中wrap的C++对象
     }
 }
 template <typename T>
@@ -355,13 +354,17 @@ void SetFromMapValue(napi_env env, MapFieldType &mapField, napi_value napiMap) {
     for (uint32_t i = 0; i < length; i++) {
         napi_value propertyName = nullptr;
         status = napi_get_element(env, propertyNames, i, &propertyName);
-        if (status != napi_ok)
+        if (status != napi_ok) {
+            OH_LOG_ERROR(LOG_APP, "[NU] Failed to get property name");
             continue;
+        }
 
         napi_value propertyValue = nullptr;
         status = napi_get_property(env, napiMap, propertyName, &propertyValue);
-        if (status != napi_ok)
+        if (status != napi_ok) {
+            OH_LOG_ERROR(LOG_APP, "[NU] Failed to get property value");
             continue;
+        }
 
         // 转换key
         KeyType key;
@@ -385,12 +388,11 @@ void SetFromMapValue(napi_env env, MapFieldType &mapField, napi_value napiMap) {
                       std::is_same_v<ValueType, bool>) {
             val = GetScalarValue<ValueType>(env, propertyValue);
         } else if constexpr (std::is_base_of_v<google::protobuf::MessageLite, ValueType>) {
-            ValueType *unwrapped = Unwrap<ValueType>(env, propertyValue);
+            ValueType *unwrapped = NapiUtils::Unwrap<ValueType>(env, propertyValue);
             if (unwrapped) {
-                val.CopyFrom(*unwrapped);
-            } else {
-                continue;
+                mapField[key].CopyFrom(*unwrapped); // TODO: 考虑将Add出来的新实例替换ArkTS对象中wrap的C++对象
             }
+            continue;
         } else if constexpr (std::is_enum_v<ValueType>) {
             int32_t enumValue = GetScalarValue<int32_t>(env, propertyValue);
             val = static_cast<ValueType>(enumValue);
@@ -400,7 +402,7 @@ void SetFromMapValue(napi_env env, MapFieldType &mapField, napi_value napiMap) {
         }
 
         // 设置到protobuf map中
-        mapField[key] = val;
+        mapField[key] = std::move(val);
     }
 }
 
