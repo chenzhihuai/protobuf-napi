@@ -16,7 +16,7 @@ from .utils import (
     from_napi_value,
     to_napi_value,
     collect_oneof_fields,
-    to_json_name
+    to_json_name,
 )
 
 import sys
@@ -58,6 +58,7 @@ class TemplateRenderer:
             f"""\
     static napi_value Get{field.name.capitalize()}(napi_env env, napi_callback_info info);
     static napi_value Set{field.name.capitalize()}(napi_env env, napi_callback_info info);
+    static napi_value _Set{field.name.capitalize()}(napi_env env, napi_value arg, {message_name} *impl);
 """
             for field in msg.oneof_decl
         ]
@@ -177,6 +178,7 @@ napi_value {message_name}_Stub::Init(napi_env env, napi_value exports) {{
             return []
 
         required_fields, optional_fields = split_fields(msg)
+        oneofs = collect_oneof_fields(msg)
         required_fields = [
             f"""\
     {from_napi_value(field, f"args[{i}]", pkg_name, self.pool)};\
@@ -184,14 +186,20 @@ napi_value {message_name}_Stub::Init(napi_env env, napi_value exports) {{
             for i, field in enumerate(required_fields)
             if not field.HasField("oneof_index")
         ]
-        total = len([1 for field in msg.field if not field.HasField("oneof_index")])
+        total = len(required_fields) + len(optional_fields) + len(oneofs)
+        oneof_fields = [
+            f"""\
+    case {total - i}: // fallthrough
+        _Set{oneof[0].name.capitalize()}(env, args[{total - i - 1}], impl);\
+"""
+            for i, oneof in enumerate(reversed(oneofs), start=len(required_fields))
+        ]
         optional_fields = [
             f"""\
     case {total - i}: // fallthrough
         {from_napi_value(field, f"args[{total - i - 1}]", pkg_name, self.pool)};\
 """
-            for i, field in enumerate(reversed(optional_fields), len(required_fields))
-            if not field.HasField("oneof_index")
+            for i, field in enumerate(reversed(optional_fields), len(required_fields) + len(oneofs))
         ]
         return [
             f"""\
@@ -207,6 +215,7 @@ napi_value {message_name}_Stub::New(napi_env env, napi_callback_info info) {{
             """\
     switch (args.size()) {\
 """,
+            *oneof_fields,
             *optional_fields,
             """\
     default:
@@ -289,7 +298,7 @@ napi_value {msg_name}_Stub::Set{field.name.capitalize()}(napi_env env, napi_call
         cases_in_getter = [
             f"""\
     case {msg_name}::k{oneof_kind_in_cc(field.name)}: {{
-        case_ = NapiUtils::CreateScalarValue<std::string>(env, "{field.name}");
+        case_ = NapiUtils::CreateScalarValue<std::string>(env, "{field.json_name}");
         value = {to_napi_value(field, pkg_name, self.pool)};
         break;
     }}\
@@ -298,7 +307,7 @@ napi_value {msg_name}_Stub::Set{field.name.capitalize()}(napi_env env, napi_call
         ]
         cases_in_setter = [
             f"""\
-    if (kase == "{field.name}") {{
+    if (kase == "{field.json_name}") {{
         {from_napi_value(field, "value", pkg_name, self.pool)};
         return undefined;
     }}\
@@ -333,15 +342,20 @@ napi_value {msg_name}_Stub::Set{oneof.name.capitalize()}(napi_env env, napi_call
     {msg_name} *impl = nullptr;
     napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
 
+    return _Set{oneof.name.capitalize()}(env, args[0], impl);
+}}
+""",
+            f"""\
+napi_value {msg_name}_Stub::_Set{oneof.name.capitalize()}(napi_env env, napi_value arg, {msg_name} *impl) {{
     napi_value case_ = nullptr;
-    napi_get_named_property(env, args[0], "case", &case_);
+    napi_get_named_property(env, arg, "case", &case_);
     napi_valuetype caseType;
     napi_typeof(env, case_, &caseType);
     if (caseType == napi_undefined) {{
         return NapiUtils::CreateUndefined(env);
     }}
     napi_value value = nullptr;
-    napi_get_named_property(env, args[0], "value", &value);
+    napi_get_named_property(env, arg, "value", &value);
     auto kase = NapiUtils::GetScalarValue<std::string>(env, case_);
     napi_value undefined = NapiUtils::CreateUndefined(env);
 """,
@@ -396,14 +410,19 @@ napi_value {msg_name}_Stub::Set{oneof.name.capitalize()}(napi_env env, napi_call
         required_members = [
             f"  required {field.json_name}: {get_ts_type(field, package_name, self.pool)};" for field in required_fields
         ]
-        required_params = [f"{field.json_name}: {get_ts_type(field, package_name, self.pool)}" for field in required_fields]
+        required_params = [
+            f"{field.json_name}: {get_ts_type(field, package_name, self.pool)}" for field in required_fields
+        ]
         optional_members = [
             f"  {field.json_name}: {get_ts_type(field, package_name, self.pool)};" for field in optional_fields
         ]
-        optional_params = [f"{field.json_name}?: {get_ts_type(field, package_name, self.pool)}" for field in optional_fields]
+        optional_params = [
+            f"{field.json_name}?: {get_ts_type(field, package_name, self.pool)}" for field in optional_fields
+        ]
         oneofs = collect_oneof_fields(msg)
         oneof_members = [
-            f"  {to_json_name(oneof.name)}: {get_ts_oneof_type(fields, package_name, self.pool)};" for oneof, fields in oneofs
+            f"  {to_json_name(oneof.name)}: {get_ts_oneof_type(fields, package_name, self.pool)};"
+            for oneof, fields in oneofs
         ]
         oneof_params = [
             f"{oneof.name}?: {get_ts_oneof_type(fields, package_name, self.pool)}" for oneof, fields in oneofs

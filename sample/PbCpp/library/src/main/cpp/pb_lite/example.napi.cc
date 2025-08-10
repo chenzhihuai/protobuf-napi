@@ -101,7 +101,7 @@ napi_value Example_Stub::Init(napi_env env, napi_value exports) {
 }
 
 napi_value Example_Stub::New(napi_env env, napi_callback_info info) {
-    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 19);
+    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 20);
     if (args.size() == 1 && NapiUtils::IsNull(env, args[0])) {
         return thisArg;
     }
@@ -109,6 +109,8 @@ napi_value Example_Stub::New(napi_env env, napi_callback_info info) {
     auto *impl = new example::Example();
 
     switch (args.size()) {
+    case 20: // fallthrough
+        _SetSelect(env, args[19], impl);
     case 19: // fallthrough
         NapiUtils::SetFromArrayValue<example::Example_Nested>(env, *impl->mutable_repeated(), args[18]);
     case 18: // fallthrough
@@ -461,7 +463,7 @@ napi_value Example_Stub::GetSelect(napi_env env, napi_callback_info info) {
         break;
     }
     case Example::kIX: {
-        case_ = NapiUtils::CreateScalarValue<std::string>(env, "i_x");
+        case_ = NapiUtils::CreateScalarValue<std::string>(env, "iX");
         value = NapiUtils::CreateScalarValue<int32_t>(env, impl->i_x());
         break;
     }
@@ -480,15 +482,19 @@ napi_value Example_Stub::SetSelect(napi_env env, napi_callback_info info) {
     Example *impl = nullptr;
     napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
 
+    return _SetSelect(env, args[0], impl);
+}
+
+napi_value Example_Stub::_SetSelect(napi_env env, napi_value arg, Example *impl) {
     napi_value case_ = nullptr;
-    napi_get_named_property(env, args[0], "case", &case_);
+    napi_get_named_property(env, arg, "case", &case_);
     napi_valuetype caseType;
     napi_typeof(env, case_, &caseType);
     if (caseType == napi_undefined) {
         return NapiUtils::CreateUndefined(env);
     }
     napi_value value = nullptr;
-    napi_get_named_property(env, args[0], "value", &value);
+    napi_get_named_property(env, arg, "value", &value);
     auto kase = NapiUtils::GetScalarValue<std::string>(env, case_);
     napi_value undefined = NapiUtils::CreateUndefined(env);
 
@@ -496,7 +502,7 @@ napi_value Example_Stub::SetSelect(napi_env env, napi_callback_info info) {
         impl->set_sx(NapiUtils::GetScalarValue<std::string>(env, value));
         return undefined;
     }
-    if (kase == "i_x") {
+    if (kase == "iX") {
         impl->set_i_x(NapiUtils::GetScalarValue<int32_t>(env, value));
         return undefined;
     }

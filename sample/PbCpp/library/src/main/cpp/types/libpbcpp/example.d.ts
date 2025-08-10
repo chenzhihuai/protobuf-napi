@@ -35,8 +35,8 @@ export declare class Example {
   bytess: Uint8Array[];
   i64s: bigint[];
   repeated: Example_Nested[];
-  select: {case: "sX", value: string} | {case: "i_x", value: number} | {case: undefined, value: undefined};
-  constructor(name?: string, i32?: number, i64?: bigint, ui32?: number, ui64?: bigint, fi32?: number, fi64?: bigint, sfi32?: number, sfi64?: bigint, f32?: number, f64?: number, b?: boolean, bin?: Uint8Array, nested?: Example_Nested, kind?: Kind, strings?: string[], bytess?: Uint8Array[], i64s?: bigint[], repeated?: Example_Nested[], select?: {case: "sX", value: string} | {case: "i_x", value: number} | {case: undefined, value: undefined});
+  select: {case: "sX", value: string} | {case: "iX", value: number} | {case: undefined, value: undefined};
+  constructor(name?: string, i32?: number, i64?: bigint, ui32?: number, ui64?: bigint, fi32?: number, fi64?: bigint, sfi32?: number, sfi64?: bigint, f32?: number, f64?: number, b?: boolean, bin?: Uint8Array, nested?: Example_Nested, kind?: Kind, strings?: string[], bytess?: Uint8Array[], i64s?: bigint[], repeated?: Example_Nested[], select?: {case: "sX", value: string} | {case: "iX", value: number} | {case: undefined, value: undefined});
   toBinary(): Uint8Array;
   static fromBinary(data: Uint8Array): Example;
 }
