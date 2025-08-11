@@ -17,6 +17,15 @@
 #define LOG_DOMAIN 0x3200 // 自定义业务域
 #define LOG_TAG "PbCpp"   // 日志标签
 
+#ifdef NDEBUG
+#undef OH_LOG_DEBUG
+#undef OH_LOG_INFO
+#undef OH_LOG_WARN
+#define OH_LOG_DEBUG(...) ((void)0)
+#define OH_LOG_INFO(...) ((void)0)
+#define OH_LOG_WARN(...) ((void)0)
+#endif
+
 namespace NapiUtils {
 napi_value GetThis(napi_env env, napi_callback_info info);
 std::vector<napi_value> GetArgs(napi_env env, napi_callback_info info, size_t argc);
