@@ -5,6 +5,7 @@
 #define EXAMPLE_NAPI_H
 
 #include "example.pb.h"
+#include "napi_utils.h"
 #include "napi/native_api.h"
 
 namespace example {
@@ -15,7 +16,12 @@ public:
 
     static napi_value Init(napi_env env, napi_value exports);
     static void Finalizer(napi_env env, void *data, void *hint) {
-        delete reinterpret_cast<example::Example *>(data);
+        if (NapiUtils::g_ENABLE_ARENA) {
+            auto impl = reinterpret_cast<example::Example *>(data);;
+            NapiUtils::DecArenaRefCount(impl->GetArena());
+        } else {
+            delete reinterpret_cast<example::Example *>(data);
+        }
     }
 
     static napi_ref ctorRef;
@@ -94,7 +100,12 @@ public:
 
     static napi_value Init(napi_env env, napi_value exports);
     static void Finalizer(napi_env env, void *data, void *hint) {
-        delete reinterpret_cast<example::Example_Nested *>(data);
+        if (NapiUtils::g_ENABLE_ARENA) {
+            auto impl = reinterpret_cast<example::Example_Nested *>(data);;
+            NapiUtils::DecArenaRefCount(impl->GetArena());
+        } else {
+            delete reinterpret_cast<example::Example_Nested *>(data);
+        }
     }
 
     static napi_ref ctorRef;
@@ -116,7 +127,12 @@ public:
 
     static napi_value Init(napi_env env, napi_value exports);
     static void Finalizer(napi_env env, void *data, void *hint) {
-        delete reinterpret_cast<example::Person *>(data);
+        if (NapiUtils::g_ENABLE_ARENA) {
+            auto impl = reinterpret_cast<example::Person *>(data);;
+            NapiUtils::DecArenaRefCount(impl->GetArena());
+        } else {
+            delete reinterpret_cast<example::Person *>(data);
+        }
     }
 
     static napi_ref ctorRef;
@@ -150,7 +166,12 @@ public:
 
     static napi_value Init(napi_env env, napi_value exports);
     static void Finalizer(napi_env env, void *data, void *hint) {
-        delete reinterpret_cast<example::Address *>(data);
+        if (NapiUtils::g_ENABLE_ARENA) {
+            auto impl = reinterpret_cast<example::Address *>(data);;
+            NapiUtils::DecArenaRefCount(impl->GetArena());
+        } else {
+            delete reinterpret_cast<example::Address *>(data);
+        }
     }
 
     static napi_ref ctorRef;

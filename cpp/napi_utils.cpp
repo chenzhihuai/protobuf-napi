@@ -1,4 +1,50 @@
+#include <unordered_map>
+
 #include "napi_utils.h"
+
+namespace {
+std::unordered_map<const google::protobuf::Arena *, size_t> arenaMap;
+std::mutex arenaMtx;
+} // namespace
+
+std::atomic_bool NapiUtils::g_ENABLE_ARENA = true;
+
+napi_value NapiUtils::SetArenaEnabled(napi_env env, napi_callback_info info) {
+    static std::atomic_bool hasRun = false;
+    if (hasRun.exchange(true)) {
+        OH_LOG_WARN(LOG_APP, "[NU] Arena state can only be set once, this invoke is ignored");
+        return CreateUndefined(env);
+    }
+    auto args = GetArgs(env, info, 1);
+    bool enable = NapiUtils::GetScalarValue<bool>(env, args[0]);
+    g_ENABLE_ARENA.store(enable);
+    OH_LOG_INFO(LOG_APP, "[NU] Set arena state to %{public}s", enable ? "enabled" : "disabled");
+    return CreateUndefined(env);
+}
+
+void NapiUtils::IncArenaRefCount(const google::protobuf::Arena *arena) {
+    std::lock_guard<std::mutex> lock(arenaMtx);
+    if (auto found = arenaMap.find(arena); found != arenaMap.end()) {
+        ++found->second;
+    } else {
+        arenaMap.emplace(arena, 1);
+    }
+    OH_LOG_INFO(LOG_APP, "[NU] Increased 0x%{public}lx RC => %{public}lu", reinterpret_cast<uintptr_t>(arena),
+                arenaMap[arena]);
+}
+
+void NapiUtils::DecArenaRefCount(const google::protobuf::Arena *arena) {
+    std::lock_guard<std::mutex> lock(arenaMtx);
+    if (auto found = arenaMap.find(arena); found != arenaMap.end() && found->second > 1) {
+        --found->second;
+        OH_LOG_INFO(LOG_APP, "[NU] Decreased 0x%{public}lx RC => %{public}lu", reinterpret_cast<uintptr_t>(arena),
+                    found->second);
+    } else {
+        arenaMap.erase(arena);
+        delete arena;
+        OH_LOG_INFO(LOG_APP, "[NU] Deleted 0x%{public}lx", reinterpret_cast<uintptr_t>(arena));
+    }
+}
 
 napi_value NapiUtils::GetThis(napi_env env, napi_callback_info info) {
     napi_value thisArg;

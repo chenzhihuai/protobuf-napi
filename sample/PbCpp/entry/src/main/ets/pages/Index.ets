@@ -1,5 +1,5 @@
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { Example, Kind } from 'library';
+import { Example, Kind, setArenaEnabled } from 'library';
 import systemDateTime from '@ohos.systemDateTime';
 import { Example_Nested } from 'library';
 
@@ -8,10 +8,16 @@ import { Example_Nested } from 'library';
 struct Index {
   @State message: string = 'Hello World';
   @State fontSize: string = "50fp";
+  @State enableArena: boolean = true;
   randomStr: string = "generateRandomString(10000000)";
 
   build() {
-    RelativeContainer() {
+    Column() {
+      Button("Toggle arena state").onClick((_) => {
+        this.enableArena = !this.enableArena;
+        setArenaEnabled(this.enableArena);
+      })
+      Text(this.enableArena ? "enabled" : "disabled").fontSize("20fp")
       Text(this.message)
         .id('HelloWorld')
         .fontSize(this.fontSize)
@@ -21,6 +27,7 @@ struct Index {
           middle: { anchor: '__container__', align: HorizontalAlign.Center }
         })
         .onClick(() => {
+          this.fontSize = "14fp";
           hilog.warn(0, "XXX", "....1");
           let start = systemDateTime.getTime(true);
           let nested = new Example_Nested("Alice");
@@ -64,7 +71,6 @@ struct Index {
             this.message += "\nok" + "\n" + temp.name + "\n" + example.nested?.name;
             hilog.warn(0, "XXX", "....5");
           } else {
-            this.fontSize = "16fp";
             this.message += "\n" + `error
             bin=${bin}
             binSize=${binSize}

@@ -329,7 +329,7 @@ def to_napi_value(field: FieldDP, pkg_name: str, pool: DescriptorPool):
     if is_bytes(field):
         return f"NapiUtils::CreateUInt8Array(env, impl->{field_name}().data(), impl->{field_name}().size())"
     if is_message(field):
-        return f"NapiUtils::Wrap<{cpp_type}, {cpp_type}_Stub>(env, impl->{field_name}())"
+        return f"NapiUtils::Wrap<{cpp_type}, {cpp_type}_Stub>(env, impl->mutable_{field_name}())"
     if is_repeated_string(field):
         return f"NapiUtils::CreateArrayWithValues(env, impl->{field_name}(), false)"
     if is_repeated_bytes(field):

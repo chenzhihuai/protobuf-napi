@@ -54,6 +54,7 @@ def _generate_single_file_header(
         lines.append(f'#include "{file_map[dep].cc_module_name}"')
         lines.append(f'#include "{file_map[dep].cc_napi_name}"')
     lines.append(f'#include "{file_map[proto.fd.name].cc_module_name}"')
+    lines.append('#include "napi_utils.h"')
     lines.append('#include "napi/native_api.h"')
     lines.append("")
 

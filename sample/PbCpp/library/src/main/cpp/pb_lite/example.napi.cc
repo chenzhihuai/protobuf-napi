@@ -29,7 +29,13 @@ napi_value Example_Nested_Stub::New(napi_env env, napi_callback_info info) {
         return thisArg;
     }
 
-    auto *impl = new example::Example_Nested();
+    example::Example_Nested *impl = nullptr;
+    if (NapiUtils::g_ENABLE_ARENA) {
+        auto arena = NapiUtils::NewArena();
+        impl = google::protobuf::Arena::Create<example::Example_Nested>(arena);
+    } else {
+        impl = new example::Example_Nested();
+    }
 
     switch (args.size()) {
     case 1: // fallthrough
@@ -42,7 +48,13 @@ napi_value Example_Nested_Stub::New(napi_env env, napi_callback_info info) {
 }
 
 napi_value Example_Nested_Stub::FromBinary(napi_env env, napi_callback_info info) {
-    example::Example_Nested *impl = new example::Example_Nested();
+    example::Example_Nested *impl = nullptr;
+    if (NapiUtils::g_ENABLE_ARENA) {
+        auto arena = NapiUtils::NewArena();
+        impl = google::protobuf::Arena::Create<example::Example_Nested>(arena);
+    } else {
+        impl = new example::Example_Nested();
+    }
     return NapiUtils::FromBinary(env, info, impl, ctorRef, Finalizer);
 }
 
@@ -106,7 +118,13 @@ napi_value Example_Stub::New(napi_env env, napi_callback_info info) {
         return thisArg;
     }
 
-    auto *impl = new example::Example();
+    example::Example *impl = nullptr;
+    if (NapiUtils::g_ENABLE_ARENA) {
+        auto arena = NapiUtils::NewArena();
+        impl = google::protobuf::Arena::Create<example::Example>(arena);
+    } else {
+        impl = new example::Example();
+    }
 
     switch (args.size()) {
     case 20: // fallthrough
@@ -157,7 +175,13 @@ napi_value Example_Stub::New(napi_env env, napi_callback_info info) {
 }
 
 napi_value Example_Stub::FromBinary(napi_env env, napi_callback_info info) {
-    example::Example *impl = new example::Example();
+    example::Example *impl = nullptr;
+    if (NapiUtils::g_ENABLE_ARENA) {
+        auto arena = NapiUtils::NewArena();
+        impl = google::protobuf::Arena::Create<example::Example>(arena);
+    } else {
+        impl = new example::Example();
+    }
     return NapiUtils::FromBinary(env, info, impl, ctorRef, Finalizer);
 }
 
@@ -364,7 +388,7 @@ napi_value Example_Stub::GetNested(napi_env env, napi_callback_info info) {
     auto thisArg = NapiUtils::GetThis(env, info);
     Example *impl = nullptr;
     napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
-    return NapiUtils::Wrap<example::Example_Nested, example::Example_Nested_Stub>(env, impl->nested());
+    return NapiUtils::Wrap<example::Example_Nested, example::Example_Nested_Stub>(env, impl->mutable_nested());
 }
 
 napi_value Example_Stub::SetNested(napi_env env, napi_callback_info info) {
@@ -537,7 +561,13 @@ napi_value Person_Stub::New(napi_env env, napi_callback_info info) {
         return thisArg;
     }
 
-    auto *impl = new example::Person();
+    example::Person *impl = nullptr;
+    if (NapiUtils::g_ENABLE_ARENA) {
+        auto arena = NapiUtils::NewArena();
+        impl = google::protobuf::Arena::Create<example::Person>(arena);
+    } else {
+        impl = new example::Person();
+    }
 
     switch (args.size()) {
     case 5: // fallthrough
@@ -558,7 +588,13 @@ napi_value Person_Stub::New(napi_env env, napi_callback_info info) {
 }
 
 napi_value Person_Stub::FromBinary(napi_env env, napi_callback_info info) {
-    example::Person *impl = new example::Person();
+    example::Person *impl = nullptr;
+    if (NapiUtils::g_ENABLE_ARENA) {
+        auto arena = NapiUtils::NewArena();
+        impl = google::protobuf::Arena::Create<example::Person>(arena);
+    } else {
+        impl = new example::Person();
+    }
     return NapiUtils::FromBinary(env, info, impl, ctorRef, Finalizer);
 }
 
@@ -667,7 +703,13 @@ napi_value Address_Stub::New(napi_env env, napi_callback_info info) {
         return thisArg;
     }
 
-    auto *impl = new example::Address();
+    example::Address *impl = nullptr;
+    if (NapiUtils::g_ENABLE_ARENA) {
+        auto arena = NapiUtils::NewArena();
+        impl = google::protobuf::Arena::Create<example::Address>(arena);
+    } else {
+        impl = new example::Address();
+    }
 
     switch (args.size()) {
     case 3: // fallthrough
@@ -684,7 +726,13 @@ napi_value Address_Stub::New(napi_env env, napi_callback_info info) {
 }
 
 napi_value Address_Stub::FromBinary(napi_env env, napi_callback_info info) {
-    example::Address *impl = new example::Address();
+    example::Address *impl = nullptr;
+    if (NapiUtils::g_ENABLE_ARENA) {
+        auto arena = NapiUtils::NewArena();
+        impl = google::protobuf::Arena::Create<example::Address>(arena);
+    } else {
+        impl = new example::Address();
+    }
     return NapiUtils::FromBinary(env, info, impl, ctorRef, Finalizer);
 }
 

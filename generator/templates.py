@@ -71,7 +71,12 @@ public:
 
     static napi_value Init(napi_env env, napi_value exports);
     static void Finalizer(napi_env env, void *data, void *hint) {{
-        delete reinterpret_cast<{namespace}::{message_name} *>(data);
+        if (NapiUtils::g_ENABLE_ARENA) {{
+            auto impl = reinterpret_cast<{namespace}::{message_name} *>(data);;
+            NapiUtils::DecArenaRefCount(impl->GetArena());
+        }} else {{
+            delete reinterpret_cast<{namespace}::{message_name} *>(data);
+        }}
     }}
 
     static napi_ref ctorRef;
@@ -201,6 +206,7 @@ napi_value {message_name}_Stub::Init(napi_env env, napi_value exports) {{
 """
             for i, field in enumerate(reversed(optional_fields), len(required_fields) + len(oneofs))
         ]
+        full_type_name = f'{pkg_name.replace(".", "::")}::{message_name}'
         return [
             f"""\
 napi_value {message_name}_Stub::New(napi_env env, napi_callback_info info) {{
@@ -209,7 +215,13 @@ napi_value {message_name}_Stub::New(napi_env env, napi_callback_info info) {{
         return thisArg;
     }}
 
-    auto *impl = new {pkg_name.replace(".", "::")}::{message_name}();
+    {full_type_name} *impl = nullptr;
+    if (NapiUtils::g_ENABLE_ARENA) {{
+        auto arena = NapiUtils::NewArena();
+        impl = google::protobuf::Arena::Create<{full_type_name}>(arena);
+    }} else {{
+        impl = new {full_type_name}();
+    }}
 """,
             *required_fields,
             """\
@@ -258,7 +270,13 @@ napi_value {message_name}_Stub::ToBinary(napi_env env, napi_callback_info info) 
         return [
             f"""\
 napi_value {message_name}_Stub::FromBinary(napi_env env, napi_callback_info info) {{
-    {namespace}::{message_name} *impl = new {namespace}::{message_name}();
+    {namespace}::{message_name} *impl = nullptr;
+    if (NapiUtils::g_ENABLE_ARENA) {{
+        auto arena = NapiUtils::NewArena();
+        impl = google::protobuf::Arena::Create<{namespace}::{message_name}>(arena);
+    }} else {{
+        impl = new {namespace}::{message_name}();
+    }}
     return NapiUtils::FromBinary(env, info, impl, ctorRef, Finalizer);
 }}
 """,

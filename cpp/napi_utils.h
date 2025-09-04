@@ -4,7 +4,6 @@
 #include <cstdint>
 #include <string>
 #include <vector>
-#include <map>
 
 #include "google/protobuf/message_lite.h"
 #include "google/protobuf/repeated_field.h"
@@ -27,6 +26,16 @@
 #endif
 
 namespace NapiUtils {
+extern std::atomic_bool g_ENABLE_ARENA;
+napi_value SetArenaEnabled(napi_env env, napi_callback_info info);
+void IncArenaRefCount(const google::protobuf::Arena *arena);
+void DecArenaRefCount(const google::protobuf::Arena *arena);
+inline google::protobuf::Arena *NewArena() {
+    auto arena = new google::protobuf::Arena();
+    OH_LOG_INFO(LOG_APP, "[NU] New arena: 0x%{public}lx", reinterpret_cast<uintptr_t>(arena));
+    IncArenaRefCount(arena);
+    return arena;
+}
 napi_value GetThis(napi_env env, napi_callback_info info);
 std::vector<napi_value> GetArgs(napi_env env, napi_callback_info info, size_t argc);
 std::tuple<napi_value, std::vector<napi_value>> GetThisAndArgs(napi_env env, napi_callback_info info, size_t argc);
@@ -187,16 +196,21 @@ T *Unwrap(napi_env env, napi_value arg) {
     return impl;
 }
 template <typename T, typename Stub>
-napi_value Wrap(napi_env env, const T &cppValue) {
+napi_value Wrap(napi_env env, T *cppValue) {
     static_assert(std::is_base_of_v<google::protobuf::MessageLite, T>,
                   "T must inherit from google::protobuf::MessageLite");
     napi_value ctor = nullptr;
     napi_value ins = nullptr;
     napi_get_reference_value(env, Stub::ctorRef, &ctor);
     napi_new_instance(env, ctor, 0, nullptr, &ins);
-    T *copy = new T();
-    copy->CopyFrom(cppValue);
-    napi_wrap(env, ins, copy, Stub::Finalizer, nullptr, nullptr);
+    if (g_ENABLE_ARENA) {
+        IncArenaRefCount(cppValue->GetArena());
+        napi_wrap(env, ins, cppValue, Stub::Finalizer, nullptr, nullptr);
+    } else {
+        T *copy = new T();
+        copy->CopyFrom(*cppValue);
+        napi_wrap(env, ins, copy, Stub::Finalizer, nullptr, nullptr);
+    }
     return ins;
 }
 napi_value CreateArrayWithValues(napi_env env, const google::protobuf::RepeatedPtrField<std::string> &elements,
@@ -212,7 +226,7 @@ napi_value CreateArrayWithValues(napi_env env, const google::protobuf::RepeatedP
         return CreateUndefined(env);
     }
     for (size_t i = 0; i < elements.size(); ++i) {
-        status = napi_set_element(env, result, i, NapiUtils::Wrap<T, Stub>(env, elements[i]));
+        status = napi_set_element(env, result, i, NapiUtils::Wrap<T, Stub>(env, const_cast<T *>(&elements[i])));
         if (status != napi_ok) {
             OH_LOG_ERROR(LOG_APP, "[NU] Failed to set element %{public}lu in array", i);
             return CreateUndefined(env);
@@ -302,7 +316,7 @@ napi_value CreateMapWithValues(napi_env env, const ProtoMapType &protoMap) {
         } else if constexpr (std::is_base_of_v<google::protobuf::MessageLite, ValueType>) {
             // 对于消息类型，需要特殊处理
             // 这里假设每个消息类型都有对应的Stub类
-            value = Wrap<ValueType, ValueStubType>(env, pair.second);
+            value = Wrap<ValueType, ValueStubType>(env, const_cast<ValueType *>(&pair.second));
         } else if constexpr (std::is_enum_v<ValueType>) {
             value = CreateScalarValue<int32_t>(env, static_cast<int32_t>(pair.second));
         } else {
