@@ -6,6 +6,7 @@ from typing import Any
 class Options:
     def __init__(self):
         self.dts_out = "dts_out" # 默认
+        self.disable_const_enum = False
         self.help = False
 
     @staticmethod
@@ -16,6 +17,7 @@ usage:
 options:
     help: dump this message
     dts_out: .d.ts output path, default is dts_out
+    disable_const_enum: disable const enum generation
         """, file=sys.stderr)
 
 
@@ -31,6 +33,8 @@ def parse_options(parameter: str | None) -> Options:
             opts.help = True
             return opts
         if "=" not in item:
+            if item in ["disable_const_enum"]:
+                opts.disable_const_enum = True
             continue
         key, val = item.split("=", 1)
         if key == "dts_out":

@@ -34,14 +34,22 @@ def _generate_single_file_dts(proto: ProtoFile, file_map: Mapping[str, ProtoFile
     pkg_name = proto.fd.package
     namespace = pkg_name.replace(".", "::")
 
-    # 3. 枚举 [不需要为枚举生成额外的代码]
+    # 3. 枚举
     for enum in proto.fd.enum_type:
-        lines.extend(_generate_enum_dts(enum, renderer, package_name=proto.fd.package))
+        lines.extend(
+            _generate_enum_dts(
+                enum, renderer, package_name=proto.fd.package, disable_const_enum=proto.opts.disable_const_enum
+            )
+        )
         lines.append("")
 
     # 4. 消息
     for msg in proto.fd.message_type:
-        lines.extend(_generate_message_dts(msg, renderer, package_name=proto.fd.package))
+        lines.extend(
+            _generate_message_dts(
+                msg, renderer, package_name=proto.fd.package, disable_const_enum=proto.opts.disable_const_enum
+            )
+        )
         lines.append("")
 
     # 5. 服务
@@ -63,20 +71,36 @@ def _generate_single_file_dts(proto: ProtoFile, file_map: Mapping[str, ProtoFile
 
 # ---------------- 枚举 ----------------
 def _generate_enum_dts(
-    enum: EnumDescriptorProto, renderer: TemplateRenderer, parent_name: str = "", package_name: str = ""
+    enum: EnumDescriptorProto,
+    renderer: TemplateRenderer,
+    parent_name: str = "",
+    package_name: str = "",
+    disable_const_enum: bool = False,
 ) -> Sequence[str]:
-    return renderer.enum_stub_dts(enum, parent_name)
+    return renderer.enum_stub_dts(enum, parent_name, disable_const_enum=disable_const_enum)
 
 
 # ---------------- 消息 ----------------
 def _generate_message_dts(
-    msg: DescriptorProto, renderer: TemplateRenderer, parent_name: str = "", package_name: str = ""
+    msg: DescriptorProto,
+    renderer: TemplateRenderer,
+    parent_name: str = "",
+    package_name: str = "",
+    disable_const_enum: bool = False,
 ) -> Sequence[str]:
     message_name = f"{parent_name}_{msg.name}" if parent_name != "" else msg.name
     lines = []
     # 嵌套枚举
     for nested_enum in msg.enum_type:
-        lines.extend(_generate_enum_dts(nested_enum, renderer, parent_name=message_name, package_name=package_name))
+        lines.extend(
+            _generate_enum_dts(
+                nested_enum,
+                renderer,
+                parent_name=message_name,
+                package_name=package_name,
+                disable_const_enum=disable_const_enum,
+            )
+        )
         lines.append("")
 
     # 嵌套消息

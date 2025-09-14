@@ -62,16 +62,19 @@ def _generate_single_file_header(
     namespace = pkg_name.replace(".", "::")
     lines.append(f"namespace {namespace} {{")
 
-    renderer.clear_classes()
+    renderer.clear()
 
-    # 3. 枚举 [不需要为枚举生成额外的代码]
-    # for enum in proto.fd.enum_type:
-    #     lines.extend(_generate_enum_header(enum, renderer, package_name=pkg_name))
-    #     lines.append("")
+    # 3. 枚举
+    if proto.opts.disable_const_enum:
+        for enum in proto.fd.enum_type:
+            lines.extend(_generate_enum_header(enum, renderer, pkg_name=pkg_name))
+            lines.append("")
 
     # 4. 消息
     for msg in proto.fd.message_type:
-        lines.extend(_generate_message_header(msg, renderer, pkg_name=pkg_name))
+        lines.extend(
+            _generate_message_header(msg, renderer, pkg_name=pkg_name, disable_const_enum=proto.opts.disable_const_enum)
+        )
         lines.append("")
 
     # 5. 服务
@@ -99,21 +102,26 @@ def _generate_single_file_header(
 def _generate_enum_header(
     enum: EnumDescriptorProto, renderer: TemplateRenderer, parent_name: str = "", pkg_name: str = ""
 ) -> Sequence[str]:
-    return renderer.enum_stub(enum)
-    # TODO(user): 填充 enum_stub 模板
+    namespace = pkg_name.replace(".", "::")
+    return renderer.enum_stub_header(enum, parent_name, namespace)
 
 
 # ---------------- 消息 ----------------
 def _generate_message_header(
-    msg: DescriptorProto, renderer: TemplateRenderer, parent_name: str = "", pkg_name: str = ""
+    msg: DescriptorProto,
+    renderer: TemplateRenderer,
+    parent_name: str = "",
+    pkg_name: str = "",
+    disable_const_enum: bool = False,
 ) -> Sequence[str]:
     namespace = pkg_name.replace(".", "::")
     lines = renderer.message_stub_header(msg, parent_name, namespace)
     message_name = f"{parent_name}_{msg.name}" if parent_name != "" else msg.name
 
-    # 嵌套枚举 [不需要为枚举生成额外的代码]
-    # for nested_enum in msg.enum_type:
-    #     lines.extend(_generate_enum_header(nested_enum, renderer, parent_name=message_name, pkg_name=pkg_name))  # type: ignore
+    # 嵌套枚举
+    if disable_const_enum:
+        for nested_enum in msg.enum_type:
+            lines.extend(_generate_enum_header(nested_enum, renderer, parent_name=message_name, pkg_name=pkg_name))  # type: ignore
 
     # 嵌套消息
     for nested_msg in msg.nested_type:
@@ -163,14 +171,17 @@ def _generate_single_file_cc(proto: ProtoFile, file_map: Mapping[str, ProtoFile]
     namespace = pkg_name.replace(".", "::")
     lines.append(f"namespace {namespace} {{")
 
-    # 3. 枚举 [不需要为枚举生成额外的代码]
-    # for enum in proto.fd.enum_type:
-    #     lines.extend(_generate_enum(enum, renderer, package_name=pkg_name))
-    #     lines.append("")
+    # 3. 枚举
+    if proto.opts.disable_const_enum:
+        for enum in proto.fd.enum_type:
+            lines.extend(_generate_enum(enum, renderer, package_name=pkg_name))
+            lines.append("")
 
     # 4. 消息
     for msg in proto.fd.message_type:
-        lines.extend(_generate_message(msg, renderer, pkg_name=pkg_name))
+        lines.extend(
+            _generate_message(msg, renderer, pkg_name=pkg_name, disable_const_enum=proto.opts.disable_const_enum)
+        )
         lines.append("")
 
     # 5. 服务
@@ -196,21 +207,25 @@ def _generate_single_file_cc(proto: ProtoFile, file_map: Mapping[str, ProtoFile]
 def _generate_enum(
     enum: EnumDescriptorProto, renderer: TemplateRenderer, parent_name: str = "", package_name: str = ""
 ) -> Sequence[str]:
-    return renderer.enum_stub(enum)
-    # TODO(user): 填充 enum_stub 模板
+    return renderer.enum_stub(enum, parent_name)
 
 
 # ---------------- 消息 ----------------
 def _generate_message(
-    msg: DescriptorProto, renderer: TemplateRenderer, parent_name: str = "", pkg_name: str = ""
+    msg: DescriptorProto,
+    renderer: TemplateRenderer,
+    parent_name: str = "",
+    pkg_name: str = "",
+    disable_const_enum: bool = False,
 ) -> Sequence[str]:
     message_name = f"{parent_name}_{msg.name}" if parent_name != "" else msg.name
     lines = renderer.message_stub(msg, parent_name, pkg_name)
     # TODO(user): 填充 message_stub 模板
 
-    # 嵌套枚举 [不需要为枚举生成额外的代码]
-    # for nested_enum in msg.enum_type:
-    #     lines.extend(_generate_enum(nested_enum, renderer, parent_name=message_name, package_name=pkg_name))  # type: ignore
+    # 嵌套枚举
+    if disable_const_enum:
+        for nested_enum in msg.enum_type:
+            lines.extend(_generate_enum(nested_enum, renderer, parent_name=message_name, package_name=pkg_name))  # type: ignore
 
     # 嵌套消息
     for nested_msg in msg.nested_type:

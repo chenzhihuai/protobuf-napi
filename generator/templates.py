@@ -26,15 +26,21 @@ class TemplateRenderer:
     def __init__(self, pool: DescriptorPool) -> None:
         self.pool = pool
         self.classes = []
+        self.enums = []
 
-    def clear_classes(self):
+    def clear(self):
         self.classes = []
-
-    # ---------- 枚举 ----------
-    def enum_stub(self, enum: EnumDescriptorProto) -> Sequence[str]:
-        return [f"class {enum.name}(int):", "    # TODO(user): 生成枚举值和类型别名", "    ..."]
+        self.enums = []
 
     ################################## .napi.h ###################################
+
+    # ---------- 枚举 ----------
+    def enum_stub_header(self, enum: EnumDescriptorProto, parent_name: str = "", namespace: str = "") -> Sequence[str]:
+        enum_name = f"{parent_name}_{enum.name}" if parent_name else enum.name
+        self.enums.append(enum_name)
+        return [
+            f"void InitEnum_{enum_name}(napi_env env, napi_value exports);",
+        ]
 
     # ---------- 消息 ----------
     def message_stub_header(self, msg: DescriptorProto, parent_name: str = "", namespace: str = "") -> Sequence[str]:
@@ -91,13 +97,15 @@ private:
         ]
 
     def one_init_per_header(self, proto: ProtoFile):
-        inites = [f"    {cls}_Stub::Init(env, exports);" for cls in self.classes]
+        enum_inites = [f"    InitEnum_{enum}(env, exports);" for enum in self.enums]
+        class_inites = [f"    {cls}_Stub::Init(env, exports);" for cls in self.classes]
         return [
             f"""\
 inline napi_value Init_{proto.file_basename}(napi_env env, napi_value exports) {{
     using namespace {proto.package_name.replace(".", "::")};
 """,
-            *inites,
+            *enum_inites,
+            *class_inites,
             """\
     return exports;
 }
@@ -122,6 +130,43 @@ inline napi_value InitAllInOne(napi_env env, napi_value exports) {\
         return "\n".join(codes)
 
     ################################## .napi.cc ###################################
+
+    # ---------- 枚举 ----------
+    def enum_stub(self, enum: EnumDescriptorProto, parent_name: str = "", pkg_name: str = "") -> Sequence[str]:
+        enum_name = f"{parent_name}_{enum.name}" if parent_name else enum.name
+        numbers = [
+            f'        NapiUtils::CreateScalarValue<int32_t>(env, {field.number}),'
+            for field in enum.value
+        ]
+        fields_1 = [
+            f'        {{ "{field.number}", nullptr, nullptr, nullptr, nullptr, numbers[{i}], napi_enumerable, nullptr}},'
+            for i, field in enumerate(enum.value)
+        ]
+        fields_2 = [
+            f'        {{ "{field.name}", nullptr, nullptr, nullptr, nullptr, numbers[{i}], napi_enumerable, nullptr}},'
+            for i, field in enumerate(enum.value)
+        ]
+        return [
+            f"""
+void InitEnum_{enum_name}(napi_env env, napi_value exports) {{
+    const napi_value numbers[] = {{\
+""",
+            *numbers,
+            f"""\
+    }};
+    const napi_property_descriptor desc[] = {{\
+""",
+            *fields_1,
+            *fields_2,
+            f"""\
+    }};
+    napi_value enumObj = nullptr;
+    napi_create_object(env, &enumObj);
+    napi_define_properties(env, enumObj, sizeof(desc) / sizeof(desc[0]), desc);
+    napi_set_named_property(env, exports, "{enum_name}", enumObj);
+}}
+""",
+        ]
 
     def message_stub(self, msg: DescriptorProto, parent_name: str = "", pkg_name: str = "") -> Sequence[str]:
         message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
@@ -153,7 +198,7 @@ inline napi_value InitAllInOne(napi_env env, napi_value exports) {\
         return [
             f"""\
 napi_value {message_name}_Stub::Init(napi_env env, napi_value exports) {{
-    napi_property_descriptor properties[] = {{
+    const napi_property_descriptor properties[] = {{
 """,
             *fields,
             f"""
@@ -405,10 +450,19 @@ napi_value {msg_name}_Stub::_Set{oneof.name.capitalize()}(napi_env env, napi_val
     ################################## .d.ts ###################################
 
     # ---------- 枚举 ----------
-    def enum_stub_dts(self, enum: EnumDescriptorProto, parent_name: str = "") -> Sequence[str]:
+    def enum_stub_dts(
+        self,
+        enum: EnumDescriptorProto,
+        parent_name: str = "",
+        disable_const_enum: bool = False,
+    ) -> Sequence[str]:
         enum_name = f"{parent_name}_{enum.name}" if parent_name else enum.name
         enum_values = [f"  {field.name} = {field.number}," for field in enum.value]
-        return [f"export const enum {enum_name} {{", *enum_values, "}"]
+        return (
+            [f"export enum {enum_name} {{", *enum_values, "}"]
+            if disable_const_enum
+            else [f"export const enum {enum_name} {{", *enum_values, "}"]
+        )
 
     # ---------- 消息 ----------
     def message_stub_dts(

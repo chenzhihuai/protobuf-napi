@@ -2,9 +2,11 @@ from __future__ import annotations
 from typing import Iterator, Tuple
 from google.protobuf.descriptor_pb2 import DescriptorProto, FieldDescriptorProto, FileDescriptorProto
 
+from .options import Options
+
 
 class ProtoFile:
-    def __init__(self, fd: FileDescriptorProto, opts):
+    def __init__(self, fd: FileDescriptorProto, opts: Options):
         self.fd = fd
         self.opts = opts
 
