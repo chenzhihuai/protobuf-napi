@@ -38,7 +38,6 @@ class TemplateRenderer:
 
     # ---------- 消息 ----------
     def message_stub_header(self, msg: DescriptorProto, parent_name: str = "", namespace: str = "") -> Sequence[str]:
-        print(msg, file=sys.stderr)
         # Skip map entry types - they don't need stub classes
         if msg.options and msg.options.map_entry:
             return []

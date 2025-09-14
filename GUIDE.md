@@ -11,7 +11,9 @@
 2. uv>=0.8.0
 3. python 3.11
 4. git
-5. DevEco
+5. cmake
+6. ninja
+7. DevEco
 
 ## 安装与构建
 
@@ -27,6 +29,7 @@ brew install git uv python@3.11
 
 ```shell
 git clone https://github.com/loongfei/protoc-gen-napi.git
+cd protoc-gen-napi
 export PATH=$PATH:$(pwd)
 ```
 
@@ -39,7 +42,10 @@ export PATH=$PATH:$(pwd)
 ```shell
 git clone -b v30.2 --depth 1 https://github.com/protocolbuffers/protobuf.git protobuf-30.2
 cd protobuf-30.2
-sh ./scripts/build_protobuf.sh
+git switch -c v30.2
+sh ../scripts/build_protobuf.sh
+export PATH=$(pwd)/build_protoc:$PATH
+cd ..
 ```
 
 ### 编译proto文件

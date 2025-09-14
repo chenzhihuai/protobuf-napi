@@ -1,4 +1,5 @@
 #!/bin/bash
+set -ex
 rm -rf build_protoc && mkdir build_protoc && cd build_protoc
 cmake .. -GNinja \
     -DCMAKE_CXX_FLAGS_RELEASE="-O2 -DNDEBUG -Wno-unused-command-line-argument" \
@@ -51,3 +52,4 @@ ninja install
 #     -Dprotobuf_BUILD_SHARED_LIBS=ON \
 # ninja libprotobuf-lite
 # ninja install
+set +ex
