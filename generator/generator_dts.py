@@ -134,6 +134,17 @@ def _generate_file_options_dts(options, renderer: TemplateRenderer) -> Sequence[
 
 
 def all_symbols_in_file(proto: ProtoFile) -> Sequence[str]:
-    return [msg.name for msg in proto.fd.message_type if not msg.options.map_entry] + [
-        enum.name for enum in proto.fd.enum_type
-    ]
+    symbols = [enum.name for enum in proto.fd.enum_type]
+
+    def collect_msg_symbols(msg: DescriptorProto, parent_name: str = ""):
+        if msg.options.map_entry:
+            return
+        msg_name = f"{parent_name}_{msg.name}" if parent_name != "" else msg.name
+        symbols.append(msg_name)
+        symbols.extend([f"{msg_name}_{enum.name}" for enum in msg.enum_type])
+        for nested_type in msg.nested_type:
+            collect_msg_symbols(nested_type, msg_name)
+
+    for msg in proto.fd.message_type:
+        collect_msg_symbols(msg)
+    return symbols
