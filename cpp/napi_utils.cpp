@@ -107,6 +107,15 @@ bool NapiUtils::IsNull(napi_env env, napi_value value) {
     return type == napi_null;
 }
 
+bool NapiUtils::IsUndefined(napi_env env, napi_value value) {
+    napi_valuetype type = napi_null;
+    if (napi_typeof(env, value, &type) != napi_ok) {
+        OH_LOG_ERROR(LOG_APP, "[NU] Failed to get value type");
+        return false;
+    }
+    return type == napi_undefined;
+}
+
 napi_value NapiUtils::CreateUInt8Array(napi_env env, const char *data, size_t length) {
     napi_value buffer = nullptr;
     void *bufferData = nullptr;

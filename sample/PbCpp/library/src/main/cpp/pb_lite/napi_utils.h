@@ -42,6 +42,7 @@ std::tuple<napi_value, std::vector<napi_value>> GetThisAndArgs(napi_env env, nap
 napi_value CreateUndefined(napi_env env);
 napi_value CreateNull(napi_env env);
 bool IsNull(napi_env env, napi_value value);
+bool IsUndefined(napi_env env, napi_value value);
 template <typename T>
 napi_value CreateScalarValue(napi_env env, T value) {
     napi_value result = nullptr;

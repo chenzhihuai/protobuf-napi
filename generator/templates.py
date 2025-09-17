@@ -239,7 +239,7 @@ napi_value {message_name}_Stub::Init(napi_env env, napi_value exports) {{
         oneof_fields = [
             f"""\
     case {total - i}: // fallthrough
-        _Set{oneof[0].name.capitalize()}(env, args[{total - i - 1}], impl);\
+        if (!NapiUtils::IsUndefined(env, args[{total - i - 1}])) _Set{oneof[0].name.capitalize()}(env, args[{total - i - 1}], impl);\
 """
             for i, oneof in enumerate(reversed(oneofs), start=len(required_fields))
         ]
@@ -345,7 +345,7 @@ napi_value {msg_name}_Stub::Set{field.name.capitalize()}(napi_env env, napi_call
     auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
     {msg_name} *impl = nullptr;
     napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
-    {from_napi_value(field, "args[0]", pkg_name, self.pool)};
+    {from_napi_value(field, "args[0]", pkg_name, self.pool, True)};
     return NapiUtils::CreateUndefined(env);
 }}
 """,

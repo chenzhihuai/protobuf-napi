@@ -2,10 +2,16 @@
 // source: example.proto
 
 
-export const enum Kind {
+export enum Kind {
   KIND_UNKNOWN = 0,
-  kind_first = 1,
+  kind_first = 10,
   KindSecond = 2,
+}
+
+export enum Example_InnerKind {
+  IK_UNKNOWN = 0,
+  IK_first = 11,
+  IKSecond = 12,
 }
 
 export declare class Example_Nested {

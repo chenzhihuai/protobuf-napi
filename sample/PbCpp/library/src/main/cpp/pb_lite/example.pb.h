@@ -51,6 +51,8 @@ struct TableStruct_example_2eproto {
   static const ::uint32_t offsets[];
 };
 namespace example {
+enum Example_KindX : int;
+extern const uint32_t Example_KindX_internal_data_[];
 enum Kind : int;
 extern const uint32_t Kind_internal_data_[];
 class Address;
@@ -73,15 +75,47 @@ extern const ::google::protobuf::internal::ClassDataLite<15> Person_class_data_;
 namespace google {
 namespace protobuf {
 template <>
+internal::EnumTraitsT<::example::Example_KindX_internal_data_>
+    internal::EnumTraitsImpl::value<::example::Example_KindX>;
+template <>
 internal::EnumTraitsT<::example::Kind_internal_data_>
     internal::EnumTraitsImpl::value<::example::Kind>;
 }  // namespace protobuf
 }  // namespace google
 
 namespace example {
+enum Example_KindX : int {
+  Example_KindX_KIND_UNKNOWN = 0,
+  Example_KindX_kind_first = 11,
+  Example_KindX_KindSecond = 12,
+  Example_KindX_Example_KindX_INT_MIN_SENTINEL_DO_NOT_USE_ =
+      std::numeric_limits<::int32_t>::min(),
+  Example_KindX_Example_KindX_INT_MAX_SENTINEL_DO_NOT_USE_ =
+      std::numeric_limits<::int32_t>::max(),
+};
+
+extern const uint32_t Example_KindX_internal_data_[];
+inline constexpr Example_KindX Example_KindX_KindX_MIN =
+    static_cast<Example_KindX>(0);
+inline constexpr Example_KindX Example_KindX_KindX_MAX =
+    static_cast<Example_KindX>(12);
+inline bool Example_KindX_IsValid(int value) {
+  return 0 <= value && value <= 12 && ((6145u >> value) & 1) != 0;
+}
+inline constexpr int Example_KindX_KindX_ARRAYSIZE = 12 + 1;
+const std::string& Example_KindX_Name(Example_KindX value);
+template <typename T>
+const std::string& Example_KindX_Name(T value) {
+  static_assert(std::is_same<T, Example_KindX>::value ||
+                    std::is_integral<T>::value,
+                "Incorrect type passed to KindX_Name().");
+  return Example_KindX_Name(static_cast<Example_KindX>(value));
+}
+bool Example_KindX_Parse(
+    absl::string_view name, Example_KindX* PROTOBUF_NONNULL value);
 enum Kind : int {
   KIND_UNKNOWN = 0,
-  kind_first = 1,
+  kind_first = 10,
   KindSecond = 2,
   Kind_INT_MIN_SENTINEL_DO_NOT_USE_ =
       std::numeric_limits<::int32_t>::min(),
@@ -93,11 +127,11 @@ extern const uint32_t Kind_internal_data_[];
 inline constexpr Kind Kind_MIN =
     static_cast<Kind>(0);
 inline constexpr Kind Kind_MAX =
-    static_cast<Kind>(2);
+    static_cast<Kind>(10);
 inline bool Kind_IsValid(int value) {
-  return 0 <= value && value <= 2;
+  return 0 <= value && value <= 10 && ((1029u >> value) & 1) != 0;
 }
-inline constexpr int Kind_ARRAYSIZE = 2 + 1;
+inline constexpr int Kind_ARRAYSIZE = 10 + 1;
 const std::string& Kind_Name(Kind value);
 template <typename T>
 const std::string& Kind_Name(T value) {
@@ -654,6 +688,24 @@ class Example final : public ::google::protobuf::MessageLite
 
   // nested types ----------------------------------------------------
   using Nested = Example_Nested;
+  using KindX = Example_KindX;
+  static constexpr KindX KIND_UNKNOWN = Example_KindX_KIND_UNKNOWN;
+  static constexpr KindX kind_first = Example_KindX_kind_first;
+  static constexpr KindX KindSecond = Example_KindX_KindSecond;
+  static inline bool KindX_IsValid(int value) {
+    return Example_KindX_IsValid(value);
+  }
+  static constexpr KindX KindX_MIN = Example_KindX_KindX_MIN;
+  static constexpr KindX KindX_MAX = Example_KindX_KindX_MAX;
+  static constexpr int KindX_ARRAYSIZE = Example_KindX_KindX_ARRAYSIZE;
+  template <typename T>
+  static inline const std::string& KindX_Name(T value) {
+    return Example_KindX_Name(value);
+  }
+  static inline bool KindX_Parse(
+      absl::string_view name, KindX* PROTOBUF_NONNULL value) {
+    return Example_KindX_Parse(name, value);
+  }
 
   // accessors -------------------------------------------------------
   enum : int {
@@ -2652,6 +2704,8 @@ inline void Address::set_allocated_country(std::string* PROTOBUF_NULLABLE value)
 namespace google {
 namespace protobuf {
 
+template <>
+struct is_proto_enum<::example::Example_KindX> : std::true_type {};
 template <>
 struct is_proto_enum<::example::Kind> : std::true_type {};
 

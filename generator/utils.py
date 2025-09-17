@@ -341,7 +341,7 @@ def to_napi_value(field: FieldDP, pkg_name: str, pool: DescriptorPool):
     return "NapiUtils::CreateUndefined(env)"
 
 
-def from_napi_value(field: FieldDP, napi_value: str, pkg_name: str, pool: DescriptorPool):
+def from_napi_value(field: FieldDP, napi_value: str, pkg_name: str, pool: DescriptorPool, in_setter: bool = False):
     """Convert NAPI value to C++ protobuf field."""
     cpp_type = get_cpp_type(field, pkg_name, pool)
     field_name = field.name.lower()
@@ -349,22 +349,58 @@ def from_napi_value(field: FieldDP, napi_value: str, pkg_name: str, pool: Descri
         field_name += "_"
     # Check if it's a map field
     if is_map(field, pool):
-        return f"NapiUtils::SetFromMapValue(env, *impl->mutable_{field_name}(), {napi_value})"
+        return (
+            f"NapiUtils::SetFromMapValue(env, *impl->mutable_{field_name}(), {napi_value})"
+            if in_setter
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) NapiUtils::SetFromMapValue(env, *impl->mutable_{field_name}(), {napi_value})"
+        )
     if is_scalar(field):
-        return f"impl->set_{field_name}(NapiUtils::GetScalarValue<{cpp_type}>(env, {napi_value}))"
+        return (
+            f"impl->set_{field_name}(NapiUtils::GetScalarValue<{cpp_type}>(env, {napi_value}))"
+            if in_setter
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) impl->set_{field_name}(NapiUtils::GetScalarValue<{cpp_type}>(env, {napi_value}))"
+        )
     if is_enum(field):
         enum_type = get_raw_type_name_in_cc(field, pool)
-        return f"impl->set_{field_name}(static_cast<{enum_type}>(NapiUtils::GetScalarValue<{cpp_type}>(env, {napi_value})))"
+        return (
+            f"impl->set_{field_name}(static_cast<{enum_type}>(NapiUtils::GetScalarValue<{cpp_type}>(env, {napi_value})))"
+            if in_setter
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) impl->set_{field_name}(static_cast<{enum_type}>(NapiUtils::GetScalarValue<{cpp_type}>(env, {napi_value})))"
+        )
     if is_bytes(field):
-        return f"impl->set_{field_name}(NapiUtils::GetUInt8ArrayValue(env, {napi_value}))"
+        return (
+            f"impl->set_{field_name}(NapiUtils::GetUInt8ArrayValue(env, {napi_value}))"
+            if in_setter
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) impl->set_{field_name}(NapiUtils::GetUInt8ArrayValue(env, {napi_value}))"
+        )
     if is_message(field):
-        return f"impl->mutable_{field_name}()->CopyFrom(*NapiUtils::Unwrap<{cpp_type}>(env, {napi_value}))"
+        return (
+            f"impl->mutable_{field_name}()->CopyFrom(*NapiUtils::Unwrap<{cpp_type}>(env, {napi_value}))"
+            if in_setter
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) impl->mutable_{field_name}()->CopyFrom(*NapiUtils::Unwrap<{cpp_type}>(env, {napi_value}))"
+        )
     if is_repeated_string(field):
-        return f"NapiUtils::SetFromArrayValue(env, *impl->mutable_{field_name}(), {napi_value}, false)"
+        return (
+            f"NapiUtils::SetFromArrayValue(env, *impl->mutable_{field_name}(), {napi_value}, false)"
+            if in_setter
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) NapiUtils::SetFromArrayValue(env, *impl->mutable_{field_name}(), {napi_value}, false)"
+        )
     if is_repeated_bytes(field):
-        return f"NapiUtils::SetFromArrayValue(env, *impl->mutable_{field_name}(), {napi_value}, true)"
+        return (
+            f"NapiUtils::SetFromArrayValue(env, *impl->mutable_{field_name}(), {napi_value}, true)"
+            if in_setter
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) NapiUtils::SetFromArrayValue(env, *impl->mutable_{field_name}(), {napi_value}, true)"
+        )
     if is_repeated_scalar(field) or is_repeated_message(field, pool):
-        return f"NapiUtils::SetFromArrayValue<{cpp_type}>(env, *impl->mutable_{field_name}(), {napi_value})"
+        return (
+            f"NapiUtils::SetFromArrayValue<{cpp_type}>(env, *impl->mutable_{field_name}(), {napi_value})"
+            if in_setter
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) NapiUtils::SetFromArrayValue<{cpp_type}>(env, *impl->mutable_{field_name}(), {napi_value})"
+        )
     if is_repeated_enum(field):
-        return f"NapiUtils::SetFromArrayValue<int32_t>(env, *impl->mutable_{field_name}(), {napi_value})"
+        return (
+            f"NapiUtils::SetFromArrayValue<int32_t>(env, *impl->mutable_{field_name}(), {napi_value})"
+            if in_setter
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) NapiUtils::SetFromArrayValue<int32_t>(env, *impl->mutable_{field_name}(), {napi_value})"
+        )
     return f"/* unsupported field {field_name} with type {field.type_name} */"

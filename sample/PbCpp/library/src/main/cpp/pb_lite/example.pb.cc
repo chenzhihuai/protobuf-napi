@@ -165,8 +165,52 @@ PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PersonDefaultTypeInternal _Person_default_instance_;
 }  // namespace example
 namespace example {
+PROTOBUF_CONSTINIT const uint32_t Example_KindX_internal_data_[] = {
+    65536u, 32u, 3072u, };
+static ::google::protobuf::internal::ExplicitlyConstructed<std::string>
+    Example_KindX_strings[3] = {};
+
+static const char Example_KindX_names[] = {
+    "KIND_UNKNOWN"
+    "KindSecond"
+    "kind_first"
+};
+
+static const ::google::protobuf::internal::EnumEntry Example_KindX_entries[] = {
+    {{&Example_KindX_names[0], 12}, 0},
+    {{&Example_KindX_names[12], 10}, 12},
+    {{&Example_KindX_names[22], 10}, 11},
+};
+
+static const int Example_KindX_entries_by_number[] = {
+    0,  // 0 -> KIND_UNKNOWN
+    2,  // 11 -> kind_first
+    1,  // 12 -> KindSecond
+};
+
+const std::string& Example_KindX_Name(Example_KindX value) {
+  static const bool kDummy = ::google::protobuf::internal::InitializeEnumStrings(
+      Example_KindX_entries, Example_KindX_entries_by_number, 3,
+      Example_KindX_strings);
+  (void)kDummy;
+
+  int idx = ::google::protobuf::internal::LookUpEnumName(Example_KindX_entries,
+                                  Example_KindX_entries_by_number,
+                                  3, value);
+  return idx == -1 ? ::google::protobuf::internal::GetEmptyString() : Example_KindX_strings[idx].get();
+}
+
+bool Example_KindX_Parse(absl::string_view name, Example_KindX* PROTOBUF_NONNULL value) {
+  int int_value;
+  bool success = ::google::protobuf::internal::LookUpEnumValue(
+      Example_KindX_entries, 3, name, &int_value);
+  if (success) {
+    *value = static_cast<Example_KindX>(int_value);
+  }
+  return success;
+}
 PROTOBUF_CONSTINIT const uint32_t Kind_internal_data_[] = {
-    196608u, 0u, };
+    65536u, 32u, 514u, };
 static ::google::protobuf::internal::ExplicitlyConstructed<std::string>
     Kind_strings[3] = {};
 
@@ -179,13 +223,13 @@ static const char Kind_names[] = {
 static const ::google::protobuf::internal::EnumEntry Kind_entries[] = {
     {{&Kind_names[0], 12}, 0},
     {{&Kind_names[12], 10}, 2},
-    {{&Kind_names[22], 10}, 1},
+    {{&Kind_names[22], 10}, 10},
 };
 
 static const int Kind_entries_by_number[] = {
     0,  // 0 -> KIND_UNKNOWN
-    2,  // 1 -> kind_first
     1,  // 2 -> KindSecond
+    2,  // 10 -> kind_first
 };
 
 const std::string& Kind_Name(Kind value) {
