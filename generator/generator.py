@@ -237,6 +237,7 @@ def _generate_message(
     lines.extend(renderer.message_ctor_stub(msg, parent_name, pkg_name))  # type: ignore
     lines.extend(renderer.message_from_binary_stub(msg, parent_name, pkg_name))  # type: ignore
     lines.extend(renderer.message_to_binary_stub(msg, parent_name, pkg_name))  # type: ignore
+    lines.extend(renderer.message_clone_stub(msg, parent_name, pkg_name))  # type: ignore
 
     # 字段
     for field in msg.field:

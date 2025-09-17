@@ -173,6 +173,7 @@ T GetScalarValue(napi_env env, napi_value value) {
     return result;
 }
 std::string GetUInt8ArrayValue(napi_env env, napi_value value);
+napi_value NewInstance(napi_env env, napi_ref ctorRef);
 napi_value FromBinary(napi_env env, napi_callback_info info, google::protobuf::MessageLite *impl, napi_ref ctorRef,
                       napi_finalize finalizer);
 template <typename T>
@@ -184,6 +185,27 @@ napi_value ToBinary(napi_env env, napi_callback_info info) {
     napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
     auto bin = impl->SerializeAsString();
     return NapiUtils::CreateUInt8Array(env, bin.data(), bin.size());
+}
+template <typename T>
+napi_value Clone(napi_env env, napi_callback_info info, napi_ref ctorRef, napi_finalize finalizer) {
+    static_assert(std::is_base_of_v<google::protobuf::MessageLite, T>,
+                  "T must inherit from google::protobuf::MessageLite");
+    auto thisArg = NapiUtils::GetThis(env, info);
+    T *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+
+    T *nImpl = nullptr;
+    if (NapiUtils::g_ENABLE_ARENA) {
+        auto arena = NapiUtils::NewArena();
+        nImpl = google::protobuf::Arena::Create<T>(arena);
+    } else {
+        nImpl = new T();
+    }
+    nImpl->CopyFrom(*impl);
+
+    auto newInstance = NewInstance(env, ctorRef);
+    napi_wrap(env, newInstance, impl, finalizer, nullptr, nullptr);;
+    return newInstance;
 }
 template <typename T>
 T *Unwrap(napi_env env, napi_value arg) {

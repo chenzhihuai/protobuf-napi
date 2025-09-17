@@ -174,21 +174,25 @@ napi_value NapiUtils::CreateArray(napi_env env, const std::vector<napi_value> &e
     return result;
 }
 
-napi_value NapiUtils::FromBinary(napi_env env, napi_callback_info info, google::protobuf::MessageLite *impl,
-                                 napi_ref ctorRef, napi_finalize finalizer) {
-    auto args = NapiUtils::GetArgs(env, info, 1);
+napi_value NapiUtils::NewInstance(napi_env env, napi_ref ctorRef) {
     napi_value ctor = nullptr;
     napi_value thisArg = nullptr;
     napi_get_reference_value(env, ctorRef, &ctor);
     napi_value ctorArgs[1] = {NapiUtils::CreateNull(env)};
     napi_new_instance(env, ctor, 1, ctorArgs, &thisArg);
+    return thisArg;
+}
 
+napi_value NapiUtils::FromBinary(napi_env env, napi_callback_info info, google::protobuf::MessageLite *impl,
+                                 napi_ref ctorRef, napi_finalize finalizer) {
+    auto args = NapiUtils::GetArgs(env, info, 1);
     napi_typedarray_type type;
     size_t length = 0;
     void *dataPtr = nullptr;
     napi_get_typedarray_info(env, args[0], &type, &length, &dataPtr, nullptr, nullptr);
 
     impl->ParseFromArray(dataPtr, length);
+    napi_value thisArg = NewInstance(env, ctorRef);
     napi_wrap(env, thisArg, impl, finalizer, nullptr, nullptr);
     return thisArg;
 }

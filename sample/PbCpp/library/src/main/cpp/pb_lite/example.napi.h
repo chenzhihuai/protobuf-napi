@@ -30,6 +30,7 @@ public:
 
 private:
     static napi_value New(napi_env env, napi_callback_info info);
+    static napi_value Clone(napi_env env, napi_callback_info info);
     static napi_value ToBinary(napi_env env, napi_callback_info info);
     static napi_value FromBinary(napi_env env, napi_callback_info info);
 
@@ -115,6 +116,7 @@ public:
 
 private:
     static napi_value New(napi_env env, napi_callback_info info);
+    static napi_value Clone(napi_env env, napi_callback_info info);
     static napi_value ToBinary(napi_env env, napi_callback_info info);
     static napi_value FromBinary(napi_env env, napi_callback_info info);
 
@@ -142,6 +144,7 @@ public:
 
 private:
     static napi_value New(napi_env env, napi_callback_info info);
+    static napi_value Clone(napi_env env, napi_callback_info info);
     static napi_value ToBinary(napi_env env, napi_callback_info info);
     static napi_value FromBinary(napi_env env, napi_callback_info info);
 
@@ -181,6 +184,7 @@ public:
 
 private:
     static napi_value New(napi_env env, napi_callback_info info);
+    static napi_value Clone(napi_env env, napi_callback_info info);
     static napi_value ToBinary(napi_env env, napi_callback_info info);
     static napi_value FromBinary(napi_env env, napi_callback_info info);
 

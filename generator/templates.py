@@ -88,6 +88,7 @@ public:
 
 private:
     static napi_value New(napi_env env, napi_callback_info info);
+    static napi_value Clone(napi_env env, napi_callback_info info);
     static napi_value ToBinary(napi_env env, napi_callback_info info);
     static napi_value FromBinary(napi_env env, napi_callback_info info);
 """,
@@ -134,10 +135,7 @@ inline napi_value InitAllInOne(napi_env env, napi_value exports) {\
     # ---------- 枚举 ----------
     def enum_stub(self, enum: EnumDescriptorProto, parent_name: str = "", pkg_name: str = "") -> Sequence[str]:
         enum_name = f"{parent_name}_{enum.name}" if parent_name else enum.name
-        numbers = [
-            f'        NapiUtils::CreateScalarValue<int32_t>(env, {field.number}),'
-            for field in enum.value
-        ]
+        numbers = [f"        NapiUtils::CreateScalarValue<int32_t>(env, {field.number})," for field in enum.value]
         fields_1 = [
             f'        {{ "{field.number}", nullptr, nullptr, nullptr, nullptr, numbers[{i}], napi_enumerable, nullptr}},'
             for i, field in enumerate(enum.value)
@@ -202,6 +200,7 @@ napi_value {message_name}_Stub::Init(napi_env env, napi_value exports) {{
 """,
             *fields,
             f"""
+        {{"clone", nullptr, Clone, nullptr, nullptr, nullptr, napi_default, nullptr}},
         {{"toBinary", nullptr, ToBinary, nullptr, nullptr, nullptr, napi_default, nullptr}},
         {{"fromBinary", nullptr, FromBinary, nullptr, nullptr, nullptr, napi_static, nullptr}},
     }};
@@ -322,6 +321,22 @@ napi_value {message_name}_Stub::FromBinary(napi_env env, napi_callback_info info
         impl = new {namespace}::{message_name}();
     }}
     return NapiUtils::FromBinary(env, info, impl, ctorRef, Finalizer);
+}}
+""",
+        ]
+
+    def message_clone_stub(self, msg: DescriptorProto, parent_name: str = "", pkg_name: str = "") -> Sequence[str]:
+        message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
+        namespace = pkg_name.replace(".", "::")
+
+        # Skip map entry types
+        if msg.options and msg.options.map_entry:
+            return []
+
+        return [
+            f"""\
+napi_value {message_name}_Stub::Clone(napi_env env, napi_callback_info info) {{
+    return NapiUtils::Clone<{namespace}::{message_name}>(env, info, ctorRef, Finalizer);
 }}
 """,
         ]
@@ -502,6 +517,7 @@ napi_value {msg_name}_Stub::_Set{oneof.name.capitalize()}(napi_env env, napi_val
             f"export declare class {message_name} {{",
             "\n".join([*required_members, *optional_members, *oneof_members]),
             f"  constructor({', '.join([*required_params, *optional_params, *oneof_params])});",
+            f"  clone(): {message_name};",
             f"  toBinary(): Uint8Array;",
             f"  static fromBinary(data: Uint8Array): {message_name};",
             "}",
