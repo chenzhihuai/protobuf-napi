@@ -60,7 +60,8 @@ def _generate_single_file_header(
 
     pkg_name = proto.package_name
     namespace = pkg_name.replace(".", "::")
-    lines.append(f"namespace {namespace} {{")
+    if namespace:
+        lines.append(f"namespace {namespace} {{")
 
     renderer.clear()
 
@@ -91,7 +92,8 @@ def _generate_single_file_header(
     if proto.fd.options.ByteSize():
         lines.extend(_generate_file_options_header(proto.fd.options, renderer))
 
-    lines.append("} // namespace " + namespace)
+    if namespace:
+        lines.append("} // namespace " + namespace)
     lines.append("")
     lines.extend(renderer.one_init_per_header(proto))
     lines.append(f"#endif // {header_macro}")
@@ -116,7 +118,7 @@ def _generate_message_header(
 ) -> Sequence[str]:
     namespace = pkg_name.replace(".", "::")
     lines = renderer.message_stub_header(msg, parent_name, namespace)
-    message_name = f"{parent_name}_{msg.name}" if parent_name != "" else msg.name
+    message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
 
     # 嵌套枚举
     if disable_const_enum:
@@ -169,7 +171,8 @@ def _generate_single_file_cc(proto: ProtoFile, file_map: Mapping[str, ProtoFile]
 
     pkg_name = proto.fd.package
     namespace = pkg_name.replace(".", "::")
-    lines.append(f"namespace {namespace} {{")
+    if namespace:
+        lines.append(f"namespace {namespace} {{")
 
     # 3. 枚举
     if proto.opts.disable_const_enum:
@@ -198,7 +201,8 @@ def _generate_single_file_cc(proto: ProtoFile, file_map: Mapping[str, ProtoFile]
     if proto.fd.options.ByteSize():
         lines.extend(_generate_file_options(proto.fd.options, renderer))
 
-    lines.append("} // namespace " + namespace)
+    if namespace:
+        lines.append("} // namespace " + namespace)
 
     return "\n".join(lines)
 
@@ -218,7 +222,7 @@ def _generate_message(
     pkg_name: str = "",
     disable_const_enum: bool = False,
 ) -> Sequence[str]:
-    message_name = f"{parent_name}_{msg.name}" if parent_name != "" else msg.name
+    message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
     lines = renderer.message_stub(msg, parent_name, pkg_name)
     # TODO(user): 填充 message_stub 模板
 

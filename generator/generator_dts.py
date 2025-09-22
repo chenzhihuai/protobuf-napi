@@ -88,7 +88,7 @@ def _generate_message_dts(
     package_name: str = "",
     disable_const_enum: bool = False,
 ) -> Sequence[str]:
-    message_name = f"{parent_name}_{msg.name}" if parent_name != "" else msg.name
+    message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
     lines = []
     # 嵌套枚举
     for nested_enum in msg.enum_type:
@@ -139,7 +139,7 @@ def all_symbols_in_file(proto: ProtoFile) -> Sequence[str]:
     def collect_msg_symbols(msg: DescriptorProto, parent_name: str = ""):
         if msg.options.map_entry:
             return
-        msg_name = f"{parent_name}_{msg.name}" if parent_name != "" else msg.name
+        msg_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
         symbols.append(msg_name)
         symbols.extend([f"{msg_name}_{enum.name}" for enum in msg.enum_type])
         for nested_type in msg.nested_type:

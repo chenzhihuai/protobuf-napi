@@ -103,7 +103,7 @@ private:
         return [
             f"""\
 inline napi_value Init_{proto.file_basename}(napi_env env, napi_value exports) {{
-    using namespace {proto.package_name.replace(".", "::")};
+    {f'using namespace {proto.package_name.replace(".", "::")};' if proto.package_name else ""}
 """,
             *enum_inites,
             *class_inites,

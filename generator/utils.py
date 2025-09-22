@@ -143,7 +143,7 @@ proto_scalar_types_mapping_ts = {
 
 def to_json_name(name: str):
     upper_initial_letter = lambda s: s[0].upper() + s[1:]
-    parts = [p for p in name.split("_") if p != ""]
+    parts = [p for p in name.split("_") if p]
     if name.startswith("_"):
         parts[0] = upper_initial_letter(parts[0])
     return parts[0] + "".join([upper_initial_letter(p) for p in parts[1:]])
@@ -230,7 +230,7 @@ def split_package_and_type_name_of_field_type(field: FieldDP, pool: DescriptorPo
         pkg_name = file.package
     else:
         return "", f"/* unsupported type {field_type_name} */"
-    return pkg_name, field_type_name[len(pkg_name) + 1 :]
+    return pkg_name, (field_type_name[len(pkg_name) + 1 :] if pkg_name else field_type_name)
 
 
 def get_raw_type_name_in_cc(field: FieldDP, pool: DescriptorPool) -> str:
