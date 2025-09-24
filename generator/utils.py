@@ -375,7 +375,14 @@ def from_napi_value(field: FieldDP, napi_value: str, pkg_name: str, pool: Descri
         )
     if is_message(field):
         return (
-            f"impl->mutable_{field_name}()->CopyFrom(*NapiUtils::Unwrap<{cpp_type}>(env, {napi_value}))"
+            f"auto value = NapiUtils::Unwrap<{cpp_type}>(env, {napi_value});"
+            f"""
+    if (impl == nullptr || value == nullptr) {{
+        OH_LOG_ERROR(LOG_APP, "[NU] impl=0x%{{public}}lx, value=0x%{{public}}lx", (uintptr_t)impl, (uintptr_t)value);
+        return NapiUtils::CreateUndefined(env);
+    }}
+    impl->mutable_{field_name}()->CopyFrom(*value)\
+"""
             if in_setter
             else f"if (!NapiUtils::IsUndefined(env, {napi_value})) impl->mutable_{field_name}()->CopyFrom(*NapiUtils::Unwrap<{cpp_type}>(env, {napi_value}))"
         )
