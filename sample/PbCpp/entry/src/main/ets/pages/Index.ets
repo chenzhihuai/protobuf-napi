@@ -1,5 +1,5 @@
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { Example, Kind, setArenaEnabled } from 'library';
+import { Example, Kind, setArenaEnabled, toJsonString } from 'library';
 import systemDateTime from '@ohos.systemDateTime';
 import { Example_Nested } from 'library';
 
@@ -49,8 +49,12 @@ struct Index {
           temp.select = { case: "sX", value: "lumanman" };
           this.message += "\ntemp.select = " + JSON.stringify(temp.select)
           this.message += "\ntemp.kind = " + temp.kind;
+          this.message += "\ntemp.kind == Kind.kind_first " + (temp.kind == Kind.kind_first);
+          this.message += "\ntemp.kind === Kind.kind_first " + (temp.kind === Kind.kind_first);
           this.message += "\ntemp.strings = " + temp.strings.toString();
           this.message += "\ntemp.bytess = " + toStringX(temp.bytess);
+          this.message += '\nObject.keys(Kind) = ' + Object.keys(Kind);
+          this.message += "\nJSON.stringfy(temp) = " + JSON.stringify(temp);
 
           if (
             temp.name == example.name &&
@@ -69,6 +73,7 @@ struct Index {
             areEqual(temp.bin!, example.bin!)
           ) {
             this.message += "\nok" + "\n" + temp.name + "\n" + example.nested?.name;
+            this.message += "\n" + toJsonString(temp)
             hilog.warn(0, "XXX", "....5");
           } else {
             this.message += "\n" + `error

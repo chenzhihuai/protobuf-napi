@@ -448,7 +448,12 @@ napi_value Example_Stub::SetNested(napi_env env, napi_callback_info info) {
     auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
     Example *impl = nullptr;
     napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
-    impl->mutable_nested()->CopyFrom(*NapiUtils::Unwrap<example::Example_Nested>(env, args[0]));
+    auto value = NapiUtils::Unwrap<example::Example_Nested>(env, args[0]);
+    if (impl == nullptr || value == nullptr) {
+        OH_LOG_ERROR(LOG_APP, "[NU] impl=0x%{public}lx, value=0x%{public}lx", (uintptr_t)impl, (uintptr_t)value);
+        return NapiUtils::CreateUndefined(env);
+    }
+    impl->mutable_nested()->CopyFrom(*value);
     return NapiUtils::CreateUndefined(env);
 }
 

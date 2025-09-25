@@ -28,6 +28,7 @@
 namespace NapiUtils {
 extern std::atomic_bool g_ENABLE_ARENA;
 napi_value SetArenaEnabled(napi_env env, napi_callback_info info);
+napi_value ToJsonString(napi_env env, napi_callback_info info);
 void IncArenaRefCount(const google::protobuf::Arena *arena);
 void DecArenaRefCount(const google::protobuf::Arena *arena);
 inline google::protobuf::Arena *NewArena() {

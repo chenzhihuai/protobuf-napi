@@ -12,7 +12,10 @@
 #include "google/protobuf/extension_set.h"
 #include "google/protobuf/generated_message_util.h"
 #include "google/protobuf/wire_format_lite.h"
-#include "google/protobuf/io/zero_copy_stream_impl_lite.h"
+#include "google/protobuf/descriptor.h"
+#include "google/protobuf/generated_message_reflection.h"
+#include "google/protobuf/reflection_ops.h"
+#include "google/protobuf/wire_format.h"
 // @@protoc_insertion_point(includes)
 
 // Must be included last.
@@ -22,6 +25,24 @@ namespace _pb = ::google::protobuf;
 namespace _pbi = ::google::protobuf::internal;
 namespace _fl = ::google::protobuf::internal::field_layout;
 namespace example {
+template <typename>
+PROTOBUF_CONSTEXPR Person_AttributesEntry_DoNotUse::Person_AttributesEntry_DoNotUse(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : Person_AttributesEntry_DoNotUse::MapEntry(Person_AttributesEntry_DoNotUse_class_data_.base()){}
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : Person_AttributesEntry_DoNotUse::MapEntry() {
+}
+#endif  // PROTOBUF_CUSTOM_VTABLE
+struct Person_AttributesEntry_DoNotUseDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR Person_AttributesEntry_DoNotUseDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~Person_AttributesEntry_DoNotUseDefaultTypeInternal() {}
+  union {
+    Person_AttributesEntry_DoNotUse _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 Person_AttributesEntry_DoNotUseDefaultTypeInternal _Person_AttributesEntry_DoNotUse_default_instance_;
 
 inline constexpr Example_Nested::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
@@ -33,9 +54,9 @@ inline constexpr Example_Nested::Impl_::Impl_(
 template <typename>
 PROTOBUF_CONSTEXPR Example_Nested::Example_Nested(::_pbi::ConstantInitialized)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::MessageLite(Example_Nested_class_data_.base()),
+    : ::google::protobuf::Message(Example_Nested_class_data_.base()),
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::MessageLite(),
+    : ::google::protobuf::Message(),
 #endif  // PROTOBUF_CUSTOM_VTABLE
       _impl_(::_pbi::ConstantInitialized()) {
 }
@@ -66,9 +87,9 @@ inline constexpr Address::Impl_::Impl_(
 template <typename>
 PROTOBUF_CONSTEXPR Address::Address(::_pbi::ConstantInitialized)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::MessageLite(Address_class_data_.base()),
+    : ::google::protobuf::Message(Address_class_data_.base()),
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::MessageLite(),
+    : ::google::protobuf::Message(),
 #endif  // PROTOBUF_CUSTOM_VTABLE
       _impl_(::_pbi::ConstantInitialized()) {
 }
@@ -82,6 +103,24 @@ struct AddressDefaultTypeInternal {
 
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 AddressDefaultTypeInternal _Address_default_instance_;
+template <typename>
+PROTOBUF_CONSTEXPR Person_AddressesEntry_DoNotUse::Person_AddressesEntry_DoNotUse(::_pbi::ConstantInitialized)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : Person_AddressesEntry_DoNotUse::MapEntry(Person_AddressesEntry_DoNotUse_class_data_.base()){}
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : Person_AddressesEntry_DoNotUse::MapEntry() {
+}
+#endif  // PROTOBUF_CUSTOM_VTABLE
+struct Person_AddressesEntry_DoNotUseDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR Person_AddressesEntry_DoNotUseDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~Person_AddressesEntry_DoNotUseDefaultTypeInternal() {}
+  union {
+    Person_AddressesEntry_DoNotUse _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 Person_AddressesEntry_DoNotUseDefaultTypeInternal _Person_AddressesEntry_DoNotUse_default_instance_;
 
 inline constexpr Example::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
@@ -90,7 +129,6 @@ inline constexpr Example::Impl_::Impl_(
         strings_{},
         bytess_{},
         i64s_{},
-        _i64s_cached_byte_size_{0},
         name_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
@@ -116,9 +154,9 @@ inline constexpr Example::Impl_::Impl_(
 template <typename>
 PROTOBUF_CONSTEXPR Example::Example(::_pbi::ConstantInitialized)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::MessageLite(Example_class_data_.base()),
+    : ::google::protobuf::Message(Example_class_data_.base()),
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::MessageLite(),
+    : ::google::protobuf::Message(),
 #endif  // PROTOBUF_CUSTOM_VTABLE
       _impl_(::_pbi::ConstantInitialized()) {
 }
@@ -147,9 +185,9 @@ inline constexpr Person::Impl_::Impl_(
 template <typename>
 PROTOBUF_CONSTEXPR Person::Person(::_pbi::ConstantInitialized)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::MessageLite(Person_class_data_.base()),
+    : ::google::protobuf::Message(Person_class_data_.base()),
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::MessageLite(),
+    : ::google::protobuf::Message(),
 #endif  // PROTOBUF_CUSTOM_VTABLE
       _impl_(::_pbi::ConstantInitialized()) {
 }
@@ -164,95 +202,205 @@ struct PersonDefaultTypeInternal {
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
     PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PersonDefaultTypeInternal _Person_default_instance_;
 }  // namespace example
+static const ::_pb::EnumDescriptor* PROTOBUF_NONNULL
+    file_level_enum_descriptors_example_2eproto[2];
+static constexpr const ::_pb::ServiceDescriptor *PROTOBUF_NONNULL *PROTOBUF_NULLABLE
+    file_level_service_descriptors_example_2eproto = nullptr;
+const ::uint32_t
+    TableStruct_example_2eproto::offsets[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
+        protodesc_cold) = {
+        PROTOBUF_FIELD_OFFSET(::example::Example_Nested, _impl_._has_bits_),
+        PROTOBUF_FIELD_OFFSET(::example::Example_Nested, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::example::Example_Nested, _impl_.name_),
+        0,
+        PROTOBUF_FIELD_OFFSET(::example::Example, _impl_._has_bits_),
+        PROTOBUF_FIELD_OFFSET(::example::Example, _internal_metadata_),
+        ~0u,  // no _extensions_
+        PROTOBUF_FIELD_OFFSET(::example::Example, _impl_._oneof_case_[0]),
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::example::Example, _impl_.name_),
+        PROTOBUF_FIELD_OFFSET(::example::Example, _impl_.i32_),
+        PROTOBUF_FIELD_OFFSET(::example::Example, _impl_.i64_),
+        PROTOBUF_FIELD_OFFSET(::example::Example, _impl_.ui32_),
+        PROTOBUF_FIELD_OFFSET(::example::Example, _impl_.ui64_),
+        PROTOBUF_FIELD_OFFSET(::example::Example, _impl_.fi32_),
+        PROTOBUF_FIELD_OFFSET(::example::Example, _impl_.fi64_),
+        PROTOBUF_FIELD_OFFSET(::example::Example, _impl_.sfi32_),
+        PROTOBUF_FIELD_OFFSET(::example::Example, _impl_.sfi64_),
+        PROTOBUF_FIELD_OFFSET(::example::Example, _impl_.f32_),
+        PROTOBUF_FIELD_OFFSET(::example::Example, _impl_.f64_),
+        PROTOBUF_FIELD_OFFSET(::example::Example, _impl_.b_),
+        PROTOBUF_FIELD_OFFSET(::example::Example, _impl_.bin_),
+        PROTOBUF_FIELD_OFFSET(::example::Example, _impl_.nested_),
+        ::_pbi::kInvalidFieldOffsetTag,
+        ::_pbi::kInvalidFieldOffsetTag,
+        PROTOBUF_FIELD_OFFSET(::example::Example, _impl_.kind_),
+        PROTOBUF_FIELD_OFFSET(::example::Example, _impl_.strings_),
+        PROTOBUF_FIELD_OFFSET(::example::Example, _impl_.bytess_),
+        PROTOBUF_FIELD_OFFSET(::example::Example, _impl_.i64s_),
+        PROTOBUF_FIELD_OFFSET(::example::Example, _impl_.repeated_),
+        PROTOBUF_FIELD_OFFSET(::example::Example, _impl_.select_),
+        0,
+        4,
+        3,
+        5,
+        6,
+        8,
+        7,
+        9,
+        10,
+        12,
+        11,
+        13,
+        1,
+        2,
+        ~0u,
+        ~0u,
+        14,
+        ~0u,
+        ~0u,
+        ~0u,
+        ~0u,
+        PROTOBUF_FIELD_OFFSET(::example::Person_AttributesEntry_DoNotUse, _impl_._has_bits_),
+        PROTOBUF_FIELD_OFFSET(::example::Person_AttributesEntry_DoNotUse, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::example::Person_AttributesEntry_DoNotUse, _impl_.key_),
+        PROTOBUF_FIELD_OFFSET(::example::Person_AttributesEntry_DoNotUse, _impl_.value_),
+        0,
+        1,
+        PROTOBUF_FIELD_OFFSET(::example::Person_AddressesEntry_DoNotUse, _impl_._has_bits_),
+        PROTOBUF_FIELD_OFFSET(::example::Person_AddressesEntry_DoNotUse, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::example::Person_AddressesEntry_DoNotUse, _impl_.key_),
+        PROTOBUF_FIELD_OFFSET(::example::Person_AddressesEntry_DoNotUse, _impl_.value_),
+        0,
+        1,
+        PROTOBUF_FIELD_OFFSET(::example::Person, _impl_._has_bits_),
+        PROTOBUF_FIELD_OFFSET(::example::Person, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::example::Person, _impl_.name_),
+        PROTOBUF_FIELD_OFFSET(::example::Person, _impl_.age_),
+        PROTOBUF_FIELD_OFFSET(::example::Person, _impl_.attributes_),
+        PROTOBUF_FIELD_OFFSET(::example::Person, _impl_.addresses_),
+        PROTOBUF_FIELD_OFFSET(::example::Person, _impl_.emails_),
+        0,
+        1,
+        ~0u,
+        ~0u,
+        ~0u,
+        PROTOBUF_FIELD_OFFSET(::example::Address, _impl_._has_bits_),
+        PROTOBUF_FIELD_OFFSET(::example::Address, _internal_metadata_),
+        ~0u,  // no _extensions_
+        ~0u,  // no _oneof_case_
+        ~0u,  // no _weak_field_map_
+        ~0u,  // no _inlined_string_donated_
+        ~0u,  // no _split_
+        ~0u,  // no sizeof(Split)
+        PROTOBUF_FIELD_OFFSET(::example::Address, _impl_.street_),
+        PROTOBUF_FIELD_OFFSET(::example::Address, _impl_.city_),
+        PROTOBUF_FIELD_OFFSET(::example::Address, _impl_.country_),
+        0,
+        1,
+        2,
+};
+
+static const ::_pbi::MigrationSchema
+    schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
+        {0, 9, -1, sizeof(::example::Example_Nested)},
+        {10, 40, -1, sizeof(::example::Example)},
+        {61, 71, -1, sizeof(::example::Person_AttributesEntry_DoNotUse)},
+        {73, 83, -1, sizeof(::example::Person_AddressesEntry_DoNotUse)},
+        {85, 98, -1, sizeof(::example::Person)},
+        {103, 114, -1, sizeof(::example::Address)},
+};
+static const ::_pb::Message* PROTOBUF_NONNULL const file_default_instances[] = {
+    &::example::_Example_Nested_default_instance_._instance,
+    &::example::_Example_default_instance_._instance,
+    &::example::_Person_AttributesEntry_DoNotUse_default_instance_._instance,
+    &::example::_Person_AddressesEntry_DoNotUse_default_instance_._instance,
+    &::example::_Person_default_instance_._instance,
+    &::example::_Address_default_instance_._instance,
+};
+const char descriptor_table_protodef_example_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
+    protodesc_cold) = {
+    "\n\rexample.proto\022\007example\"\321\003\n\007Example\022\014\n\004"
+    "name\030\001 \001(\t\022\013\n\003i32\030\002 \001(\005\022\013\n\003i64\030\003 \001(\003\022\014\n\004"
+    "ui32\030\004 \001(\r\022\014\n\004ui64\030\005 \001(\004\022\014\n\004fi32\030\006 \001(\007\022\014"
+    "\n\004fi64\030\007 \001(\006\022\r\n\005sfi32\030\010 \001(\017\022\r\n\005sfi64\030\t \001"
+    "(\020\022\013\n\003f32\030\n \001(\002\022\013\n\003f64\030\013 \001(\001\022\t\n\001b\030\014 \001(\010\022"
+    "\013\n\003bin\030\r \001(\014\022\'\n\006nested\030\016 \001(\0132\027.example.E"
+    "xample.Nested\022\014\n\002sX\030\017 \001(\tH\000\022\r\n\003i_x\030\020 \001(\005"
+    "H\000\022\033\n\004kind\030\021 \001(\0162\r.example.Kind\022\017\n\007strin"
+    "gs\030\023 \003(\t\022\016\n\006bytess\030\024 \003(\014\022\014\n\004i64s\030\025 \003(\003\022)"
+    "\n\010repeated\030\022 \003(\0132\027.example.Example.Neste"
+    "d\032\026\n\006Nested\022\014\n\004name\030\001 \001(\t\"7\n\tInnerKind\022\016"
+    "\n\nIK_UNKNOWN\020\000\022\014\n\010IK_first\020\013\022\014\n\010IKSecond"
+    "\020\014B\010\n\006select\"\222\002\n\006Person\022\014\n\004name\030\001 \001(\t\022\013\n"
+    "\003age\030\002 \001(\005\0223\n\nattributes\030\003 \003(\0132\037.example"
+    ".Person.AttributesEntry\0221\n\taddresses\030\004 \003"
+    "(\0132\036.example.Person.AddressesEntry\022\016\n\006em"
+    "ails\030\005 \003(\t\0321\n\017AttributesEntry\022\013\n\003key\030\001 \001"
+    "(\t\022\r\n\005value\030\002 \001(\t:\0028\001\032B\n\016AddressesEntry\022"
+    "\013\n\003key\030\001 \001(\005\022\037\n\005value\030\002 \001(\0132\020.example.Ad"
+    "dress:\0028\001\"8\n\007Address\022\016\n\006street\030\001 \001(\t\022\014\n\004"
+    "city\030\002 \001(\t\022\017\n\007country\030\003 \001(\t*8\n\004Kind\022\020\n\014K"
+    "IND_UNKNOWN\020\000\022\016\n\nkind_first\020\n\022\016\n\nKindSec"
+    "ond\020\002B\002H\002b\006proto3"
+};
+static ::absl::once_flag descriptor_table_example_2eproto_once;
+PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_example_2eproto = {
+    false,
+    false,
+    897,
+    descriptor_table_protodef_example_2eproto,
+    "example.proto",
+    &descriptor_table_example_2eproto_once,
+    nullptr,
+    0,
+    6,
+    schemas,
+    file_default_instances,
+    TableStruct_example_2eproto::offsets,
+    file_level_enum_descriptors_example_2eproto,
+    file_level_service_descriptors_example_2eproto,
+};
 namespace example {
-PROTOBUF_CONSTINIT const uint32_t Example_KindX_internal_data_[] = {
-    65536u, 32u, 3072u, };
-static ::google::protobuf::internal::ExplicitlyConstructed<std::string>
-    Example_KindX_strings[3] = {};
-
-static const char Example_KindX_names[] = {
-    "KIND_UNKNOWN"
-    "KindSecond"
-    "kind_first"
-};
-
-static const ::google::protobuf::internal::EnumEntry Example_KindX_entries[] = {
-    {{&Example_KindX_names[0], 12}, 0},
-    {{&Example_KindX_names[12], 10}, 12},
-    {{&Example_KindX_names[22], 10}, 11},
-};
-
-static const int Example_KindX_entries_by_number[] = {
-    0,  // 0 -> KIND_UNKNOWN
-    2,  // 11 -> kind_first
-    1,  // 12 -> KindSecond
-};
-
-const std::string& Example_KindX_Name(Example_KindX value) {
-  static const bool kDummy = ::google::protobuf::internal::InitializeEnumStrings(
-      Example_KindX_entries, Example_KindX_entries_by_number, 3,
-      Example_KindX_strings);
-  (void)kDummy;
-
-  int idx = ::google::protobuf::internal::LookUpEnumName(Example_KindX_entries,
-                                  Example_KindX_entries_by_number,
-                                  3, value);
-  return idx == -1 ? ::google::protobuf::internal::GetEmptyString() : Example_KindX_strings[idx].get();
+const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL Example_InnerKind_descriptor() {
+  ::google::protobuf::internal::AssignDescriptors(&descriptor_table_example_2eproto);
+  return file_level_enum_descriptors_example_2eproto[0];
 }
-
-bool Example_KindX_Parse(absl::string_view name, Example_KindX* PROTOBUF_NONNULL value) {
-  int int_value;
-  bool success = ::google::protobuf::internal::LookUpEnumValue(
-      Example_KindX_entries, 3, name, &int_value);
-  if (success) {
-    *value = static_cast<Example_KindX>(int_value);
-  }
-  return success;
+PROTOBUF_CONSTINIT const uint32_t Example_InnerKind_internal_data_[] = {
+    65536u, 32u, 3072u, };
+const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL Kind_descriptor() {
+  ::google::protobuf::internal::AssignDescriptors(&descriptor_table_example_2eproto);
+  return file_level_enum_descriptors_example_2eproto[1];
 }
 PROTOBUF_CONSTINIT const uint32_t Kind_internal_data_[] = {
     65536u, 32u, 514u, };
-static ::google::protobuf::internal::ExplicitlyConstructed<std::string>
-    Kind_strings[3] = {};
-
-static const char Kind_names[] = {
-    "KIND_UNKNOWN"
-    "KindSecond"
-    "kind_first"
-};
-
-static const ::google::protobuf::internal::EnumEntry Kind_entries[] = {
-    {{&Kind_names[0], 12}, 0},
-    {{&Kind_names[12], 10}, 2},
-    {{&Kind_names[22], 10}, 10},
-};
-
-static const int Kind_entries_by_number[] = {
-    0,  // 0 -> KIND_UNKNOWN
-    1,  // 2 -> KindSecond
-    2,  // 10 -> kind_first
-};
-
-const std::string& Kind_Name(Kind value) {
-  static const bool kDummy = ::google::protobuf::internal::InitializeEnumStrings(
-      Kind_entries, Kind_entries_by_number, 3,
-      Kind_strings);
-  (void)kDummy;
-
-  int idx = ::google::protobuf::internal::LookUpEnumName(Kind_entries,
-                                  Kind_entries_by_number,
-                                  3, value);
-  return idx == -1 ? ::google::protobuf::internal::GetEmptyString() : Kind_strings[idx].get();
-}
-
-bool Kind_Parse(absl::string_view name, Kind* PROTOBUF_NONNULL value) {
-  int int_value;
-  bool success = ::google::protobuf::internal::LookUpEnumValue(
-      Kind_entries, 3, name, &int_value);
-  if (success) {
-    *value = static_cast<Kind>(int_value);
-  }
-  return success;
-}
 // ===================================================================
 
 class Example_Nested::_Internal {
@@ -265,9 +413,9 @@ class Example_Nested::_Internal {
 
 Example_Nested::Example_Nested(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::MessageLite(arena, Example_Nested_class_data_.base()) {
+    : ::google::protobuf::Message(arena, Example_Nested_class_data_.base()) {
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::MessageLite(arena) {
+    : ::google::protobuf::Message(arena) {
 #endif  // PROTOBUF_CUSTOM_VTABLE
   SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:example.Example.Nested)
@@ -284,13 +432,13 @@ Example_Nested::Example_Nested(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
     const Example_Nested& from)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::MessageLite(arena, Example_Nested_class_data_.base()) {
+    : ::google::protobuf::Message(arena, Example_Nested_class_data_.base()) {
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::MessageLite(arena) {
+    : ::google::protobuf::Message(arena) {
 #endif  // PROTOBUF_CUSTOM_VTABLE
   Example_Nested* const _this = this;
   (void)_this;
-  _internal_metadata_.MergeFrom<std::string>(
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
   new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
 
@@ -311,7 +459,7 @@ Example_Nested::~Example_Nested() {
 }
 inline void Example_Nested::SharedDtor(MessageLite& self) {
   Example_Nested& this_ = static_cast<Example_Nested&>(self);
-  this_._internal_metadata_.Delete<std::string>();
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
   this_._impl_.name_.Destroy();
   this_._impl_.~Impl_();
@@ -327,32 +475,36 @@ constexpr auto Example_Nested::InternalNewImpl_() {
                                             alignof(Example_Nested));
 }
 constexpr auto Example_Nested::InternalGenerateClassData_() {
-  return ::google::protobuf::internal::ClassDataLite<23>{
-      {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
           &_Example_Nested_default_instance_._instance,
           &_table_.header,
           nullptr,  // OnDemandRegisterArenaDtor
           nullptr,  // IsInitialized
           &Example_Nested::MergeImpl,
-          ::google::protobuf::MessageLite::GetNewImpl<Example_Nested>(),
+          ::google::protobuf::Message::GetNewImpl<Example_Nested>(),
 #if defined(PROTOBUF_CUSTOM_VTABLE)
           &Example_Nested::SharedDtor,
-          ::google::protobuf::MessageLite::GetClearImpl<Example_Nested>(), &Example_Nested::ByteSizeLong,
-              &Example_Nested::_InternalSerialize,
+          static_cast<void (::google::protobuf::MessageLite::*)()>(&Example_Nested::ClearImpl),
+              ::google::protobuf::Message::ByteSizeLongImpl, ::google::protobuf::Message::_InternalSerializeImpl
+              ,
 #endif  // PROTOBUF_CUSTOM_VTABLE
           PROTOBUF_FIELD_OFFSET(Example_Nested, _impl_._cached_size_),
-          true,
+          false,
       },
-      "example.Example.Nested",
+      &Example_Nested::kDescriptorMethods,
+      &descriptor_table_example_2eproto,
+      nullptr,  // tracker
   };
 }
 
-PROTOBUF_CONSTINIT
-PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::google::protobuf::internal::ClassDataLite<23> Example_Nested_class_data_ =
-    Example_Nested::InternalGenerateClassData_();
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull Example_Nested_class_data_ =
+        Example_Nested::InternalGenerateClassData_();
 
 const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL Example_Nested::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&Example_Nested_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(Example_Nested_class_data_.tc_table);
   return Example_Nested_class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
@@ -370,7 +522,7 @@ Example_Nested::_table_ = {
     offsetof(decltype(_table_), field_names),  // no aux_entries
     Example_Nested_class_data_.base(),
     nullptr,  // post_loop_handler
-    ::_pbi::TcParser::GenericFallbackLite,  // fallback
+    ::_pbi::TcParser::GenericFallback,  // fallback
     #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
     ::_pbi::TcParser::GetTable<::example::Example_Nested>(),  // to_prefetch
     #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
@@ -392,125 +544,13 @@ Example_Nested::_table_ = {
     "name"
   }},
 };
-PROTOBUF_NOINLINE void Example_Nested::Clear() {
-// @@protoc_insertion_point(message_clear_start:example.Example.Nested)
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  ::uint32_t cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void) cached_has_bits;
-
-  cached_has_bits = _impl_._has_bits_[0];
-  if ((cached_has_bits & 0x00000001u) != 0) {
-    _impl_.name_.ClearNonDefaultToEmpty();
-  }
-  _impl_._has_bits_.Clear();
-  _internal_metadata_.Clear<std::string>();
-}
-
-#if defined(PROTOBUF_CUSTOM_VTABLE)
-::uint8_t* PROTOBUF_NONNULL Example_Nested::_InternalSerialize(
-    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
-    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
-  const Example_Nested& this_ = static_cast<const Example_Nested&>(base);
-#else   // PROTOBUF_CUSTOM_VTABLE
-::uint8_t* PROTOBUF_NONNULL Example_Nested::_InternalSerialize(
-    ::uint8_t* PROTOBUF_NONNULL target,
-    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
-  const Example_Nested& this_ = *this;
-#endif  // PROTOBUF_CUSTOM_VTABLE
-  // @@protoc_insertion_point(serialize_to_array_start:example.Example.Nested)
-  ::uint32_t cached_has_bits = 0;
-  (void)cached_has_bits;
-
-  // string name = 1;
-  if ((this_._impl_._has_bits_[0] & 0x00000001u) != 0) {
-    if (!this_._internal_name().empty()) {
-      const std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "example.Example.Nested.name");
-      target = stream->WriteStringMaybeAliased(1, _s, target);
-    }
-  }
-
-  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
-    target = stream->WriteRaw(
-        this_._internal_metadata_.unknown_fields<std::string>(::google::protobuf::internal::GetEmptyString).data(),
-        static_cast<int>(this_._internal_metadata_.unknown_fields<std::string>(::google::protobuf::internal::GetEmptyString).size()), target);
-  }
-  // @@protoc_insertion_point(serialize_to_array_end:example.Example.Nested)
-  return target;
-}
-
-#if defined(PROTOBUF_CUSTOM_VTABLE)
-::size_t Example_Nested::ByteSizeLong(const MessageLite& base) {
-  const Example_Nested& this_ = static_cast<const Example_Nested&>(base);
-#else   // PROTOBUF_CUSTOM_VTABLE
-::size_t Example_Nested::ByteSizeLong() const {
-  const Example_Nested& this_ = *this;
-#endif  // PROTOBUF_CUSTOM_VTABLE
-  // @@protoc_insertion_point(message_byte_size_start:example.Example.Nested)
-  ::size_t total_size = 0;
-
-  ::uint32_t cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void)cached_has_bits;
-
-   {
-    // string name = 1;
-    cached_has_bits = this_._impl_._has_bits_[0];
-    if ((cached_has_bits & 0x00000001u) != 0) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
-  }
-  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
-    total_size += this_._internal_metadata_.unknown_fields<std::string>(::google::protobuf::internal::GetEmptyString).size();
-  }
-  this_._impl_._cached_size_.Set(::_pbi::ToCachedSize(total_size));
-  return total_size;
-}
-
-void Example_Nested::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
-  auto* const _this = static_cast<Example_Nested*>(&to_msg);
-  auto& from = static_cast<const Example_Nested&>(from_msg);
-  // @@protoc_insertion_point(class_specific_merge_from_start:example.Example.Nested)
-  ABSL_DCHECK_NE(&from, _this);
-  ::uint32_t cached_has_bits = 0;
-  (void) cached_has_bits;
-
-  cached_has_bits = from._impl_._has_bits_[0];
-  if ((cached_has_bits & 0x00000001u) != 0) {
-    if (!from._internal_name().empty()) {
-      _this->_internal_set_name(from._internal_name());
-    } else {
-      if (_this->_impl_.name_.IsDefault()) {
-        _this->_internal_set_name("");
-      }
-    }
-  }
-  _this->_impl_._has_bits_[0] |= cached_has_bits;
-  _this->_internal_metadata_.MergeFrom<std::string>(from._internal_metadata_);
-}
-
-void Example_Nested::CopyFrom(const Example_Nested& from) {
-// @@protoc_insertion_point(class_specific_copy_from_start:example.Example.Nested)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
-}
-
-
 void Example_Nested::InternalSwap(Example_Nested* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using std::swap;
-  auto* arena = GetArena();
-  ABSL_DCHECK_EQ(arena, other->GetArena());
-  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
-  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
-}
+  GetReflection()->Swap(this, other);}
 
+::google::protobuf::Metadata Example_Nested::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
 // ===================================================================
 
 class Example::_Internal {
@@ -525,9 +565,9 @@ class Example::_Internal {
 
 Example::Example(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::MessageLite(arena, Example_class_data_.base()) {
+    : ::google::protobuf::Message(arena, Example_class_data_.base()) {
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::MessageLite(arena) {
+    : ::google::protobuf::Message(arena) {
 #endif  // PROTOBUF_CUSTOM_VTABLE
   SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:example.Example)
@@ -542,7 +582,6 @@ PROTOBUF_NDEBUG_INLINE Example::Impl_::Impl_(
         strings_{visibility, arena, from.strings_},
         bytess_{visibility, arena, from.bytess_},
         i64s_{visibility, arena, from.i64s_},
-        _i64s_cached_byte_size_{0},
         name_(arena, from.name_),
         bin_(arena, from.bin_),
         select_{},
@@ -552,18 +591,18 @@ Example::Example(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
     const Example& from)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::MessageLite(arena, Example_class_data_.base()) {
+    : ::google::protobuf::Message(arena, Example_class_data_.base()) {
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::MessageLite(arena) {
+    : ::google::protobuf::Message(arena) {
 #endif  // PROTOBUF_CUSTOM_VTABLE
   Example* const _this = this;
   (void)_this;
-  _internal_metadata_.MergeFrom<std::string>(
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
   new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
   ::uint32_t cached_has_bits = _impl_._has_bits_[0];
   _impl_.nested_ = ((cached_has_bits & 0x00000004u) != 0)
-                ? ::google::protobuf::MessageLite::CopyConstruct(arena, *from._impl_.nested_)
+                ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.nested_)
                 : nullptr;
   ::memcpy(reinterpret_cast<char *>(&_impl_) +
                offsetof(Impl_, i64_),
@@ -593,7 +632,6 @@ PROTOBUF_NDEBUG_INLINE Example::Impl_::Impl_(
         strings_{visibility, arena},
         bytess_{visibility, arena},
         i64s_{visibility, arena},
-        _i64s_cached_byte_size_{0},
         name_(arena),
         bin_(arena),
         select_{},
@@ -614,7 +652,7 @@ Example::~Example() {
 }
 inline void Example::SharedDtor(MessageLite& self) {
   Example& this_ = static_cast<Example&>(self);
-  this_._internal_metadata_.Delete<std::string>();
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
   this_._impl_.name_.Destroy();
   this_._impl_.bin_.Destroy();
@@ -655,19 +693,19 @@ constexpr auto Example::InternalNewImpl_() {
       PROTOBUF_FIELD_OFFSET(Example, _impl_.strings_) +
           decltype(Example::_impl_.strings_)::
               InternalGetArenaOffset(
-                  ::google::protobuf::MessageLite::internal_visibility()),
+                  ::google::protobuf::Message::internal_visibility()),
       PROTOBUF_FIELD_OFFSET(Example, _impl_.bytess_) +
           decltype(Example::_impl_.bytess_)::
               InternalGetArenaOffset(
-                  ::google::protobuf::MessageLite::internal_visibility()),
+                  ::google::protobuf::Message::internal_visibility()),
       PROTOBUF_FIELD_OFFSET(Example, _impl_.i64s_) +
           decltype(Example::_impl_.i64s_)::
               InternalGetArenaOffset(
-                  ::google::protobuf::MessageLite::internal_visibility()),
+                  ::google::protobuf::Message::internal_visibility()),
       PROTOBUF_FIELD_OFFSET(Example, _impl_.repeated_) +
           decltype(Example::_impl_.repeated_)::
               InternalGetArenaOffset(
-                  ::google::protobuf::MessageLite::internal_visibility()),
+                  ::google::protobuf::Message::internal_visibility()),
   });
   if (arena_bits.has_value()) {
     return ::google::protobuf::internal::MessageCreator::CopyInit(
@@ -679,32 +717,36 @@ constexpr auto Example::InternalNewImpl_() {
   }
 }
 constexpr auto Example::InternalGenerateClassData_() {
-  return ::google::protobuf::internal::ClassDataLite<16>{
-      {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
           &_Example_default_instance_._instance,
           &_table_.header,
           nullptr,  // OnDemandRegisterArenaDtor
           nullptr,  // IsInitialized
           &Example::MergeImpl,
-          ::google::protobuf::MessageLite::GetNewImpl<Example>(),
+          ::google::protobuf::Message::GetNewImpl<Example>(),
 #if defined(PROTOBUF_CUSTOM_VTABLE)
           &Example::SharedDtor,
-          ::google::protobuf::MessageLite::GetClearImpl<Example>(), &Example::ByteSizeLong,
-              &Example::_InternalSerialize,
+          static_cast<void (::google::protobuf::MessageLite::*)()>(&Example::ClearImpl),
+              ::google::protobuf::Message::ByteSizeLongImpl, ::google::protobuf::Message::_InternalSerializeImpl
+              ,
 #endif  // PROTOBUF_CUSTOM_VTABLE
           PROTOBUF_FIELD_OFFSET(Example, _impl_._cached_size_),
-          true,
+          false,
       },
-      "example.Example",
+      &Example::kDescriptorMethods,
+      &descriptor_table_example_2eproto,
+      nullptr,  // tracker
   };
 }
 
-PROTOBUF_CONSTINIT
-PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::google::protobuf::internal::ClassDataLite<16> Example_class_data_ =
-    Example::InternalGenerateClassData_();
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull Example_class_data_ =
+        Example::InternalGenerateClassData_();
 
 const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL Example::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&Example_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(Example_class_data_.tc_table);
   return Example_class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
@@ -722,7 +764,7 @@ Example::_table_ = {
     offsetof(decltype(_table_), aux_entries),
     Example_class_data_.base(),
     nullptr,  // post_loop_handler
-    ::_pbi::TcParser::GenericFallbackLite,  // fallback
+    ::_pbi::TcParser::GenericFallback,  // fallback
     #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
     ::_pbi::TcParser::GetTable<::example::Example>(),  // to_prefetch
     #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
@@ -876,597 +918,205 @@ Example::_table_ = {
     "strings"
   }},
 };
-PROTOBUF_NOINLINE void Example::Clear() {
-// @@protoc_insertion_point(message_clear_start:example.Example)
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  ::uint32_t cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void) cached_has_bits;
-
-  _impl_.repeated_.Clear();
-  _impl_.strings_.Clear();
-  _impl_.bytess_.Clear();
-  _impl_.i64s_.Clear();
-  cached_has_bits = _impl_._has_bits_[0];
-  if ((cached_has_bits & 0x00000007u) != 0) {
-    if ((cached_has_bits & 0x00000001u) != 0) {
-      _impl_.name_.ClearNonDefaultToEmpty();
-    }
-    if ((cached_has_bits & 0x00000002u) != 0) {
-      _impl_.bin_.ClearNonDefaultToEmpty();
-    }
-    if ((cached_has_bits & 0x00000004u) != 0) {
-      ABSL_DCHECK(_impl_.nested_ != nullptr);
-      _impl_.nested_->Clear();
-    }
-  }
-  if ((cached_has_bits & 0x000000f8u) != 0) {
-    ::memset(&_impl_.i64_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.fi64_) -
-        reinterpret_cast<char*>(&_impl_.i64_)) + sizeof(_impl_.fi64_));
-  }
-  if ((cached_has_bits & 0x00007f00u) != 0) {
-    ::memset(&_impl_.fi32_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.kind_) -
-        reinterpret_cast<char*>(&_impl_.fi32_)) + sizeof(_impl_.kind_));
-  }
-  clear_select();
-  _impl_._has_bits_.Clear();
-  _internal_metadata_.Clear<std::string>();
-}
-
-#if defined(PROTOBUF_CUSTOM_VTABLE)
-::uint8_t* PROTOBUF_NONNULL Example::_InternalSerialize(
-    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
-    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
-  const Example& this_ = static_cast<const Example&>(base);
-#else   // PROTOBUF_CUSTOM_VTABLE
-::uint8_t* PROTOBUF_NONNULL Example::_InternalSerialize(
-    ::uint8_t* PROTOBUF_NONNULL target,
-    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
-  const Example& this_ = *this;
-#endif  // PROTOBUF_CUSTOM_VTABLE
-  // @@protoc_insertion_point(serialize_to_array_start:example.Example)
-  ::uint32_t cached_has_bits = 0;
-  (void)cached_has_bits;
-
-  // string name = 1;
-  if ((this_._impl_._has_bits_[0] & 0x00000001u) != 0) {
-    if (!this_._internal_name().empty()) {
-      const std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "example.Example.name");
-      target = stream->WriteStringMaybeAliased(1, _s, target);
-    }
-  }
-
-  // int32 i32 = 2;
-  if ((this_._impl_._has_bits_[0] & 0x00000010u) != 0) {
-    if (this_._internal_i32() != 0) {
-      target =
-          ::google::protobuf::internal::WireFormatLite::WriteInt32ToArrayWithField<2>(
-              stream, this_._internal_i32(), target);
-    }
-  }
-
-  // int64 i64 = 3;
-  if ((this_._impl_._has_bits_[0] & 0x00000008u) != 0) {
-    if (this_._internal_i64() != 0) {
-      target =
-          ::google::protobuf::internal::WireFormatLite::WriteInt64ToArrayWithField<3>(
-              stream, this_._internal_i64(), target);
-    }
-  }
-
-  // uint32 ui32 = 4;
-  if ((this_._impl_._has_bits_[0] & 0x00000020u) != 0) {
-    if (this_._internal_ui32() != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
-          4, this_._internal_ui32(), target);
-    }
-  }
-
-  // uint64 ui64 = 5;
-  if ((this_._impl_._has_bits_[0] & 0x00000040u) != 0) {
-    if (this_._internal_ui64() != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
-          5, this_._internal_ui64(), target);
-    }
-  }
-
-  // fixed32 fi32 = 6;
-  if ((this_._impl_._has_bits_[0] & 0x00000100u) != 0) {
-    if (this_._internal_fi32() != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteFixed32ToArray(
-          6, this_._internal_fi32(), target);
-    }
-  }
-
-  // fixed64 fi64 = 7;
-  if ((this_._impl_._has_bits_[0] & 0x00000080u) != 0) {
-    if (this_._internal_fi64() != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteFixed64ToArray(
-          7, this_._internal_fi64(), target);
-    }
-  }
-
-  // sfixed32 sfi32 = 8;
-  if ((this_._impl_._has_bits_[0] & 0x00000200u) != 0) {
-    if (this_._internal_sfi32() != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteSFixed32ToArray(
-          8, this_._internal_sfi32(), target);
-    }
-  }
-
-  // sfixed64 sfi64 = 9;
-  if ((this_._impl_._has_bits_[0] & 0x00000400u) != 0) {
-    if (this_._internal_sfi64() != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteSFixed64ToArray(
-          9, this_._internal_sfi64(), target);
-    }
-  }
-
-  // float f32 = 10;
-  if ((this_._impl_._has_bits_[0] & 0x00001000u) != 0) {
-    if (::absl::bit_cast<::uint32_t>(this_._internal_f32()) != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteFloatToArray(
-          10, this_._internal_f32(), target);
-    }
-  }
-
-  // double f64 = 11;
-  if ((this_._impl_._has_bits_[0] & 0x00000800u) != 0) {
-    if (::absl::bit_cast<::uint64_t>(this_._internal_f64()) != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteDoubleToArray(
-          11, this_._internal_f64(), target);
-    }
-  }
-
-  // bool b = 12;
-  if ((this_._impl_._has_bits_[0] & 0x00002000u) != 0) {
-    if (this_._internal_b() != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteBoolToArray(
-          12, this_._internal_b(), target);
-    }
-  }
-
-  // bytes bin = 13;
-  if ((this_._impl_._has_bits_[0] & 0x00000002u) != 0) {
-    if (!this_._internal_bin().empty()) {
-      const std::string& _s = this_._internal_bin();
-      target = stream->WriteBytesMaybeAliased(13, _s, target);
-    }
-  }
-
-  cached_has_bits = this_._impl_._has_bits_[0];
-  // .example.Example.Nested nested = 14;
-  if ((cached_has_bits & 0x00000004u) != 0) {
-    target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
-        14, *this_._impl_.nested_, this_._impl_.nested_->GetCachedSize(), target,
-        stream);
-  }
-
-  switch (this_.select_case()) {
-    case kSX: {
-      const std::string& _s = this_._internal_sx();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "example.Example.sX");
-      target = stream->WriteStringMaybeAliased(15, _s, target);
-      break;
-    }
-    case kIX: {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteInt32ToArray(
-          16, this_._internal_i_x(), target);
-      break;
-    }
-    default:
-      break;
-  }
-  // .example.Kind kind = 17;
-  if ((cached_has_bits & 0x00004000u) != 0) {
-    if (this_._internal_kind() != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteEnumToArray(
-          17, this_._internal_kind(), target);
-    }
-  }
-
-  // repeated .example.Example.Nested repeated = 18;
-  for (unsigned i = 0, n = static_cast<unsigned>(
-                           this_._internal_repeated_size());
-       i < n; i++) {
-    const auto& repfield = this_._internal_repeated().Get(i);
-    target =
-        ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
-            18, repfield, repfield.GetCachedSize(),
-            target, stream);
-  }
-
-  // repeated string strings = 19;
-  for (int i = 0, n = this_._internal_strings_size(); i < n; ++i) {
-    const auto& s = this_._internal_strings().Get(i);
-    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-        s.data(), static_cast<int>(s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "example.Example.strings");
-    target = stream->WriteString(19, s, target);
-  }
-
-  // repeated bytes bytess = 20;
-  for (int i = 0, n = this_._internal_bytess_size(); i < n; ++i) {
-    const auto& s = this_._internal_bytess().Get(i);
-    target = stream->WriteBytes(20, s, target);
-  }
-
-  // repeated int64 i64s = 21;
-  {
-    int byte_size = this_._impl_._i64s_cached_byte_size_.Get();
-    if (byte_size > 0) {
-      target = stream->WriteInt64Packed(
-          21, this_._internal_i64s(), byte_size, target);
-    }
-  }
-
-  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
-    target = stream->WriteRaw(
-        this_._internal_metadata_.unknown_fields<std::string>(::google::protobuf::internal::GetEmptyString).data(),
-        static_cast<int>(this_._internal_metadata_.unknown_fields<std::string>(::google::protobuf::internal::GetEmptyString).size()), target);
-  }
-  // @@protoc_insertion_point(serialize_to_array_end:example.Example)
-  return target;
-}
-
-#if defined(PROTOBUF_CUSTOM_VTABLE)
-::size_t Example::ByteSizeLong(const MessageLite& base) {
-  const Example& this_ = static_cast<const Example&>(base);
-#else   // PROTOBUF_CUSTOM_VTABLE
-::size_t Example::ByteSizeLong() const {
-  const Example& this_ = *this;
-#endif  // PROTOBUF_CUSTOM_VTABLE
-  // @@protoc_insertion_point(message_byte_size_start:example.Example)
-  ::size_t total_size = 0;
-
-  ::uint32_t cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void)cached_has_bits;
-
-  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
-   {
-    // repeated .example.Example.Nested repeated = 18;
-    {
-      total_size += 2UL * this_._internal_repeated_size();
-      for (const auto& msg : this_._internal_repeated()) {
-        total_size += ::google::protobuf::internal::WireFormatLite::MessageSize(msg);
-      }
-    }
-    // repeated string strings = 19;
-    {
-      total_size +=
-          2 * ::google::protobuf::internal::FromIntSize(this_._internal_strings().size());
-      for (int i = 0, n = this_._internal_strings().size(); i < n; ++i) {
-        total_size += ::google::protobuf::internal::WireFormatLite::StringSize(
-            this_._internal_strings().Get(i));
-      }
-    }
-    // repeated bytes bytess = 20;
-    {
-      total_size +=
-          2 * ::google::protobuf::internal::FromIntSize(this_._internal_bytess().size());
-      for (int i = 0, n = this_._internal_bytess().size(); i < n; ++i) {
-        total_size += ::google::protobuf::internal::WireFormatLite::BytesSize(
-            this_._internal_bytess().Get(i));
-      }
-    }
-    // repeated int64 i64s = 21;
-    {
-      total_size +=
-          ::_pbi::WireFormatLite::Int64SizeWithPackedTagSize(
-              this_._internal_i64s(), 2,
-              this_._impl_._i64s_cached_byte_size_);
-    }
-  }
-  cached_has_bits = this_._impl_._has_bits_[0];
-  if ((cached_has_bits & 0x000000ffu) != 0) {
-    // string name = 1;
-    if ((cached_has_bits & 0x00000001u) != 0) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
-    // bytes bin = 13;
-    if ((cached_has_bits & 0x00000002u) != 0) {
-      if (!this_._internal_bin().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::BytesSize(
-                                        this_._internal_bin());
-      }
-    }
-    // .example.Example.Nested nested = 14;
-    if ((cached_has_bits & 0x00000004u) != 0) {
-      total_size += 1 +
-                    ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.nested_);
-    }
-    // int64 i64 = 3;
-    if ((cached_has_bits & 0x00000008u) != 0) {
-      if (this_._internal_i64() != 0) {
-        total_size += ::_pbi::WireFormatLite::Int64SizePlusOne(
-            this_._internal_i64());
-      }
-    }
-    // int32 i32 = 2;
-    if ((cached_has_bits & 0x00000010u) != 0) {
-      if (this_._internal_i32() != 0) {
-        total_size += ::_pbi::WireFormatLite::Int32SizePlusOne(
-            this_._internal_i32());
-      }
-    }
-    // uint32 ui32 = 4;
-    if ((cached_has_bits & 0x00000020u) != 0) {
-      if (this_._internal_ui32() != 0) {
-        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
-            this_._internal_ui32());
-      }
-    }
-    // uint64 ui64 = 5;
-    if ((cached_has_bits & 0x00000040u) != 0) {
-      if (this_._internal_ui64() != 0) {
-        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
-            this_._internal_ui64());
-      }
-    }
-    // fixed64 fi64 = 7;
-    if ((cached_has_bits & 0x00000080u) != 0) {
-      if (this_._internal_fi64() != 0) {
-        total_size += 9;
-      }
-    }
-  }
-  if ((cached_has_bits & 0x00007f00u) != 0) {
-    // fixed32 fi32 = 6;
-    if ((cached_has_bits & 0x00000100u) != 0) {
-      if (this_._internal_fi32() != 0) {
-        total_size += 5;
-      }
-    }
-    // sfixed32 sfi32 = 8;
-    if ((cached_has_bits & 0x00000200u) != 0) {
-      if (this_._internal_sfi32() != 0) {
-        total_size += 5;
-      }
-    }
-    // sfixed64 sfi64 = 9;
-    if ((cached_has_bits & 0x00000400u) != 0) {
-      if (this_._internal_sfi64() != 0) {
-        total_size += 9;
-      }
-    }
-    // double f64 = 11;
-    if ((cached_has_bits & 0x00000800u) != 0) {
-      if (::absl::bit_cast<::uint64_t>(this_._internal_f64()) != 0) {
-        total_size += 9;
-      }
-    }
-    // float f32 = 10;
-    if ((cached_has_bits & 0x00001000u) != 0) {
-      if (::absl::bit_cast<::uint32_t>(this_._internal_f32()) != 0) {
-        total_size += 5;
-      }
-    }
-    // bool b = 12;
-    if ((cached_has_bits & 0x00002000u) != 0) {
-      if (this_._internal_b() != 0) {
-        total_size += 2;
-      }
-    }
-    // .example.Kind kind = 17;
-    if ((cached_has_bits & 0x00004000u) != 0) {
-      if (this_._internal_kind() != 0) {
-        total_size += 2 +
-                      ::_pbi::WireFormatLite::EnumSize(this_._internal_kind());
-      }
-    }
-  }
-  switch (this_.select_case()) {
-    // string sX = 15;
-    case kSX: {
-      total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                      this_._internal_sx());
-      break;
-    }
-    // int32 i_x = 16;
-    case kIX: {
-      total_size += 2 + ::_pbi::WireFormatLite::Int32Size(
-                                      this_._internal_i_x());
-      break;
-    }
-    case SELECT_NOT_SET: {
-      break;
-    }
-  }
-  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
-    total_size += this_._internal_metadata_.unknown_fields<std::string>(::google::protobuf::internal::GetEmptyString).size();
-  }
-  this_._impl_._cached_size_.Set(::_pbi::ToCachedSize(total_size));
-  return total_size;
-}
-
-void Example::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
-  auto* const _this = static_cast<Example*>(&to_msg);
-  auto& from = static_cast<const Example&>(from_msg);
-  ::google::protobuf::Arena* arena = _this->GetArena();
-  // @@protoc_insertion_point(class_specific_merge_from_start:example.Example)
-  ABSL_DCHECK_NE(&from, _this);
-  ::uint32_t cached_has_bits = 0;
-  (void) cached_has_bits;
-
-  _this->_internal_mutable_repeated()->MergeFrom(
-      from._internal_repeated());
-  _this->_internal_mutable_strings()->MergeFrom(from._internal_strings());
-  _this->_internal_mutable_bytess()->MergeFrom(from._internal_bytess());
-  _this->_internal_mutable_i64s()->MergeFrom(from._internal_i64s());
-  cached_has_bits = from._impl_._has_bits_[0];
-  if ((cached_has_bits & 0x000000ffu) != 0) {
-    if ((cached_has_bits & 0x00000001u) != 0) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if ((cached_has_bits & 0x00000002u) != 0) {
-      if (!from._internal_bin().empty()) {
-        _this->_internal_set_bin(from._internal_bin());
-      } else {
-        if (_this->_impl_.bin_.IsDefault()) {
-          _this->_internal_set_bin("");
-        }
-      }
-    }
-    if ((cached_has_bits & 0x00000004u) != 0) {
-      ABSL_DCHECK(from._impl_.nested_ != nullptr);
-      if (_this->_impl_.nested_ == nullptr) {
-        _this->_impl_.nested_ = ::google::protobuf::MessageLite::CopyConstruct(arena, *from._impl_.nested_);
-      } else {
-        _this->_impl_.nested_->MergeFrom(*from._impl_.nested_);
-      }
-    }
-    if ((cached_has_bits & 0x00000008u) != 0) {
-      if (from._internal_i64() != 0) {
-        _this->_impl_.i64_ = from._impl_.i64_;
-      }
-    }
-    if ((cached_has_bits & 0x00000010u) != 0) {
-      if (from._internal_i32() != 0) {
-        _this->_impl_.i32_ = from._impl_.i32_;
-      }
-    }
-    if ((cached_has_bits & 0x00000020u) != 0) {
-      if (from._internal_ui32() != 0) {
-        _this->_impl_.ui32_ = from._impl_.ui32_;
-      }
-    }
-    if ((cached_has_bits & 0x00000040u) != 0) {
-      if (from._internal_ui64() != 0) {
-        _this->_impl_.ui64_ = from._impl_.ui64_;
-      }
-    }
-    if ((cached_has_bits & 0x00000080u) != 0) {
-      if (from._internal_fi64() != 0) {
-        _this->_impl_.fi64_ = from._impl_.fi64_;
-      }
-    }
-  }
-  if ((cached_has_bits & 0x00007f00u) != 0) {
-    if ((cached_has_bits & 0x00000100u) != 0) {
-      if (from._internal_fi32() != 0) {
-        _this->_impl_.fi32_ = from._impl_.fi32_;
-      }
-    }
-    if ((cached_has_bits & 0x00000200u) != 0) {
-      if (from._internal_sfi32() != 0) {
-        _this->_impl_.sfi32_ = from._impl_.sfi32_;
-      }
-    }
-    if ((cached_has_bits & 0x00000400u) != 0) {
-      if (from._internal_sfi64() != 0) {
-        _this->_impl_.sfi64_ = from._impl_.sfi64_;
-      }
-    }
-    if ((cached_has_bits & 0x00000800u) != 0) {
-      if (::absl::bit_cast<::uint64_t>(from._internal_f64()) != 0) {
-        _this->_impl_.f64_ = from._impl_.f64_;
-      }
-    }
-    if ((cached_has_bits & 0x00001000u) != 0) {
-      if (::absl::bit_cast<::uint32_t>(from._internal_f32()) != 0) {
-        _this->_impl_.f32_ = from._impl_.f32_;
-      }
-    }
-    if ((cached_has_bits & 0x00002000u) != 0) {
-      if (from._internal_b() != 0) {
-        _this->_impl_.b_ = from._impl_.b_;
-      }
-    }
-    if ((cached_has_bits & 0x00004000u) != 0) {
-      if (from._internal_kind() != 0) {
-        _this->_impl_.kind_ = from._impl_.kind_;
-      }
-    }
-  }
-  _this->_impl_._has_bits_[0] |= cached_has_bits;
-  if (const uint32_t oneof_from_case = from._impl_._oneof_case_[0]) {
-    const uint32_t oneof_to_case = _this->_impl_._oneof_case_[0];
-    const bool oneof_needs_init = oneof_to_case != oneof_from_case;
-    if (oneof_needs_init) {
-      if (oneof_to_case != 0) {
-        _this->clear_select();
-      }
-      _this->_impl_._oneof_case_[0] = oneof_from_case;
-    }
-
-    switch (oneof_from_case) {
-      case kSX: {
-        if (oneof_needs_init) {
-          _this->_impl_.select_.sx_.InitDefault();
-        }
-        _this->_impl_.select_.sx_.Set(from._internal_sx(), arena);
-        break;
-      }
-      case kIX: {
-        _this->_impl_.select_.i_x_ = from._impl_.select_.i_x_;
-        break;
-      }
-      case SELECT_NOT_SET:
-        break;
-    }
-  }
-  _this->_internal_metadata_.MergeFrom<std::string>(from._internal_metadata_);
-}
-
-void Example::CopyFrom(const Example& from) {
-// @@protoc_insertion_point(class_specific_copy_from_start:example.Example)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
-}
-
-
 void Example::InternalSwap(Example* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using std::swap;
-  auto* arena = GetArena();
-  ABSL_DCHECK_EQ(arena, other->GetArena());
-  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
-  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  _impl_.repeated_.InternalSwap(&other->_impl_.repeated_);
-  _impl_.strings_.InternalSwap(&other->_impl_.strings_);
-  _impl_.bytess_.InternalSwap(&other->_impl_.bytess_);
-  _impl_.i64s_.InternalSwap(&other->_impl_.i64s_);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.bin_, &other->_impl_.bin_, arena);
-  ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(Example, _impl_.kind_)
-      + sizeof(Example::_impl_.kind_)
-      - PROTOBUF_FIELD_OFFSET(Example, _impl_.nested_)>(
-          reinterpret_cast<char*>(&_impl_.nested_),
-          reinterpret_cast<char*>(&other->_impl_.nested_));
-  swap(_impl_.select_, other->_impl_.select_);
-  swap(_impl_._oneof_case_[0], other->_impl_._oneof_case_[0]);
+  GetReflection()->Swap(this, other);}
+
+::google::protobuf::Metadata Example::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+Person_AttributesEntry_DoNotUse::Person_AttributesEntry_DoNotUse()
+    : SuperType(Person_AttributesEntry_DoNotUse_class_data_.base()) {}
+Person_AttributesEntry_DoNotUse::Person_AttributesEntry_DoNotUse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+    : SuperType(arena, Person_AttributesEntry_DoNotUse_class_data_.base()) {}
+#else   // PROTOBUF_CUSTOM_VTABLE
+Person_AttributesEntry_DoNotUse::Person_AttributesEntry_DoNotUse() : SuperType() {}
+Person_AttributesEntry_DoNotUse::Person_AttributesEntry_DoNotUse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena) : SuperType(arena) {}
+#endif  // PROTOBUF_CUSTOM_VTABLE
+inline void* PROTOBUF_NONNULL Person_AttributesEntry_DoNotUse::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) Person_AttributesEntry_DoNotUse(arena);
+}
+constexpr auto Person_AttributesEntry_DoNotUse::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(Person_AttributesEntry_DoNotUse),
+                                            alignof(Person_AttributesEntry_DoNotUse));
+}
+constexpr auto Person_AttributesEntry_DoNotUse::InternalGenerateClassData_() {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
+          &_Person_AttributesEntry_DoNotUse_default_instance_._instance,
+          &_table_.header,
+          nullptr,  // OnDemandRegisterArenaDtor
+          nullptr,  // IsInitialized
+          &Person_AttributesEntry_DoNotUse::MergeImpl,
+          ::google::protobuf::Message::GetNewImpl<Person_AttributesEntry_DoNotUse>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &Person_AttributesEntry_DoNotUse::SharedDtor,
+          static_cast<void (::google::protobuf::MessageLite::*)()>(&Person_AttributesEntry_DoNotUse::ClearImpl),
+              ::google::protobuf::Message::ByteSizeLongImpl, ::google::protobuf::Message::_InternalSerializeImpl
+              ,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(Person_AttributesEntry_DoNotUse, _impl_._cached_size_),
+          false,
+      },
+      &Person_AttributesEntry_DoNotUse::kDescriptorMethods,
+      &descriptor_table_example_2eproto,
+      nullptr,  // tracker
+  };
 }
 
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull Person_AttributesEntry_DoNotUse_class_data_ =
+        Person_AttributesEntry_DoNotUse::InternalGenerateClassData_();
+
+const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL Person_AttributesEntry_DoNotUse::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&Person_AttributesEntry_DoNotUse_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(Person_AttributesEntry_DoNotUse_class_data_.tc_table);
+  return Person_AttributesEntry_DoNotUse_class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<1, 2, 0, 47, 2>
+Person_AttributesEntry_DoNotUse::_table_ = {
+  {
+    PROTOBUF_FIELD_OFFSET(Person_AttributesEntry_DoNotUse, _impl_._has_bits_),
+    0, // no _extensions_
+    2, 8,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967292,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    2,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    Person_AttributesEntry_DoNotUse_class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::DiscardEverythingFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::example::Person_AttributesEntry_DoNotUse>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // string value = 2;
+    {::_pbi::TcParser::FastUS1,
+     {18, 1, 0, PROTOBUF_FIELD_OFFSET(Person_AttributesEntry_DoNotUse, _impl_.value_)}},
+    // string key = 1;
+    {::_pbi::TcParser::FastUS1,
+     {10, 0, 0, PROTOBUF_FIELD_OFFSET(Person_AttributesEntry_DoNotUse, _impl_.key_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // string key = 1;
+    {PROTOBUF_FIELD_OFFSET(Person_AttributesEntry_DoNotUse, _impl_.key_), _Internal::kHasBitsOffset + 0, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // string value = 2;
+    {PROTOBUF_FIELD_OFFSET(Person_AttributesEntry_DoNotUse, _impl_.value_), _Internal::kHasBitsOffset + 1, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+  }},
+  // no aux_entries
+  {{
+    "\36\3\5\0\0\0\0\0"
+    "example.Person.AttributesEntry"
+    "key"
+    "value"
+  }},
+};
 // ===================================================================
 
-// ===================================================================
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+Person_AddressesEntry_DoNotUse::Person_AddressesEntry_DoNotUse()
+    : SuperType(Person_AddressesEntry_DoNotUse_class_data_.base()) {}
+Person_AddressesEntry_DoNotUse::Person_AddressesEntry_DoNotUse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+    : SuperType(arena, Person_AddressesEntry_DoNotUse_class_data_.base()) {}
+#else   // PROTOBUF_CUSTOM_VTABLE
+Person_AddressesEntry_DoNotUse::Person_AddressesEntry_DoNotUse() : SuperType() {}
+Person_AddressesEntry_DoNotUse::Person_AddressesEntry_DoNotUse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena) : SuperType(arena) {}
+#endif  // PROTOBUF_CUSTOM_VTABLE
+inline void* PROTOBUF_NONNULL Person_AddressesEntry_DoNotUse::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) Person_AddressesEntry_DoNotUse(arena);
+}
+constexpr auto Person_AddressesEntry_DoNotUse::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(Person_AddressesEntry_DoNotUse),
+                                            alignof(Person_AddressesEntry_DoNotUse));
+}
+constexpr auto Person_AddressesEntry_DoNotUse::InternalGenerateClassData_() {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
+          &_Person_AddressesEntry_DoNotUse_default_instance_._instance,
+          &_table_.header,
+          nullptr,  // OnDemandRegisterArenaDtor
+          nullptr,  // IsInitialized
+          &Person_AddressesEntry_DoNotUse::MergeImpl,
+          ::google::protobuf::Message::GetNewImpl<Person_AddressesEntry_DoNotUse>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &Person_AddressesEntry_DoNotUse::SharedDtor,
+          static_cast<void (::google::protobuf::MessageLite::*)()>(&Person_AddressesEntry_DoNotUse::ClearImpl),
+              ::google::protobuf::Message::ByteSizeLongImpl, ::google::protobuf::Message::_InternalSerializeImpl
+              ,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(Person_AddressesEntry_DoNotUse, _impl_._cached_size_),
+          false,
+      },
+      &Person_AddressesEntry_DoNotUse::kDescriptorMethods,
+      &descriptor_table_example_2eproto,
+      nullptr,  // tracker
+  };
+}
 
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull Person_AddressesEntry_DoNotUse_class_data_ =
+        Person_AddressesEntry_DoNotUse::InternalGenerateClassData_();
+
+const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL Person_AddressesEntry_DoNotUse::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&Person_AddressesEntry_DoNotUse_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(Person_AddressesEntry_DoNotUse_class_data_.tc_table);
+  return Person_AddressesEntry_DoNotUse_class_data_.base();
+}
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<1, 2, 1, 0, 2>
+Person_AddressesEntry_DoNotUse::_table_ = {
+  {
+    PROTOBUF_FIELD_OFFSET(Person_AddressesEntry_DoNotUse, _impl_._has_bits_),
+    0, // no _extensions_
+    2, 8,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967292,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    2,  // num_field_entries
+    1,  // num_aux_entries
+    offsetof(decltype(_table_), aux_entries),
+    Person_AddressesEntry_DoNotUse_class_data_.base(),
+    nullptr,  // post_loop_handler
+    ::_pbi::TcParser::DiscardEverythingFallback,  // fallback
+    #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+    ::_pbi::TcParser::GetTable<::example::Person_AddressesEntry_DoNotUse>(),  // to_prefetch
+    #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+  }, {{
+    // .example.Address value = 2;
+    {::_pbi::TcParser::FastMtS1,
+     {18, 0, 0, PROTOBUF_FIELD_OFFSET(Person_AddressesEntry_DoNotUse, _impl_.value_)}},
+    // int32 key = 1;
+    {::_pbi::TcParser::FastV32S1,
+     {8, 1, 0, PROTOBUF_FIELD_OFFSET(Person_AddressesEntry_DoNotUse, _impl_.key_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // int32 key = 1;
+    {PROTOBUF_FIELD_OFFSET(Person_AddressesEntry_DoNotUse, _impl_.key_), _Internal::kHasBitsOffset + 1, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kInt32)},
+    // .example.Address value = 2;
+    {PROTOBUF_FIELD_OFFSET(Person_AddressesEntry_DoNotUse, _impl_.value_), _Internal::kHasBitsOffset + 0, 0,
+    (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+  }},
+  {{
+      {::_pbi::TcParser::GetTable<::example::Address>()},
+  }},
+  {{
+  }},
+};
 // ===================================================================
 
 class Person::_Internal {
@@ -1479,9 +1129,9 @@ class Person::_Internal {
 
 Person::Person(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::MessageLite(arena, Person_class_data_.base()) {
+    : ::google::protobuf::Message(arena, Person_class_data_.base()) {
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::MessageLite(arena) {
+    : ::google::protobuf::Message(arena) {
 #endif  // PROTOBUF_CUSTOM_VTABLE
   SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:example.Person)
@@ -1501,13 +1151,13 @@ Person::Person(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
     const Person& from)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::MessageLite(arena, Person_class_data_.base()) {
+    : ::google::protobuf::Message(arena, Person_class_data_.base()) {
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::MessageLite(arena) {
+    : ::google::protobuf::Message(arena) {
 #endif  // PROTOBUF_CUSTOM_VTABLE
   Person* const _this = this;
   (void)_this;
-  _internal_metadata_.MergeFrom<std::string>(
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
   new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
   _impl_.age_ = from._impl_.age_;
@@ -1533,7 +1183,7 @@ Person::~Person() {
 }
 inline void Person::SharedDtor(MessageLite& self) {
   Person& this_ = static_cast<Person&>(self);
-  this_._internal_metadata_.Delete<std::string>();
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
   this_._impl_.name_.Destroy();
   this_._impl_.~Impl_();
@@ -1549,15 +1199,23 @@ constexpr auto Person::InternalNewImpl_() {
       PROTOBUF_FIELD_OFFSET(Person, _impl_.attributes_) +
           decltype(Person::_impl_.attributes_)::
               InternalGetArenaOffset(
-                  ::google::protobuf::MessageLite::internal_visibility()),
+                  ::google::protobuf::Message::internal_visibility()),
+      PROTOBUF_FIELD_OFFSET(Person, _impl_.attributes_) +
+          decltype(Person::_impl_.attributes_)::
+              InternalGetArenaOffsetAlt(
+                  ::google::protobuf::Message::internal_visibility()),
       PROTOBUF_FIELD_OFFSET(Person, _impl_.addresses_) +
           decltype(Person::_impl_.addresses_)::
               InternalGetArenaOffset(
-                  ::google::protobuf::MessageLite::internal_visibility()),
+                  ::google::protobuf::Message::internal_visibility()),
+      PROTOBUF_FIELD_OFFSET(Person, _impl_.addresses_) +
+          decltype(Person::_impl_.addresses_)::
+              InternalGetArenaOffsetAlt(
+                  ::google::protobuf::Message::internal_visibility()),
       PROTOBUF_FIELD_OFFSET(Person, _impl_.emails_) +
           decltype(Person::_impl_.emails_)::
               InternalGetArenaOffset(
-                  ::google::protobuf::MessageLite::internal_visibility()),
+                  ::google::protobuf::Message::internal_visibility()),
   });
   if (arena_bits.has_value()) {
     return ::google::protobuf::internal::MessageCreator::CopyInit(
@@ -1569,32 +1227,36 @@ constexpr auto Person::InternalNewImpl_() {
   }
 }
 constexpr auto Person::InternalGenerateClassData_() {
-  return ::google::protobuf::internal::ClassDataLite<15>{
-      {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
           &_Person_default_instance_._instance,
           &_table_.header,
           nullptr,  // OnDemandRegisterArenaDtor
           nullptr,  // IsInitialized
           &Person::MergeImpl,
-          ::google::protobuf::MessageLite::GetNewImpl<Person>(),
+          ::google::protobuf::Message::GetNewImpl<Person>(),
 #if defined(PROTOBUF_CUSTOM_VTABLE)
           &Person::SharedDtor,
-          ::google::protobuf::MessageLite::GetClearImpl<Person>(), &Person::ByteSizeLong,
-              &Person::_InternalSerialize,
+          static_cast<void (::google::protobuf::MessageLite::*)()>(&Person::ClearImpl),
+              ::google::protobuf::Message::ByteSizeLongImpl, ::google::protobuf::Message::_InternalSerializeImpl
+              ,
 #endif  // PROTOBUF_CUSTOM_VTABLE
           PROTOBUF_FIELD_OFFSET(Person, _impl_._cached_size_),
-          true,
+          false,
       },
-      "example.Person",
+      &Person::kDescriptorMethods,
+      &descriptor_table_example_2eproto,
+      nullptr,  // tracker
   };
 }
 
-PROTOBUF_CONSTINIT
-PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::google::protobuf::internal::ClassDataLite<15> Person_class_data_ =
-    Person::InternalGenerateClassData_();
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull Person_class_data_ =
+        Person::InternalGenerateClassData_();
 
 const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL Person::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&Person_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(Person_class_data_.tc_table);
   return Person_class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
@@ -1612,7 +1274,7 @@ Person::_table_ = {
     offsetof(decltype(_table_), aux_entries),
     Person_class_data_.base(),
     nullptr,  // post_loop_handler
-    ::_pbi::TcParser::GenericFallbackLite,  // fallback
+    ::_pbi::TcParser::GenericFallback,  // fallback
     #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
     ::_pbi::TcParser::GetTable<::example::Person>(),  // to_prefetch
     #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
@@ -1653,10 +1315,10 @@ Person::_table_ = {
   {{
       {::_pbi::TcParser::GetMapAuxInfo(1, 0, 0,
                                        9, 9,
-                                       1)},
+                                       0)},
       {::_pbi::TcParser::GetMapAuxInfo(0, 0, 0,
                                        5, 11,
-                                       1)},
+                                       0)},
       {::_pbi::TcParser::GetTable<::example::Address>()},
   }},
   {{
@@ -1667,253 +1329,13 @@ Person::_table_ = {
     "emails"
   }},
 };
-PROTOBUF_NOINLINE void Person::Clear() {
-// @@protoc_insertion_point(message_clear_start:example.Person)
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  ::uint32_t cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void) cached_has_bits;
-
-  _impl_.attributes_.Clear();
-  _impl_.addresses_.Clear();
-  _impl_.emails_.Clear();
-  cached_has_bits = _impl_._has_bits_[0];
-  if ((cached_has_bits & 0x00000001u) != 0) {
-    _impl_.name_.ClearNonDefaultToEmpty();
-  }
-  _impl_.age_ = 0;
-  _impl_._has_bits_.Clear();
-  _internal_metadata_.Clear<std::string>();
-}
-
-#if defined(PROTOBUF_CUSTOM_VTABLE)
-::uint8_t* PROTOBUF_NONNULL Person::_InternalSerialize(
-    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
-    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
-  const Person& this_ = static_cast<const Person&>(base);
-#else   // PROTOBUF_CUSTOM_VTABLE
-::uint8_t* PROTOBUF_NONNULL Person::_InternalSerialize(
-    ::uint8_t* PROTOBUF_NONNULL target,
-    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
-  const Person& this_ = *this;
-#endif  // PROTOBUF_CUSTOM_VTABLE
-  // @@protoc_insertion_point(serialize_to_array_start:example.Person)
-  ::uint32_t cached_has_bits = 0;
-  (void)cached_has_bits;
-
-  // string name = 1;
-  if ((this_._impl_._has_bits_[0] & 0x00000001u) != 0) {
-    if (!this_._internal_name().empty()) {
-      const std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "example.Person.name");
-      target = stream->WriteStringMaybeAliased(1, _s, target);
-    }
-  }
-
-  // int32 age = 2;
-  if ((this_._impl_._has_bits_[0] & 0x00000002u) != 0) {
-    if (this_._internal_age() != 0) {
-      target =
-          ::google::protobuf::internal::WireFormatLite::WriteInt32ToArrayWithField<2>(
-              stream, this_._internal_age(), target);
-    }
-  }
-
-  // map<string, string> attributes = 3;
-  if (!this_._internal_attributes().empty()) {
-    using MapType = ::google::protobuf::Map<std::string, std::string>;
-    using WireHelper = _pbi::MapEntryFuncs<std::string, std::string,
-                                   _pbi::WireFormatLite::TYPE_STRING,
-                                   _pbi::WireFormatLite::TYPE_STRING>;
-    const auto& field = this_._internal_attributes();
-
-    if (stream->IsSerializationDeterministic() && field.size() > 1) {
-      for (const auto& entry : ::google::protobuf::internal::MapSorterPtr<MapType>(field)) {
-        target = WireHelper::InternalSerialize(
-            3, entry.first, entry.second, target, stream);
-        ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-            entry.first.data(), static_cast<int>(entry.first.length()),
- ::google::protobuf::internal::WireFormatLite::SERIALIZE, "example.Person.attributes");
-        ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-            entry.second.data(), static_cast<int>(entry.second.length()),
- ::google::protobuf::internal::WireFormatLite::SERIALIZE, "example.Person.attributes");
-      }
-    } else {
-      for (const auto& entry : field) {
-        target = WireHelper::InternalSerialize(
-            3, entry.first, entry.second, target, stream);
-        ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-            entry.first.data(), static_cast<int>(entry.first.length()),
- ::google::protobuf::internal::WireFormatLite::SERIALIZE, "example.Person.attributes");
-        ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-            entry.second.data(), static_cast<int>(entry.second.length()),
- ::google::protobuf::internal::WireFormatLite::SERIALIZE, "example.Person.attributes");
-      }
-    }
-  }
-
-  // map<int32, .example.Address> addresses = 4;
-  if (!this_._internal_addresses().empty()) {
-    using MapType = ::google::protobuf::Map<::int32_t, ::example::Address>;
-    using WireHelper = _pbi::MapEntryFuncs<::int32_t, ::example::Address,
-                                   _pbi::WireFormatLite::TYPE_INT32,
-                                   _pbi::WireFormatLite::TYPE_MESSAGE>;
-    const auto& field = this_._internal_addresses();
-
-    if (stream->IsSerializationDeterministic() && field.size() > 1) {
-      for (const auto& entry : ::google::protobuf::internal::MapSorterFlat<MapType>(field)) {
-        target = WireHelper::InternalSerialize(
-            4, entry.first, entry.second, target, stream);
-      }
-    } else {
-      for (const auto& entry : field) {
-        target = WireHelper::InternalSerialize(
-            4, entry.first, entry.second, target, stream);
-      }
-    }
-  }
-
-  // repeated string emails = 5;
-  for (int i = 0, n = this_._internal_emails_size(); i < n; ++i) {
-    const auto& s = this_._internal_emails().Get(i);
-    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-        s.data(), static_cast<int>(s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "example.Person.emails");
-    target = stream->WriteString(5, s, target);
-  }
-
-  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
-    target = stream->WriteRaw(
-        this_._internal_metadata_.unknown_fields<std::string>(::google::protobuf::internal::GetEmptyString).data(),
-        static_cast<int>(this_._internal_metadata_.unknown_fields<std::string>(::google::protobuf::internal::GetEmptyString).size()), target);
-  }
-  // @@protoc_insertion_point(serialize_to_array_end:example.Person)
-  return target;
-}
-
-#if defined(PROTOBUF_CUSTOM_VTABLE)
-::size_t Person::ByteSizeLong(const MessageLite& base) {
-  const Person& this_ = static_cast<const Person&>(base);
-#else   // PROTOBUF_CUSTOM_VTABLE
-::size_t Person::ByteSizeLong() const {
-  const Person& this_ = *this;
-#endif  // PROTOBUF_CUSTOM_VTABLE
-  // @@protoc_insertion_point(message_byte_size_start:example.Person)
-  ::size_t total_size = 0;
-
-  ::uint32_t cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void)cached_has_bits;
-
-  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
-   {
-    // map<string, string> attributes = 3;
-    {
-      total_size +=
-          1 * ::google::protobuf::internal::FromIntSize(this_._internal_attributes_size());
-      for (const auto& entry : this_._internal_attributes()) {
-        total_size += _pbi::MapEntryFuncs<std::string, std::string,
-                                       _pbi::WireFormatLite::TYPE_STRING,
-                                       _pbi::WireFormatLite::TYPE_STRING>::ByteSizeLong(entry.first, entry.second);
-      }
-    }
-    // map<int32, .example.Address> addresses = 4;
-    {
-      total_size +=
-          1 * ::google::protobuf::internal::FromIntSize(this_._internal_addresses_size());
-      for (const auto& entry : this_._internal_addresses()) {
-        total_size += _pbi::MapEntryFuncs<::int32_t, ::example::Address,
-                                       _pbi::WireFormatLite::TYPE_INT32,
-                                       _pbi::WireFormatLite::TYPE_MESSAGE>::ByteSizeLong(entry.first, entry.second);
-      }
-    }
-    // repeated string emails = 5;
-    {
-      total_size +=
-          1 * ::google::protobuf::internal::FromIntSize(this_._internal_emails().size());
-      for (int i = 0, n = this_._internal_emails().size(); i < n; ++i) {
-        total_size += ::google::protobuf::internal::WireFormatLite::StringSize(
-            this_._internal_emails().Get(i));
-      }
-    }
-  }
-  cached_has_bits = this_._impl_._has_bits_[0];
-  if ((cached_has_bits & 0x00000003u) != 0) {
-    // string name = 1;
-    if ((cached_has_bits & 0x00000001u) != 0) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
-    // int32 age = 2;
-    if ((cached_has_bits & 0x00000002u) != 0) {
-      if (this_._internal_age() != 0) {
-        total_size += ::_pbi::WireFormatLite::Int32SizePlusOne(
-            this_._internal_age());
-      }
-    }
-  }
-  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
-    total_size += this_._internal_metadata_.unknown_fields<std::string>(::google::protobuf::internal::GetEmptyString).size();
-  }
-  this_._impl_._cached_size_.Set(::_pbi::ToCachedSize(total_size));
-  return total_size;
-}
-
-void Person::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
-  auto* const _this = static_cast<Person*>(&to_msg);
-  auto& from = static_cast<const Person&>(from_msg);
-  // @@protoc_insertion_point(class_specific_merge_from_start:example.Person)
-  ABSL_DCHECK_NE(&from, _this);
-  ::uint32_t cached_has_bits = 0;
-  (void) cached_has_bits;
-
-  _this->_impl_.attributes_.MergeFrom(from._impl_.attributes_);
-  _this->_impl_.addresses_.MergeFrom(from._impl_.addresses_);
-  _this->_internal_mutable_emails()->MergeFrom(from._internal_emails());
-  cached_has_bits = from._impl_._has_bits_[0];
-  if ((cached_has_bits & 0x00000003u) != 0) {
-    if ((cached_has_bits & 0x00000001u) != 0) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if ((cached_has_bits & 0x00000002u) != 0) {
-      if (from._internal_age() != 0) {
-        _this->_impl_.age_ = from._impl_.age_;
-      }
-    }
-  }
-  _this->_impl_._has_bits_[0] |= cached_has_bits;
-  _this->_internal_metadata_.MergeFrom<std::string>(from._internal_metadata_);
-}
-
-void Person::CopyFrom(const Person& from) {
-// @@protoc_insertion_point(class_specific_copy_from_start:example.Person)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
-}
-
-
 void Person::InternalSwap(Person* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using std::swap;
-  auto* arena = GetArena();
-  ABSL_DCHECK_EQ(arena, other->GetArena());
-  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
-  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  _impl_.attributes_.InternalSwap(&other->_impl_.attributes_);
-  _impl_.addresses_.InternalSwap(&other->_impl_.addresses_);
-  _impl_.emails_.InternalSwap(&other->_impl_.emails_);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
-  swap(_impl_.age_, other->_impl_.age_);
-}
+  GetReflection()->Swap(this, other);}
 
+::google::protobuf::Metadata Person::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
 // ===================================================================
 
 class Address::_Internal {
@@ -1926,9 +1348,9 @@ class Address::_Internal {
 
 Address::Address(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::MessageLite(arena, Address_class_data_.base()) {
+    : ::google::protobuf::Message(arena, Address_class_data_.base()) {
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::MessageLite(arena) {
+    : ::google::protobuf::Message(arena) {
 #endif  // PROTOBUF_CUSTOM_VTABLE
   SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:example.Address)
@@ -1947,13 +1369,13 @@ Address::Address(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
     const Address& from)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::MessageLite(arena, Address_class_data_.base()) {
+    : ::google::protobuf::Message(arena, Address_class_data_.base()) {
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::MessageLite(arena) {
+    : ::google::protobuf::Message(arena) {
 #endif  // PROTOBUF_CUSTOM_VTABLE
   Address* const _this = this;
   (void)_this;
-  _internal_metadata_.MergeFrom<std::string>(
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
   new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
 
@@ -1976,7 +1398,7 @@ Address::~Address() {
 }
 inline void Address::SharedDtor(MessageLite& self) {
   Address& this_ = static_cast<Address&>(self);
-  this_._internal_metadata_.Delete<std::string>();
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
   this_._impl_.street_.Destroy();
   this_._impl_.city_.Destroy();
@@ -1994,32 +1416,36 @@ constexpr auto Address::InternalNewImpl_() {
                                             alignof(Address));
 }
 constexpr auto Address::InternalGenerateClassData_() {
-  return ::google::protobuf::internal::ClassDataLite<16>{
-      {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
           &_Address_default_instance_._instance,
           &_table_.header,
           nullptr,  // OnDemandRegisterArenaDtor
           nullptr,  // IsInitialized
           &Address::MergeImpl,
-          ::google::protobuf::MessageLite::GetNewImpl<Address>(),
+          ::google::protobuf::Message::GetNewImpl<Address>(),
 #if defined(PROTOBUF_CUSTOM_VTABLE)
           &Address::SharedDtor,
-          ::google::protobuf::MessageLite::GetClearImpl<Address>(), &Address::ByteSizeLong,
-              &Address::_InternalSerialize,
+          static_cast<void (::google::protobuf::MessageLite::*)()>(&Address::ClearImpl),
+              ::google::protobuf::Message::ByteSizeLongImpl, ::google::protobuf::Message::_InternalSerializeImpl
+              ,
 #endif  // PROTOBUF_CUSTOM_VTABLE
           PROTOBUF_FIELD_OFFSET(Address, _impl_._cached_size_),
-          true,
+          false,
       },
-      "example.Address",
+      &Address::kDescriptorMethods,
+      &descriptor_table_example_2eproto,
+      nullptr,  // tracker
   };
 }
 
-PROTOBUF_CONSTINIT
-PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::google::protobuf::internal::ClassDataLite<16> Address_class_data_ =
-    Address::InternalGenerateClassData_();
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull Address_class_data_ =
+        Address::InternalGenerateClassData_();
 
 const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL Address::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&Address_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(Address_class_data_.tc_table);
   return Address_class_data_.base();
 }
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
@@ -2037,7 +1463,7 @@ Address::_table_ = {
     offsetof(decltype(_table_), field_names),  // no aux_entries
     Address_class_data_.base(),
     nullptr,  // post_loop_handler
-    ::_pbi::TcParser::GenericFallbackLite,  // fallback
+    ::_pbi::TcParser::GenericFallback,  // fallback
     #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
     ::_pbi::TcParser::GetTable<::example::Address>(),  // to_prefetch
     #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
@@ -2074,190 +1500,13 @@ Address::_table_ = {
     "country"
   }},
 };
-PROTOBUF_NOINLINE void Address::Clear() {
-// @@protoc_insertion_point(message_clear_start:example.Address)
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  ::uint32_t cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void) cached_has_bits;
-
-  cached_has_bits = _impl_._has_bits_[0];
-  if ((cached_has_bits & 0x00000007u) != 0) {
-    if ((cached_has_bits & 0x00000001u) != 0) {
-      _impl_.street_.ClearNonDefaultToEmpty();
-    }
-    if ((cached_has_bits & 0x00000002u) != 0) {
-      _impl_.city_.ClearNonDefaultToEmpty();
-    }
-    if ((cached_has_bits & 0x00000004u) != 0) {
-      _impl_.country_.ClearNonDefaultToEmpty();
-    }
-  }
-  _impl_._has_bits_.Clear();
-  _internal_metadata_.Clear<std::string>();
-}
-
-#if defined(PROTOBUF_CUSTOM_VTABLE)
-::uint8_t* PROTOBUF_NONNULL Address::_InternalSerialize(
-    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
-    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
-  const Address& this_ = static_cast<const Address&>(base);
-#else   // PROTOBUF_CUSTOM_VTABLE
-::uint8_t* PROTOBUF_NONNULL Address::_InternalSerialize(
-    ::uint8_t* PROTOBUF_NONNULL target,
-    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
-  const Address& this_ = *this;
-#endif  // PROTOBUF_CUSTOM_VTABLE
-  // @@protoc_insertion_point(serialize_to_array_start:example.Address)
-  ::uint32_t cached_has_bits = 0;
-  (void)cached_has_bits;
-
-  // string street = 1;
-  if ((this_._impl_._has_bits_[0] & 0x00000001u) != 0) {
-    if (!this_._internal_street().empty()) {
-      const std::string& _s = this_._internal_street();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "example.Address.street");
-      target = stream->WriteStringMaybeAliased(1, _s, target);
-    }
-  }
-
-  // string city = 2;
-  if ((this_._impl_._has_bits_[0] & 0x00000002u) != 0) {
-    if (!this_._internal_city().empty()) {
-      const std::string& _s = this_._internal_city();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "example.Address.city");
-      target = stream->WriteStringMaybeAliased(2, _s, target);
-    }
-  }
-
-  // string country = 3;
-  if ((this_._impl_._has_bits_[0] & 0x00000004u) != 0) {
-    if (!this_._internal_country().empty()) {
-      const std::string& _s = this_._internal_country();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "example.Address.country");
-      target = stream->WriteStringMaybeAliased(3, _s, target);
-    }
-  }
-
-  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
-    target = stream->WriteRaw(
-        this_._internal_metadata_.unknown_fields<std::string>(::google::protobuf::internal::GetEmptyString).data(),
-        static_cast<int>(this_._internal_metadata_.unknown_fields<std::string>(::google::protobuf::internal::GetEmptyString).size()), target);
-  }
-  // @@protoc_insertion_point(serialize_to_array_end:example.Address)
-  return target;
-}
-
-#if defined(PROTOBUF_CUSTOM_VTABLE)
-::size_t Address::ByteSizeLong(const MessageLite& base) {
-  const Address& this_ = static_cast<const Address&>(base);
-#else   // PROTOBUF_CUSTOM_VTABLE
-::size_t Address::ByteSizeLong() const {
-  const Address& this_ = *this;
-#endif  // PROTOBUF_CUSTOM_VTABLE
-  // @@protoc_insertion_point(message_byte_size_start:example.Address)
-  ::size_t total_size = 0;
-
-  ::uint32_t cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void)cached_has_bits;
-
-  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
-  cached_has_bits = this_._impl_._has_bits_[0];
-  if ((cached_has_bits & 0x00000007u) != 0) {
-    // string street = 1;
-    if ((cached_has_bits & 0x00000001u) != 0) {
-      if (!this_._internal_street().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_street());
-      }
-    }
-    // string city = 2;
-    if ((cached_has_bits & 0x00000002u) != 0) {
-      if (!this_._internal_city().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_city());
-      }
-    }
-    // string country = 3;
-    if ((cached_has_bits & 0x00000004u) != 0) {
-      if (!this_._internal_country().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_country());
-      }
-    }
-  }
-  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
-    total_size += this_._internal_metadata_.unknown_fields<std::string>(::google::protobuf::internal::GetEmptyString).size();
-  }
-  this_._impl_._cached_size_.Set(::_pbi::ToCachedSize(total_size));
-  return total_size;
-}
-
-void Address::MergeImpl(::google::protobuf::MessageLite& to_msg, const ::google::protobuf::MessageLite& from_msg) {
-  auto* const _this = static_cast<Address*>(&to_msg);
-  auto& from = static_cast<const Address&>(from_msg);
-  // @@protoc_insertion_point(class_specific_merge_from_start:example.Address)
-  ABSL_DCHECK_NE(&from, _this);
-  ::uint32_t cached_has_bits = 0;
-  (void) cached_has_bits;
-
-  cached_has_bits = from._impl_._has_bits_[0];
-  if ((cached_has_bits & 0x00000007u) != 0) {
-    if ((cached_has_bits & 0x00000001u) != 0) {
-      if (!from._internal_street().empty()) {
-        _this->_internal_set_street(from._internal_street());
-      } else {
-        if (_this->_impl_.street_.IsDefault()) {
-          _this->_internal_set_street("");
-        }
-      }
-    }
-    if ((cached_has_bits & 0x00000002u) != 0) {
-      if (!from._internal_city().empty()) {
-        _this->_internal_set_city(from._internal_city());
-      } else {
-        if (_this->_impl_.city_.IsDefault()) {
-          _this->_internal_set_city("");
-        }
-      }
-    }
-    if ((cached_has_bits & 0x00000004u) != 0) {
-      if (!from._internal_country().empty()) {
-        _this->_internal_set_country(from._internal_country());
-      } else {
-        if (_this->_impl_.country_.IsDefault()) {
-          _this->_internal_set_country("");
-        }
-      }
-    }
-  }
-  _this->_impl_._has_bits_[0] |= cached_has_bits;
-  _this->_internal_metadata_.MergeFrom<std::string>(from._internal_metadata_);
-}
-
-void Address::CopyFrom(const Address& from) {
-// @@protoc_insertion_point(class_specific_copy_from_start:example.Address)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
-}
-
-
 void Address::InternalSwap(Address* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using std::swap;
-  auto* arena = GetArena();
-  ABSL_DCHECK_EQ(arena, other->GetArena());
-  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
-  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.street_, &other->_impl_.street_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.city_, &other->_impl_.city_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.country_, &other->_impl_.country_, arena);
-}
+  GetReflection()->Swap(this, other);}
 
+::google::protobuf::Metadata Address::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
 // @@protoc_insertion_point(namespace_scope)
 }  // namespace example
 namespace google {
@@ -2265,4 +1514,8 @@ namespace protobuf {
 }  // namespace protobuf
 }  // namespace google
 // @@protoc_insertion_point(global_scope)
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY2 static ::std::false_type
+    _static_init2_ [[maybe_unused]] =
+        (::_pbi::AddDescriptors(&descriptor_table_example_2eproto),
+         ::std::false_type{});
 #include "google/protobuf/port_undef.inc"

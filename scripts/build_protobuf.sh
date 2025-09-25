@@ -33,7 +33,7 @@ cmake .. -GNinja \
     -DOHOS_ARCH=arm64-v8a \
     -DOHOS_PLATFORM=OHOS \
     -DCMAKE_TOOLCHAIN_FILE=$OHOS_NDK_HOME/native/build/cmake/ohos.toolchain.cmake
-ninja libprotobuf-lite
+ninja libprotobuf-lite libprotobuf
 ninja install
 
 # 构建静态库版本

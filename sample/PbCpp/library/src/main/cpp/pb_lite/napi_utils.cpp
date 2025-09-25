@@ -2,6 +2,9 @@
 
 #include "napi_utils.h"
 
+#include "google/protobuf/message.h"
+#include "google/protobuf/util/json_util.h"
+
 namespace {
 std::unordered_map<const google::protobuf::Arena *, size_t> arenaMap;
 std::mutex arenaMtx;
@@ -20,6 +23,18 @@ napi_value NapiUtils::SetArenaEnabled(napi_env env, napi_callback_info info) {
     g_ENABLE_ARENA.store(enable);
     OH_LOG_INFO(LOG_APP, "[NU] Set arena state to %{public}s", enable ? "enabled" : "disabled");
     return CreateUndefined(env);
+}
+
+napi_value NapiUtils::ToJsonString(napi_env env, napi_callback_info info) {
+    auto args = GetArgs(env, info, 1);
+    if (auto impl = Unwrap<google::protobuf::Message>(env, args[0]); impl) {
+        std::string json;
+        if (google::protobuf::util::MessageToJsonString(*impl, &json).ok()) {
+            return CreateScalarValue<std::string>(env, json);
+        }
+        OH_LOG_ERROR(LOG_APP, "[NU] Failed to serialize message to json string");
+    }
+    return CreateScalarValue<std::string>(env, "");
 }
 
 void NapiUtils::IncArenaRefCount(const google::protobuf::Arena *arena) {

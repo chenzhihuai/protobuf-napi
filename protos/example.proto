@@ -1,6 +1,6 @@
 syntax = "proto3";
 package example;
-option optimize_for = LITE_RUNTIME;
+option optimize_for = CODE_SIZE;
 message Example {
   message Nested {
     string name = 1;
