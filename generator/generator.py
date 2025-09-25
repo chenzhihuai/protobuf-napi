@@ -74,7 +74,13 @@ def _generate_single_file_header(
     # 4. 消息
     for msg in proto.fd.message_type:
         lines.extend(
-            _generate_message_header(msg, renderer, pkg_name=pkg_name, disable_const_enum=proto.opts.disable_const_enum)
+            _generate_message_header(
+                msg,
+                renderer,
+                pkg_name=pkg_name,
+                disable_const_enum=proto.opts.disable_const_enum,
+                enable_clone=proto.opts.enable_clone,
+            )
         )
         lines.append("")
 
@@ -115,9 +121,10 @@ def _generate_message_header(
     parent_name: str = "",
     pkg_name: str = "",
     disable_const_enum: bool = False,
+    enable_clone: bool = False,
 ) -> Sequence[str]:
     namespace = pkg_name.replace(".", "::")
-    lines = renderer.message_stub_header(msg, parent_name, namespace)
+    lines = renderer.message_stub_header(msg, parent_name, namespace, enable_clone=enable_clone)
     message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
 
     # 嵌套枚举
@@ -130,7 +137,14 @@ def _generate_message_header(
         if nested_msg.options.map_entry:
             continue
         lines.extend(  # type: ignore
-            _generate_message_header(nested_msg, renderer, parent_name=message_name, pkg_name=pkg_name)
+            _generate_message_header(
+                nested_msg,
+                renderer,
+                parent_name=message_name,
+                pkg_name=pkg_name,
+                disable_const_enum=disable_const_enum,
+                enable_clone=enable_clone,
+            )
         )
 
     return lines
@@ -183,7 +197,13 @@ def _generate_single_file_cc(proto: ProtoFile, file_map: Mapping[str, ProtoFile]
     # 4. 消息
     for msg in proto.fd.message_type:
         lines.extend(
-            _generate_message(msg, renderer, pkg_name=pkg_name, disable_const_enum=proto.opts.disable_const_enum)
+            _generate_message(
+                msg,
+                renderer,
+                pkg_name=pkg_name,
+                disable_const_enum=proto.opts.disable_const_enum,
+                enable_clone=proto.opts.enable_clone,
+            )
         )
         lines.append("")
 
@@ -221,6 +241,7 @@ def _generate_message(
     parent_name: str = "",
     pkg_name: str = "",
     disable_const_enum: bool = False,
+    enable_clone: bool = False,
 ) -> Sequence[str]:
     message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
     lines = renderer.message_stub(msg, parent_name, pkg_name)
@@ -235,13 +256,14 @@ def _generate_message(
     for nested_msg in msg.nested_type:
         if nested_msg.options.map_entry:
             continue
-        lines.extend(_generate_message(nested_msg, renderer, parent_name=message_name, pkg_name=pkg_name))  # type: ignore
+        lines.extend(_generate_message(nested_msg, renderer, parent_name=message_name, pkg_name=pkg_name, disable_const_enum=disable_const_enum, enable_clone=enable_clone))  # type: ignore
 
-    lines.extend(renderer.message_init_stub(msg, parent_name))  # type: ignore
+    lines.extend(renderer.message_init_stub(msg, parent_name, enable_clone=enable_clone))  # type: ignore
     lines.extend(renderer.message_ctor_stub(msg, parent_name, pkg_name))  # type: ignore
     lines.extend(renderer.message_from_binary_stub(msg, parent_name, pkg_name))  # type: ignore
     lines.extend(renderer.message_to_binary_stub(msg, parent_name, pkg_name))  # type: ignore
-    lines.extend(renderer.message_clone_stub(msg, parent_name, pkg_name))  # type: ignore
+    if enable_clone:
+        lines.extend(renderer.message_clone_stub(msg, parent_name, pkg_name))  # type: ignore
 
     # 字段
     for field in msg.field:

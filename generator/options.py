@@ -7,6 +7,7 @@ class Options:
     def __init__(self):
         self.dts_out = "dts_out" # 默认
         self.disable_const_enum = False
+        self.enable_clone = False
         self.help = False
 
     @staticmethod
@@ -18,6 +19,7 @@ options:
     help: dump this message
     dts_out: .d.ts output path, default is dts_out
     disable_const_enum: disable const enum generation
+    enable_clone: enable clone function generation
         """, file=sys.stderr)
 
 
@@ -33,8 +35,10 @@ def parse_options(parameter: str | None) -> Options:
             opts.help = True
             return opts
         if "=" not in item:
-            if item in ["disable_const_enum"]:
+            if item == "disable_const_enum":
                 opts.disable_const_enum = True
+            elif item == "enable_clone":
+                opts.enable_clone = True
             continue
         key, val = item.split("=", 1)
         if key == "dts_out":

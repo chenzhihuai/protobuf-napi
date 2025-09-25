@@ -55,7 +55,7 @@ napi_value Example_Nested_Stub::Init(napi_env env, napi_value exports) {
 
         {"name", nullptr, nullptr, GetName, SetName, nullptr, napi_default, nullptr},
 
-        {"clone", nullptr, Clone, nullptr, nullptr, nullptr, napi_default, nullptr},
+        
         {"toBinary", nullptr, ToBinary, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"fromBinary", nullptr, FromBinary, nullptr, nullptr, nullptr, napi_static, nullptr},
     };
@@ -106,10 +106,6 @@ napi_value Example_Nested_Stub::ToBinary(napi_env env, napi_callback_info info) 
     return NapiUtils::ToBinary<example::Example_Nested>(env, info);
 }
 
-napi_value Example_Nested_Stub::Clone(napi_env env, napi_callback_info info) {
-    return NapiUtils::Clone<example::Example_Nested>(env, info, ctorRef, Finalizer);
-}
-
 napi_value Example_Nested_Stub::GetName(napi_env env, napi_callback_info info) {
     auto thisArg = NapiUtils::GetThis(env, info);
     Example_Nested *impl = nullptr;
@@ -149,7 +145,7 @@ napi_value Example_Stub::Init(napi_env env, napi_value exports) {
         {"repeated", nullptr, nullptr, GetRepeated, SetRepeated, nullptr, napi_default, nullptr},
         {"select", nullptr, nullptr, GetSelect, SetSelect, nullptr, napi_default, nullptr},
 
-        {"clone", nullptr, Clone, nullptr, nullptr, nullptr, napi_default, nullptr},
+        
         {"toBinary", nullptr, ToBinary, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"fromBinary", nullptr, FromBinary, nullptr, nullptr, nullptr, napi_static, nullptr},
     };
@@ -236,10 +232,6 @@ napi_value Example_Stub::FromBinary(napi_env env, napi_callback_info info) {
 
 napi_value Example_Stub::ToBinary(napi_env env, napi_callback_info info) {
     return NapiUtils::ToBinary<example::Example>(env, info);
-}
-
-napi_value Example_Stub::Clone(napi_env env, napi_callback_info info) {
-    return NapiUtils::Clone<example::Example>(env, info, ctorRef, Finalizer);
 }
 
 napi_value Example_Stub::GetName(napi_env env, napi_callback_info info) {
@@ -602,7 +594,7 @@ napi_value Person_Stub::Init(napi_env env, napi_value exports) {
         {"addresses", nullptr, nullptr, GetAddresses, SetAddresses, nullptr, napi_default, nullptr},
         {"emails", nullptr, nullptr, GetEmails, SetEmails, nullptr, napi_default, nullptr},
 
-        {"clone", nullptr, Clone, nullptr, nullptr, nullptr, napi_default, nullptr},
+        
         {"toBinary", nullptr, ToBinary, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"fromBinary", nullptr, FromBinary, nullptr, nullptr, nullptr, napi_static, nullptr},
     };
@@ -659,10 +651,6 @@ napi_value Person_Stub::FromBinary(napi_env env, napi_callback_info info) {
 
 napi_value Person_Stub::ToBinary(napi_env env, napi_callback_info info) {
     return NapiUtils::ToBinary<example::Person>(env, info);
-}
-
-napi_value Person_Stub::Clone(napi_env env, napi_callback_info info) {
-    return NapiUtils::Clone<example::Person>(env, info, ctorRef, Finalizer);
 }
 
 napi_value Person_Stub::GetName(napi_env env, napi_callback_info info) {
@@ -749,7 +737,7 @@ napi_value Address_Stub::Init(napi_env env, napi_value exports) {
         {"city", nullptr, nullptr, GetCity, SetCity, nullptr, napi_default, nullptr},
         {"country", nullptr, nullptr, GetCountry, SetCountry, nullptr, napi_default, nullptr},
 
-        {"clone", nullptr, Clone, nullptr, nullptr, nullptr, napi_default, nullptr},
+        
         {"toBinary", nullptr, ToBinary, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"fromBinary", nullptr, FromBinary, nullptr, nullptr, nullptr, napi_static, nullptr},
     };
@@ -802,10 +790,6 @@ napi_value Address_Stub::FromBinary(napi_env env, napi_callback_info info) {
 
 napi_value Address_Stub::ToBinary(napi_env env, napi_callback_info info) {
     return NapiUtils::ToBinary<example::Address>(env, info);
-}
-
-napi_value Address_Stub::Clone(napi_env env, napi_callback_info info) {
-    return NapiUtils::Clone<example::Address>(env, info, ctorRef, Finalizer);
 }
 
 napi_value Address_Stub::GetStreet(napi_env env, napi_callback_info info) {

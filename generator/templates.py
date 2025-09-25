@@ -43,7 +43,9 @@ class TemplateRenderer:
         ]
 
     # ---------- 消息 ----------
-    def message_stub_header(self, msg: DescriptorProto, parent_name: str = "", namespace: str = "") -> Sequence[str]:
+    def message_stub_header(
+        self, msg: DescriptorProto, parent_name: str = "", namespace: str = "", enable_clone: bool = False
+    ) -> Sequence[str]:
         # Skip map entry types - they don't need stub classes
         if msg.options and msg.options.map_entry:
             return []
@@ -88,7 +90,7 @@ public:
 
 private:
     static napi_value New(napi_env env, napi_callback_info info);
-    static napi_value Clone(napi_env env, napi_callback_info info);
+    {"static napi_value Clone(napi_env env, napi_callback_info info);" if enable_clone else ""}
     static napi_value ToBinary(napi_env env, napi_callback_info info);
     static napi_value FromBinary(napi_env env, napi_callback_info info);
 """,
@@ -120,7 +122,12 @@ inline napi_value Init_{proto.file_basename}(napi_env env, napi_value exports) {
             *includes,
             "",
             """\
-inline napi_value InitAllInOne(napi_env env, napi_value exports) {\
+inline napi_value InitAllInOne(napi_env env, napi_value exports) {
+    napi_property_descriptor desc[] = {
+        { "setArenaEnabled", nullptr, NapiUtils::SetArenaEnabled, nullptr, nullptr, nullptr, napi_default, nullptr },
+        { "toJsonString", nullptr, NapiUtils::ToJsonString, nullptr, nullptr, nullptr, napi_default, nullptr },
+    };
+    napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc);\
 """,
             *calls,
             """\
@@ -175,7 +182,7 @@ void InitEnum_{enum_name}(napi_env env, napi_value exports) {{
 
         return [f"napi_ref {message_name}_Stub::ctorRef = nullptr;"]
 
-    def message_init_stub(self, msg: DescriptorProto, parent_name: str = "") -> Sequence[str]:
+    def message_init_stub(self, msg: DescriptorProto, parent_name: str = "", enable_clone: bool = False) -> Sequence[str]:
         message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
 
         # Skip map entry types
@@ -200,7 +207,7 @@ napi_value {message_name}_Stub::Init(napi_env env, napi_value exports) {{
 """,
             *fields,
             f"""
-        {{"clone", nullptr, Clone, nullptr, nullptr, nullptr, napi_default, nullptr}},
+        {'{{"clone", nullptr, Clone, nullptr, nullptr, nullptr, napi_default, nullptr}},' if enable_clone else ''}
         {{"toBinary", nullptr, ToBinary, nullptr, nullptr, nullptr, napi_default, nullptr}},
         {{"fromBinary", nullptr, FromBinary, nullptr, nullptr, nullptr, napi_static, nullptr}},
     }};
@@ -485,6 +492,7 @@ napi_value {msg_name}_Stub::_Set{oneof.name.capitalize()}(napi_env env, napi_val
         msg: DescriptorProto,
         parent_name: str = "",
         package_name: str = "",
+        enable_clone: bool = False,
     ) -> Sequence[str]:
         message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
 
@@ -517,7 +525,7 @@ napi_value {msg_name}_Stub::_Set{oneof.name.capitalize()}(napi_env env, napi_val
             f"export declare class {message_name} {{",
             "\n".join([*required_members, *optional_members, *oneof_members]),
             f"  constructor({', '.join([*required_params, *optional_params, *oneof_params])});",
-            f"  clone(): {message_name};",
+            f"  clone(): {message_name};" if enable_clone else "",
             f"  toBinary(): Uint8Array;",
             f"  static fromBinary(data: Uint8Array): {message_name};",
             "}",
