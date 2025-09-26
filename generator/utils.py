@@ -312,12 +312,18 @@ def collect_oneof_fields(msg: DescriptorProto) -> list[tuple[OneofDP, list[Field
     return oneof_fields
 
 
-def to_napi_value(field: FieldDP, pkg_name: str, pool: DescriptorPool):
-    """Convert C++ protobuf field to NAPI value."""
-    cpp_type = get_cpp_type(field, pkg_name, pool)
+def get_field_name(field: FieldDP) -> str:
+    """Get field name in C++."""
     field_name = field.name.lower()
     if field_name in keywords_in_cc:
         field_name += "_"
+    return field_name
+
+
+def to_napi_value(field: FieldDP, pkg_name: str, pool: DescriptorPool):
+    """Convert C++ protobuf field to NAPI value."""
+    cpp_type = get_cpp_type(field, pkg_name, pool)
+    field_name = get_field_name(field)
     if is_map(field, pool):
         value_fd, value_type = get_map_value_cpp_type(field, pool)
         assert value_fd
@@ -344,9 +350,7 @@ def to_napi_value(field: FieldDP, pkg_name: str, pool: DescriptorPool):
 def from_napi_value(field: FieldDP, napi_value: str, pkg_name: str, pool: DescriptorPool, in_setter: bool = False):
     """Convert NAPI value to C++ protobuf field."""
     cpp_type = get_cpp_type(field, pkg_name, pool)
-    field_name = field.name.lower()
-    if field_name in keywords_in_cc:
-        field_name += "_"
+    field_name = get_field_name(field)
     # Check if it's a map field
     if is_map(field, pool):
         return (

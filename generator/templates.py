@@ -10,8 +10,10 @@ from google.protobuf.descriptor_pb2 import (
 from google.protobuf.descriptor_pool import DescriptorPool
 from .descriptor_ext import ProtoFile
 from .utils import (
+    get_field_name,
     get_ts_type,
     get_ts_oneof_type,
+    is_message,
     split_fields,
     from_napi_value,
     to_napi_value,
@@ -182,7 +184,9 @@ void InitEnum_{enum_name}(napi_env env, napi_value exports) {{
 
         return [f"napi_ref {message_name}_Stub::ctorRef = nullptr;"]
 
-    def message_init_stub(self, msg: DescriptorProto, parent_name: str = "", enable_clone: bool = False) -> Sequence[str]:
+    def message_init_stub(
+        self, msg: DescriptorProto, parent_name: str = "", enable_clone: bool = False
+    ) -> Sequence[str]:
         message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
 
         # Skip map entry types
@@ -359,6 +363,7 @@ napi_value {msg_name}_Stub::Get{field.name.capitalize()}(napi_env env, napi_call
     auto thisArg = NapiUtils::GetThis(env, info);
     {msg_name} *impl = nullptr;
     napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    {f"if (!impl->has_{get_field_name(field)}()) {{ return NapiUtils::CreateUndefined(env); }}" if is_message(field) else ''}
     return {to_napi_value(field, pkg_name, self.pool)};
 }}
 """,
@@ -508,7 +513,7 @@ napi_value {msg_name}_Stub::_Set{oneof.name.capitalize()}(napi_env env, napi_val
             f"{field.json_name}: {get_ts_type(field, package_name, self.pool)}" for field in required_fields
         ]
         optional_members = [
-            f"  {field.json_name}: {get_ts_type(field, package_name, self.pool)};" for field in optional_fields
+            f"  {field.json_name}{'?' if is_message(field) else ''}: {get_ts_type(field, package_name, self.pool)};" for field in optional_fields
         ]
         optional_params = [
             f"{field.json_name}?: {get_ts_type(field, package_name, self.pool)}" for field in optional_fields

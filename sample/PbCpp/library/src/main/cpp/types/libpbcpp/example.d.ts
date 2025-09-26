@@ -36,7 +36,7 @@ export declare class Example {
   f64: number;
   b: boolean;
   bin: Uint8Array;
-  nested: Example_Nested;
+  nested?: Example_Nested;
   kind: Kind;
   strings: string[];
   bytess: Uint8Array[];
