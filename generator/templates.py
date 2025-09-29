@@ -361,8 +361,10 @@ napi_value {message_name}_Stub::Clone(napi_env env, napi_callback_info info) {{
             f"""\
 napi_value {msg_name}_Stub::Get{field.name.capitalize()}(napi_env env, napi_callback_info info) {{
     auto thisArg = NapiUtils::GetThis(env, info);
-    {msg_name} *impl = nullptr;
-    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+    {msg_name} *impl = NapiUtils::Unwrap<{msg_name}>(env, thisArg);
+    if (!impl) {{
+        return NapiUtils::CreateUndefined(env);
+    }}
     {f"if (!impl->has_{get_field_name(field)}()) {{ return NapiUtils::CreateUndefined(env); }}" if is_message(field) else ''}
     return {to_napi_value(field, pkg_name, self.pool)};
 }}
@@ -370,9 +372,9 @@ napi_value {msg_name}_Stub::Get{field.name.capitalize()}(napi_env env, napi_call
             f"""\
 napi_value {msg_name}_Stub::Set{field.name.capitalize()}(napi_env env, napi_callback_info info) {{
     auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
-    {msg_name} *impl = nullptr;
-    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
-    {from_napi_value(field, "args[0]", pkg_name, self.pool, True)};
+    if ({msg_name} *impl = NapiUtils::Unwrap<{msg_name}>(env, thisArg)) {{
+        {from_napi_value(field, "args[0]", pkg_name, self.pool, True)};
+    }}
     return NapiUtils::CreateUndefined(env);
 }}
 """,

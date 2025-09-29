@@ -213,8 +213,7 @@ T *Unwrap(napi_env env, napi_value arg) {
     static_assert(std::is_base_of_v<google::protobuf::MessageLite, T>,
                   "T must inherit from google::protobuf::MessageLite");
     T *impl = nullptr;
-    napi_unwrap(env, arg, reinterpret_cast<void **>(&impl));
-    if (impl == nullptr) {
+    if (napi_unwrap(env, arg, reinterpret_cast<void **>(&impl)) != napi_ok || !impl) {
         OH_LOG_ERROR(LOG_APP, "[NU] Failed to unwrap from napi_value");
     }
     return impl;
@@ -289,8 +288,9 @@ void SetFromArrayValue(napi_env env, google::protobuf::RepeatedPtrField<T> &repe
     for (uint32_t i = 0; i < length; ++i) {
         napi_value element = nullptr;
         napi_get_element(env, array, i, &element);
-        T *impl = NapiUtils::Unwrap<T>(env, element);
-        repeated.Add()->CopyFrom(*impl); // TODO: 考虑将Add出来的新实例替换ArkTS对象中wrap的C++对象
+        if (T *impl = NapiUtils::Unwrap<T>(env, element)) {
+            repeated.Add()->CopyFrom(*impl); // TODO: 考虑将Add出来的新实例替换ArkTS对象中wrap的C++对象
+        }
     }
 }
 template <typename T>
