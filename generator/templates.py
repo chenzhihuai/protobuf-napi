@@ -211,7 +211,7 @@ napi_value {message_name}_Stub::Init(napi_env env, napi_value exports) {{
 """,
             *fields,
             f"""
-        {'{{"clone", nullptr, Clone, nullptr, nullptr, nullptr, napi_default, nullptr}},' if enable_clone else ''}
+        {'{"clone", nullptr, Clone, nullptr, nullptr, nullptr, napi_default, nullptr},' if enable_clone else ''}
         {{"toBinary", nullptr, ToBinary, nullptr, nullptr, nullptr, napi_default, nullptr}},
         {{"fromBinary", nullptr, FromBinary, nullptr, nullptr, nullptr, napi_static, nullptr}},
     }};
