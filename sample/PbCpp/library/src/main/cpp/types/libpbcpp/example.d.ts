@@ -17,7 +17,7 @@ export enum Example_InnerKind {
 export declare class Example_Nested {
   name: string;
   constructor(name?: string);
-
+  clone(): Example_Nested;
   toBinary(): Uint8Array;
   static fromBinary(data: Uint8Array): Example_Nested;
 }
@@ -44,7 +44,7 @@ export declare class Example {
   repeated: Example_Nested[];
   select: {case: "sX", value: string} | {case: "iX", value: number} | {case: undefined, value: undefined};
   constructor(name?: string, i32?: number, i64?: bigint, ui32?: number, ui64?: bigint, fi32?: number, fi64?: bigint, sfi32?: number, sfi64?: bigint, f32?: number, f64?: number, b?: boolean, bin?: Uint8Array, nested?: Example_Nested, kind?: Kind, strings?: string[], bytess?: Uint8Array[], i64s?: bigint[], repeated?: Example_Nested[], select?: {case: "sX", value: string} | {case: "iX", value: number} | {case: undefined, value: undefined});
-
+  clone(): Example;
   toBinary(): Uint8Array;
   static fromBinary(data: Uint8Array): Example;
 }
@@ -56,7 +56,7 @@ export declare class Person {
   addresses: { [key: string]: Address };
   emails: string[];
   constructor(name?: string, age?: number, attributes?: { [key: string]: string }, addresses?: { [key: string]: Address }, emails?: string[]);
-
+  clone(): Person;
   toBinary(): Uint8Array;
   static fromBinary(data: Uint8Array): Person;
 }
@@ -66,7 +66,7 @@ export declare class Address {
   city: string;
   country: string;
   constructor(street?: string, city?: string, country?: string);
-
+  clone(): Address;
   toBinary(): Uint8Array;
   static fromBinary(data: Uint8Array): Address;
 }

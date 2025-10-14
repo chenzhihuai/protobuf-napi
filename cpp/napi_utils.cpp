@@ -44,20 +44,24 @@ void NapiUtils::IncArenaRefCount(const google::protobuf::Arena *arena) {
     } else {
         arenaMap.emplace(arena, 1);
     }
-    OH_LOG_INFO(LOG_APP, "[NU] Increased 0x%{public}lx RC => %{public}lu", reinterpret_cast<uintptr_t>(arena),
+    OH_LOG_INFO(LOG_APP, "[NU] Increased arena 0x%{public}lx RC => %{public}lu", reinterpret_cast<uintptr_t>(arena),
                 arenaMap[arena]);
 }
 
 void NapiUtils::DecArenaRefCount(const google::protobuf::Arena *arena) {
     std::lock_guard<std::mutex> lock(arenaMtx);
-    if (auto found = arenaMap.find(arena); found != arenaMap.end() && found->second > 1) {
-        --found->second;
-        OH_LOG_INFO(LOG_APP, "[NU] Decreased 0x%{public}lx RC => %{public}lu", reinterpret_cast<uintptr_t>(arena),
-                    found->second);
+    if (auto found = arenaMap.find(arena); found != arenaMap.end()) {
+        if (found->second > 1) {
+            OH_LOG_INFO(LOG_APP, "[NU] Decrease arena 0x%{public}lx RC => %{public}lu", reinterpret_cast<uintptr_t>(arena),
+                        found->second - 1);
+            --found->second;
+        } else {
+            OH_LOG_INFO(LOG_APP, "[NU] Delete arena 0x%{public}lx", reinterpret_cast<uintptr_t>(arena));
+            arenaMap.erase(arena);
+            delete arena;
+        }
     } else {
-        arenaMap.erase(arena);
-        delete arena;
-        OH_LOG_INFO(LOG_APP, "[NU] Deleted 0x%{public}lx", reinterpret_cast<uintptr_t>(arena));
+        OH_LOG_ERROR(LOG_APP, "[NU] Decreased arena 0x%{public}lx NOT FOUND", reinterpret_cast<uintptr_t>(arena));
     }
 }
 

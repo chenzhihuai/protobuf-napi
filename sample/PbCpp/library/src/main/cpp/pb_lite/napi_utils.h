@@ -202,10 +202,10 @@ napi_value Clone(napi_env env, napi_callback_info info, napi_ref ctorRef, napi_f
     } else {
         nImpl = new T();
     }
-    nImpl->CopyFrom(*impl);
+    nImpl->MergeFrom(*impl);
 
     auto newInstance = NewInstance(env, ctorRef);
-    napi_wrap(env, newInstance, impl, finalizer, nullptr, nullptr);;
+    napi_wrap(env, newInstance, nImpl, finalizer, nullptr, nullptr);;
     return newInstance;
 }
 template <typename T>
