@@ -259,6 +259,7 @@ def _generate_message(
         lines.extend(_generate_message(nested_msg, renderer, parent_name=message_name, pkg_name=pkg_name, disable_const_enum=disable_const_enum, enable_clone=enable_clone))  # type: ignore
 
     lines.extend(renderer.message_init_stub(msg, parent_name, enable_clone=enable_clone))  # type: ignore
+    lines.extend(renderer.message_init_by_napi_obj_stub(msg, parent_name, pkg_name))  # type: ignore
     lines.extend(renderer.message_ctor_stub(msg, parent_name, pkg_name))  # type: ignore
     lines.extend(renderer.message_from_binary_stub(msg, parent_name, pkg_name))  # type: ignore
     lines.extend(renderer.message_to_binary_stub(msg, parent_name, pkg_name))  # type: ignore

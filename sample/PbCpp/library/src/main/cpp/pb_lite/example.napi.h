@@ -25,6 +25,9 @@ public:
             delete reinterpret_cast<example::Example *>(data);
         }
     }
+    // If a C++ pointer is wrapped in @p nv, use the pointer to initialize @p impl.
+    // Otherwise, try using the properties of @p nv.
+    static void InitByNapiObj(napi_env env, napi_value nv, example::Example *impl);
 
     static napi_ref ctorRef;
 
@@ -111,6 +114,9 @@ public:
             delete reinterpret_cast<example::Example_Nested *>(data);
         }
     }
+    // If a C++ pointer is wrapped in @p nv, use the pointer to initialize @p impl.
+    // Otherwise, try using the properties of @p nv.
+    static void InitByNapiObj(napi_env env, napi_value nv, example::Example_Nested *impl);
 
     static napi_ref ctorRef;
 
@@ -139,6 +145,9 @@ public:
             delete reinterpret_cast<example::Person *>(data);
         }
     }
+    // If a C++ pointer is wrapped in @p nv, use the pointer to initialize @p impl.
+    // Otherwise, try using the properties of @p nv.
+    static void InitByNapiObj(napi_env env, napi_value nv, example::Person *impl);
 
     static napi_ref ctorRef;
 
@@ -179,6 +188,9 @@ public:
             delete reinterpret_cast<example::Address *>(data);
         }
     }
+    // If a C++ pointer is wrapped in @p nv, use the pointer to initialize @p impl.
+    // Otherwise, try using the properties of @p nv.
+    static void InitByNapiObj(napi_env env, napi_value nv, example::Address *impl);
 
     static napi_ref ctorRef;
 

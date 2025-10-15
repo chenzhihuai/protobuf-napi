@@ -67,6 +67,16 @@ napi_value Example_Nested_Stub::Init(napi_env env, napi_value exports) {
     return exports;
 }
 
+void Example_Nested_Stub::InitByNapiObj(napi_env env, napi_value nv, example::Example_Nested *impl) {
+    if (auto cv = NapiUtils::Unwrap<example::Example_Nested>(env, nv)) {
+        impl->CopyFrom(*cv);
+        return;
+    }
+
+    if (auto prop = NapiUtils::GetProperty(env, nv, "name")) {
+        impl->set_name(NapiUtils::GetScalarValue<std::string>(env, *prop));
+    }
+}
 napi_value Example_Nested_Stub::New(napi_env env, napi_callback_info info) {
     auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
     if (args.size() == 1 && NapiUtils::IsNull(env, args[0])) {
@@ -80,12 +90,8 @@ napi_value Example_Nested_Stub::New(napi_env env, napi_callback_info info) {
     } else {
         impl = new example::Example_Nested();
     }
-
-    switch (args.size()) {
-    case 1: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[0])) impl->set_name(NapiUtils::GetScalarValue<std::string>(env, args[0]));
-    default:
-        break;
+    if (args.size() != 0 && !NapiUtils::IsUndefined(env, args[0])) {
+        Example_Nested_Stub::InitByNapiObj(env, args[0], impl);
     }
     napi_wrap(env, thisArg, impl, Finalizer, nullptr, nullptr);
     return thisArg;
@@ -164,8 +170,75 @@ napi_value Example_Stub::Init(napi_env env, napi_value exports) {
     return exports;
 }
 
+void Example_Stub::InitByNapiObj(napi_env env, napi_value nv, example::Example *impl) {
+    if (auto cv = NapiUtils::Unwrap<example::Example>(env, nv)) {
+        impl->CopyFrom(*cv);
+        return;
+    }
+
+    if (auto prop = NapiUtils::GetProperty(env, nv, "select")) {
+        _SetSelect(env, *prop, impl);
+    }
+    if (auto prop = NapiUtils::GetProperty(env, nv, "name")) {
+        impl->set_name(NapiUtils::GetScalarValue<std::string>(env, *prop));
+    }
+    if (auto prop = NapiUtils::GetProperty(env, nv, "i32")) {
+        impl->set_i32(NapiUtils::GetScalarValue<int32_t>(env, *prop));
+    }
+    if (auto prop = NapiUtils::GetProperty(env, nv, "i64")) {
+        impl->set_i64(NapiUtils::GetScalarValue<int64_t>(env, *prop));
+    }
+    if (auto prop = NapiUtils::GetProperty(env, nv, "ui32")) {
+        impl->set_ui32(NapiUtils::GetScalarValue<uint32_t>(env, *prop));
+    }
+    if (auto prop = NapiUtils::GetProperty(env, nv, "ui64")) {
+        impl->set_ui64(NapiUtils::GetScalarValue<uint64_t>(env, *prop));
+    }
+    if (auto prop = NapiUtils::GetProperty(env, nv, "fi32")) {
+        impl->set_fi32(NapiUtils::GetScalarValue<uint32_t>(env, *prop));
+    }
+    if (auto prop = NapiUtils::GetProperty(env, nv, "fi64")) {
+        impl->set_fi64(NapiUtils::GetScalarValue<uint64_t>(env, *prop));
+    }
+    if (auto prop = NapiUtils::GetProperty(env, nv, "sfi32")) {
+        impl->set_sfi32(NapiUtils::GetScalarValue<int32_t>(env, *prop));
+    }
+    if (auto prop = NapiUtils::GetProperty(env, nv, "sfi64")) {
+        impl->set_sfi64(NapiUtils::GetScalarValue<int64_t>(env, *prop));
+    }
+    if (auto prop = NapiUtils::GetProperty(env, nv, "f32")) {
+        impl->set_f32(NapiUtils::GetScalarValue<float>(env, *prop));
+    }
+    if (auto prop = NapiUtils::GetProperty(env, nv, "f64")) {
+        impl->set_f64(NapiUtils::GetScalarValue<double>(env, *prop));
+    }
+    if (auto prop = NapiUtils::GetProperty(env, nv, "b")) {
+        impl->set_b(NapiUtils::GetScalarValue<bool>(env, *prop));
+    }
+    if (auto prop = NapiUtils::GetProperty(env, nv, "bin")) {
+        impl->set_bin(NapiUtils::GetUInt8ArrayValue(env, *prop));
+    }
+    if (auto prop = NapiUtils::GetProperty(env, nv, "nested")) {
+        example::Example_Nested_Stub::InitByNapiObj(env, *prop, impl->mutable_nested());
+    }
+    if (auto prop = NapiUtils::GetProperty(env, nv, "kind")) {
+        impl->set_kind(static_cast<example::Kind>(NapiUtils::GetScalarValue<int32_t>(env, *prop)));
+    }
+    if (auto prop = NapiUtils::GetProperty(env, nv, "strings")) {
+        NapiUtils::SetFromArrayValue(env, *impl->mutable_strings(), *prop, false);
+    }
+    if (auto prop = NapiUtils::GetProperty(env, nv, "bytess")) {
+        NapiUtils::SetFromArrayValue(env, *impl->mutable_bytess(), *prop, true);
+    }
+    if (auto prop = NapiUtils::GetProperty(env, nv, "i64s")) {
+        NapiUtils::SetFromArrayValue<int64_t>(env, *impl->mutable_i64s(), *prop);
+    }
+    if (auto prop = NapiUtils::GetProperty(env, nv, "repeated")) {
+        NapiUtils::SetFromArrayValue<example::Example_Nested>(env, *impl->mutable_repeated(), *prop);
+    }
+}
 napi_value Example_Stub::New(napi_env env, napi_callback_info info) {
-    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 20);
+    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
     if (args.size() == 1 && NapiUtils::IsNull(env, args[0])) {
         return thisArg;
     }
@@ -177,50 +250,8 @@ napi_value Example_Stub::New(napi_env env, napi_callback_info info) {
     } else {
         impl = new example::Example();
     }
-
-    switch (args.size()) {
-    case 20: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[19])) _SetSelect(env, args[19], impl);
-    case 19: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[18])) NapiUtils::SetFromArrayValue<example::Example_Nested>(env, *impl->mutable_repeated(), args[18]);
-    case 18: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[17])) NapiUtils::SetFromArrayValue<int64_t>(env, *impl->mutable_i64s(), args[17]);
-    case 17: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[16])) NapiUtils::SetFromArrayValue(env, *impl->mutable_bytess(), args[16], true);
-    case 16: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[15])) NapiUtils::SetFromArrayValue(env, *impl->mutable_strings(), args[15], false);
-    case 15: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[14])) impl->set_kind(static_cast<example::Kind>(NapiUtils::GetScalarValue<int32_t>(env, args[14])));
-    case 14: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[13])) impl->mutable_nested()->CopyFrom(*NapiUtils::Unwrap<example::Example_Nested>(env, args[13]));
-    case 13: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[12])) impl->set_bin(NapiUtils::GetUInt8ArrayValue(env, args[12]));
-    case 12: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[11])) impl->set_b(NapiUtils::GetScalarValue<bool>(env, args[11]));
-    case 11: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[10])) impl->set_f64(NapiUtils::GetScalarValue<double>(env, args[10]));
-    case 10: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[9])) impl->set_f32(NapiUtils::GetScalarValue<float>(env, args[9]));
-    case 9: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[8])) impl->set_sfi64(NapiUtils::GetScalarValue<int64_t>(env, args[8]));
-    case 8: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[7])) impl->set_sfi32(NapiUtils::GetScalarValue<int32_t>(env, args[7]));
-    case 7: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[6])) impl->set_fi64(NapiUtils::GetScalarValue<uint64_t>(env, args[6]));
-    case 6: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[5])) impl->set_fi32(NapiUtils::GetScalarValue<uint32_t>(env, args[5]));
-    case 5: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[4])) impl->set_ui64(NapiUtils::GetScalarValue<uint64_t>(env, args[4]));
-    case 4: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[3])) impl->set_ui32(NapiUtils::GetScalarValue<uint32_t>(env, args[3]));
-    case 3: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[2])) impl->set_i64(NapiUtils::GetScalarValue<int64_t>(env, args[2]));
-    case 2: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[1])) impl->set_i32(NapiUtils::GetScalarValue<int32_t>(env, args[1]));
-    case 1: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[0])) impl->set_name(NapiUtils::GetScalarValue<std::string>(env, args[0]));
-    default:
-        break;
+    if (args.size() != 0 && !NapiUtils::IsUndefined(env, args[0])) {
+        Example_Stub::InitByNapiObj(env, args[0], impl);
     }
     napi_wrap(env, thisArg, impl, Finalizer, nullptr, nullptr);
     return thisArg;
@@ -492,12 +523,7 @@ napi_value Example_Stub::GetNested(napi_env env, napi_callback_info info) {
 napi_value Example_Stub::SetNested(napi_env env, napi_callback_info info) {
     auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
     if (Example *impl = NapiUtils::Unwrap<Example>(env, thisArg)) {
-        auto value = NapiUtils::Unwrap<example::Example_Nested>(env, args[0]);
-    if (impl == nullptr || value == nullptr) {
-        OH_LOG_ERROR(LOG_APP, "[NU] impl=0x%{public}lx, value=0x%{public}lx", (uintptr_t)impl, (uintptr_t)value);
-        return NapiUtils::CreateUndefined(env);
-    }
-    impl->mutable_nested()->CopyFrom(*value);
+        example::Example_Nested_Stub::InitByNapiObj(env, args[0], impl->mutable_nested());
     }
     return NapiUtils::CreateUndefined(env);
 }
@@ -674,8 +700,30 @@ napi_value Person_Stub::Init(napi_env env, napi_value exports) {
     return exports;
 }
 
+void Person_Stub::InitByNapiObj(napi_env env, napi_value nv, example::Person *impl) {
+    if (auto cv = NapiUtils::Unwrap<example::Person>(env, nv)) {
+        impl->CopyFrom(*cv);
+        return;
+    }
+
+    if (auto prop = NapiUtils::GetProperty(env, nv, "name")) {
+        impl->set_name(NapiUtils::GetScalarValue<std::string>(env, *prop));
+    }
+    if (auto prop = NapiUtils::GetProperty(env, nv, "age")) {
+        impl->set_age(NapiUtils::GetScalarValue<int32_t>(env, *prop));
+    }
+    if (auto prop = NapiUtils::GetProperty(env, nv, "attributes")) {
+        NapiUtils::SetFromMapValue(env, *impl->mutable_attributes(), *prop);
+    }
+    if (auto prop = NapiUtils::GetProperty(env, nv, "addresses")) {
+        NapiUtils::SetFromMapValue(env, *impl->mutable_addresses(), *prop);
+    }
+    if (auto prop = NapiUtils::GetProperty(env, nv, "emails")) {
+        NapiUtils::SetFromArrayValue(env, *impl->mutable_emails(), *prop, false);
+    }
+}
 napi_value Person_Stub::New(napi_env env, napi_callback_info info) {
-    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 5);
+    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
     if (args.size() == 1 && NapiUtils::IsNull(env, args[0])) {
         return thisArg;
     }
@@ -687,20 +735,8 @@ napi_value Person_Stub::New(napi_env env, napi_callback_info info) {
     } else {
         impl = new example::Person();
     }
-
-    switch (args.size()) {
-    case 5: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[4])) NapiUtils::SetFromArrayValue(env, *impl->mutable_emails(), args[4], false);
-    case 4: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[3])) NapiUtils::SetFromMapValue(env, *impl->mutable_addresses(), args[3]);
-    case 3: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[2])) NapiUtils::SetFromMapValue(env, *impl->mutable_attributes(), args[2]);
-    case 2: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[1])) impl->set_age(NapiUtils::GetScalarValue<int32_t>(env, args[1]));
-    case 1: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[0])) impl->set_name(NapiUtils::GetScalarValue<std::string>(env, args[0]));
-    default:
-        break;
+    if (args.size() != 0 && !NapiUtils::IsUndefined(env, args[0])) {
+        Person_Stub::InitByNapiObj(env, args[0], impl);
     }
     napi_wrap(env, thisArg, impl, Finalizer, nullptr, nullptr);
     return thisArg;
@@ -836,8 +872,24 @@ napi_value Address_Stub::Init(napi_env env, napi_value exports) {
     return exports;
 }
 
+void Address_Stub::InitByNapiObj(napi_env env, napi_value nv, example::Address *impl) {
+    if (auto cv = NapiUtils::Unwrap<example::Address>(env, nv)) {
+        impl->CopyFrom(*cv);
+        return;
+    }
+
+    if (auto prop = NapiUtils::GetProperty(env, nv, "street")) {
+        impl->set_street(NapiUtils::GetScalarValue<std::string>(env, *prop));
+    }
+    if (auto prop = NapiUtils::GetProperty(env, nv, "city")) {
+        impl->set_city(NapiUtils::GetScalarValue<std::string>(env, *prop));
+    }
+    if (auto prop = NapiUtils::GetProperty(env, nv, "country")) {
+        impl->set_country(NapiUtils::GetScalarValue<std::string>(env, *prop));
+    }
+}
 napi_value Address_Stub::New(napi_env env, napi_callback_info info) {
-    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 3);
+    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
     if (args.size() == 1 && NapiUtils::IsNull(env, args[0])) {
         return thisArg;
     }
@@ -849,16 +901,8 @@ napi_value Address_Stub::New(napi_env env, napi_callback_info info) {
     } else {
         impl = new example::Address();
     }
-
-    switch (args.size()) {
-    case 3: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[2])) impl->set_country(NapiUtils::GetScalarValue<std::string>(env, args[2]));
-    case 2: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[1])) impl->set_city(NapiUtils::GetScalarValue<std::string>(env, args[1]));
-    case 1: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[0])) impl->set_street(NapiUtils::GetScalarValue<std::string>(env, args[0]));
-    default:
-        break;
+    if (args.size() != 0 && !NapiUtils::IsUndefined(env, args[0])) {
+        Address_Stub::InitByNapiObj(env, args[0], impl);
     }
     napi_wrap(env, thisArg, impl, Finalizer, nullptr, nullptr);
     return thisArg;

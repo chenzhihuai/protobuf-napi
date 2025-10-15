@@ -135,6 +135,15 @@ bool NapiUtils::IsUndefined(napi_env env, napi_value value) {
     return type == napi_undefined;
 }
 
+std::optional<napi_value> NapiUtils::GetProperty(napi_env env, napi_value obj, const std::string &name) {
+    napi_value result = nullptr;
+    if (napi_get_named_property(env, obj, name.c_str(), &result) == napi_ok && result != nullptr &&
+        !NapiUtils::IsUndefined(env, result) && !NapiUtils::IsNull(env, result)) {
+        return {result};
+    }
+    return {};
+}
+
 napi_value NapiUtils::CreateUInt8Array(napi_env env, const char *data, size_t length) {
     napi_value buffer = nullptr;
     void *bufferData = nullptr;

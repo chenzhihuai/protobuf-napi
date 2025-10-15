@@ -21,8 +21,6 @@ from .utils import (
     to_json_name,
 )
 
-import sys
-
 
 class TemplateRenderer:
     def __init__(self, pool: DescriptorPool) -> None:
@@ -87,6 +85,9 @@ public:
             delete reinterpret_cast<{namespace}::{message_name} *>(data);
         }}
     }}
+    // If a C++ pointer is wrapped in @p nv, use the pointer to initialize @p impl.
+    // Otherwise, try using the properties of @p nv.
+    static void InitByNapiObj(napi_env env, napi_value nv, {namespace}::{message_name} *impl);
 
     static napi_ref ctorRef;
 
@@ -225,11 +226,9 @@ napi_value {message_name}_Stub::Init(napi_env env, napi_value exports) {{
 """,
         ]
 
-    def message_ctor_stub(self, msg: DescriptorProto, parent_name: str = "", pkg_name: str = "") -> Sequence[str]:
-        """
-        生成消息的构造函数
-        消息的字段在构造函数中的排序为：required 字段、非 required 字段、oneof 字段，同类别中按照定义先后顺序排序
-        """
+    def message_init_by_napi_obj_stub(
+        self, msg: DescriptorProto, parent_name: str = "", pkg_name: str = ""
+    ) -> Sequence[str]:
         message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
 
         # Skip map entry types
@@ -240,31 +239,59 @@ napi_value {message_name}_Stub::Init(napi_env env, napi_value exports) {{
         oneofs = collect_oneof_fields(msg)
         required_fields = [
             f"""\
-    {from_napi_value(field, f"args[{i}]", pkg_name, self.pool)};\
+    if (auto prop = NapiUtils::GetProperty(env, nv, "{field.json_name}")) {{
+        {from_napi_value(field, f"*prop", pkg_name, self.pool)};
+    }}\
 """
-            for i, field in enumerate(required_fields)
+            for field in required_fields
             if not field.HasField("oneof_index")
         ]
-        total = len(required_fields) + len(optional_fields) + len(oneofs)
         oneof_fields = [
             f"""\
-    case {total - i}: // fallthrough
-        if (!NapiUtils::IsUndefined(env, args[{total - i - 1}])) _Set{oneof[0].name.capitalize()}(env, args[{total - i - 1}], impl);\
+    if (auto prop = NapiUtils::GetProperty(env, nv, "{to_json_name(oneof[0].name)}")) {{
+        _Set{oneof[0].name.capitalize()}(env, *prop, impl);
+    }}\
 """
-            for i, oneof in enumerate(reversed(oneofs), start=len(required_fields))
+            for oneof in oneofs
         ]
         optional_fields = [
             f"""\
-    case {total - i}: // fallthrough
-        {from_napi_value(field, f"args[{total - i - 1}]", pkg_name, self.pool)};\
+    if (auto prop = NapiUtils::GetProperty(env, nv, "{field.json_name}")) {{
+        {from_napi_value(field, f"*prop", pkg_name, self.pool)};
+    }}\
 """
-            for i, field in enumerate(reversed(optional_fields), len(required_fields) + len(oneofs))
+            for field in optional_fields
         ]
         full_type_name = f'{pkg_name.replace(".", "::")}::{message_name}'
         return [
             f"""\
+void {message_name}_Stub::InitByNapiObj(napi_env env, napi_value nv, {full_type_name} *impl) {{
+    if (auto cv = NapiUtils::Unwrap<{full_type_name}>(env, nv)) {{
+        impl->CopyFrom(*cv);
+        return;
+    }}
+""",
+            *required_fields,
+            *oneof_fields,
+            *optional_fields,
+            "}",
+        ]
+
+    def message_ctor_stub(self, msg: DescriptorProto, parent_name: str = "", pkg_name: str = "") -> Sequence[str]:
+        """
+        生成消息的构造函数
+        """
+        message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
+
+        # Skip map entry types
+        if msg.options and msg.options.map_entry:
+            return []
+
+        full_type_name = f'{pkg_name.replace(".", "::")}::{message_name}'
+        return [
+            f"""\
 napi_value {message_name}_Stub::New(napi_env env, napi_callback_info info) {{
-    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, {total});
+    auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
     if (args.size() == 1 && NapiUtils::IsNull(env, args[0])) {{
         return thisArg;
     }}
@@ -276,22 +303,12 @@ napi_value {message_name}_Stub::New(napi_env env, napi_callback_info info) {{
     }} else {{
         impl = new {full_type_name}();
     }}
-""",
-            *required_fields,
-            """\
-    switch (args.size()) {\
-""",
-            *oneof_fields,
-            *optional_fields,
-            """\
-    default:
-        break;
-    }\
-""",
-            """\
+    if (args.size() != 0 && !NapiUtils::IsUndefined(env, args[0])) {{
+        {message_name}_Stub::InitByNapiObj(env, args[0], impl);
+    }}
     napi_wrap(env, thisArg, impl, Finalizer, nullptr, nullptr);
     return thisArg;
-}
+}}
 """,
         ]
 
@@ -373,7 +390,7 @@ napi_value {msg_name}_Stub::Get{field.name.capitalize()}(napi_env env, napi_call
 napi_value {msg_name}_Stub::Set{field.name.capitalize()}(napi_env env, napi_callback_info info) {{
     auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
     if ({msg_name} *impl = NapiUtils::Unwrap<{msg_name}>(env, thisArg)) {{
-        {from_napi_value(field, "args[0]", pkg_name, self.pool, True)};
+        {from_napi_value(field, "args[0]", pkg_name, self.pool)};
     }}
     return NapiUtils::CreateUndefined(env);
 }}
@@ -399,7 +416,7 @@ napi_value {msg_name}_Stub::Set{field.name.capitalize()}(napi_env env, napi_call
         cases_in_setter = [
             f"""\
     if (kase == "{field.json_name}") {{
-        {from_napi_value(field, "value", pkg_name, self.pool)};
+        {from_napi_value(field, "value", pkg_name, self.pool, True)};
         return undefined;
     }}\
 """
@@ -511,27 +528,20 @@ napi_value {msg_name}_Stub::_Set{oneof.name.capitalize()}(napi_env env, napi_val
         required_members = [
             f"  required {field.json_name}: {get_ts_type(field, package_name, self.pool)};" for field in required_fields
         ]
-        required_params = [
-            f"{field.json_name}: {get_ts_type(field, package_name, self.pool)}" for field in required_fields
-        ]
         optional_members = [
-            f"  {field.json_name}{'?' if is_message(field) else ''}: {get_ts_type(field, package_name, self.pool)};" for field in optional_fields
-        ]
-        optional_params = [
-            f"{field.json_name}?: {get_ts_type(field, package_name, self.pool)}" for field in optional_fields
+            f"  {field.json_name}{'?' if is_message(field) else ''}: {get_ts_type(field, package_name, self.pool)};"
+            for field in optional_fields
         ]
         oneofs = collect_oneof_fields(msg)
         oneof_members = [
             f"  {to_json_name(oneof.name)}: {get_ts_oneof_type(fields, package_name, self.pool)};"
             for oneof, fields in oneofs
         ]
-        oneof_params = [
-            f"{oneof.name}?: {get_ts_oneof_type(fields, package_name, self.pool)}" for oneof, fields in oneofs
-        ]
         return [
+            f"export interface ${message_name} extends Partial<{message_name}> {{}}",
             f"export declare class {message_name} {{",
             "\n".join([*required_members, *optional_members, *oneof_members]),
-            f"  constructor({', '.join([*required_params, *optional_params, *oneof_params])});",
+            f"  constructor(init?: ${message_name});",
             f"  clone(): {message_name};" if enable_clone else "",
             f"  toBinary(): Uint8Array;",
             f"  static fromBinary(data: Uint8Array): {message_name};",

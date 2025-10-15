@@ -44,6 +44,7 @@ napi_value CreateUndefined(napi_env env);
 napi_value CreateNull(napi_env env);
 bool IsNull(napi_env env, napi_value value);
 bool IsUndefined(napi_env env, napi_value value);
+std::optional<napi_value> GetProperty(napi_env env, napi_value obj, const std::string &name);
 template <typename T>
 napi_value CreateScalarValue(napi_env env, T value) {
     napi_value result = nullptr;

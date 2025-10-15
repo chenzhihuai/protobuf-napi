@@ -14,14 +14,16 @@ export enum Example_InnerKind {
   IKSecond = 12,
 }
 
+export interface $Example_Nested extends Partial<Example_Nested> {}
 export declare class Example_Nested {
   name: string;
-  constructor(name?: string);
+  constructor(init?: $Example_Nested);
   clone(): Example_Nested;
   toBinary(): Uint8Array;
   static fromBinary(data: Uint8Array): Example_Nested;
 }
 
+export interface $Example extends Partial<Example> {}
 export declare class Example {
   name: string;
   i32: number;
@@ -43,29 +45,31 @@ export declare class Example {
   i64s: bigint[];
   repeated: Example_Nested[];
   select: {case: "sX", value: string} | {case: "iX", value: number} | {case: undefined, value: undefined};
-  constructor(name?: string, i32?: number, i64?: bigint, ui32?: number, ui64?: bigint, fi32?: number, fi64?: bigint, sfi32?: number, sfi64?: bigint, f32?: number, f64?: number, b?: boolean, bin?: Uint8Array, nested?: Example_Nested, kind?: Kind, strings?: string[], bytess?: Uint8Array[], i64s?: bigint[], repeated?: Example_Nested[], select?: {case: "sX", value: string} | {case: "iX", value: number} | {case: undefined, value: undefined});
+  constructor(init?: $Example);
   clone(): Example;
   toBinary(): Uint8Array;
   static fromBinary(data: Uint8Array): Example;
 }
 
+export interface $Person extends Partial<Person> {}
 export declare class Person {
   name: string;
   age: number;
   attributes: { [key: string]: string };
   addresses: { [key: string]: Address };
   emails: string[];
-  constructor(name?: string, age?: number, attributes?: { [key: string]: string }, addresses?: { [key: string]: Address }, emails?: string[]);
+  constructor(init?: $Person);
   clone(): Person;
   toBinary(): Uint8Array;
   static fromBinary(data: Uint8Array): Person;
 }
 
+export interface $Address extends Partial<Address> {}
 export declare class Address {
   street: string;
   city: string;
   country: string;
-  constructor(street?: string, city?: string, country?: string);
+  constructor(init?: $Address);
   clone(): Address;
   toBinary(): Uint8Array;
   static fromBinary(data: Uint8Array): Address;

@@ -30,13 +30,29 @@ struct Index {
           this.fontSize = "14fp";
           hilog.warn(0, "XXX", "....1");
           let start = systemDateTime.getTime(true);
-          let nested = new Example_Nested("Alice");
+          let nested = new Example_Nested({ name: "Alice" });
           let bytesArray: Uint8Array[] = [];
           bytesArray.push(new Uint8Array([1, 2, 3]))
           bytesArray.push(new Uint8Array([11, 22, 33]))
-          let example =
-            new Example(this.randomStr, 9, 99n, 999, 9999n, 99999, 999999n, 9999999, 99999999n, 88.0, 888.0, true,
-              encodeStringToUint8Array(this.randomStr), nested, Kind.kind_first, ["a", "b", "c"], bytesArray);
+          let example = new Example({
+            name: this.randomStr,
+            i32: 9,
+            i64: 99n,
+            ui32: 999,
+            ui64: 9999n,
+            fi32: 99999,
+            fi64: 999999n,
+            sfi32: 9999999,
+            sfi64: 99999999n,
+            f32: 88.0,
+            f64: 888.0,
+            b: true,
+            bin: encodeStringToUint8Array(this.randomStr),
+            nested,
+            kind: Kind.kind_first,
+            strings: ["a", "b", "c"],
+            bytess: bytesArray
+          });
           // hilog.warn(0, "XXX", "....2");
           let bin = example.toBinary();
           let binSize = bin.length;
@@ -53,24 +69,26 @@ struct Index {
           this.message += "\ntemp.kind === Kind.kind_first " + (temp.kind === Kind.kind_first);
           this.message += "\ntemp.strings = " + temp.strings.toString();
           this.message += "\ntemp.bytess = " + toStringX(temp.bytess);
+          this.message += "\ntemp.nested.name = " + temp.nested?.name;
           this.message += '\nObject.keys(Kind) = ' + Object.keys(Kind);
           this.message += "\nJSON.stringfy(temp) = " + JSON.stringify(temp);
           this.message += "\nnew Example().nested = " + new Example().nested;
+          let ex2 = example.clone()
 
           if (
             temp.name == example.name &&
-            temp.i32 == example.i32 &&
-            temp.i64 == example.i64 &&
-            temp.ui32 == example.ui32 &&
-            temp.ui64 == example.ui64 &&
-            temp.fi32 == example.fi32 &&
-            temp.fi64 == example.fi64 &&
-            temp.sfi32 == example.sfi32 &&
-            temp.sfi64 == example.sfi64 &&
-            temp.f32 == example.f32 &&
-            temp.f64 == example.f64 &&
-            temp.b == example.b &&
-            temp.nested?.name == example.nested?.name &&
+              temp.i32 == example.i32 &&
+              temp.i64 == example.i64 &&
+              temp.ui32 == example.ui32 &&
+              temp.ui64 == example.ui64 &&
+              temp.fi32 == example.fi32 &&
+              temp.fi64 == example.fi64 &&
+              temp.sfi32 == example.sfi32 &&
+              temp.sfi64 == example.sfi64 &&
+              temp.f32 == example.f32 &&
+              temp.f64 == example.f64 &&
+              temp.b == example.b &&
+              temp.nested?.name == example.nested?.name &&
             areEqual(temp.bin!, example.bin!)
           ) {
             this.message += "\nok" + "\n" + temp.name + "\n" + example.nested?.name;
