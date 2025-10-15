@@ -100,7 +100,10 @@ let person = new Person()
 person.name = 'Alice'
 person.age = 18
 // or
-let person1 = new Person('Alice', 18)
+let person1 = new Person({
+    name: 'Alice',
+    age: 18
+})
 ```
 
 ### 序列化

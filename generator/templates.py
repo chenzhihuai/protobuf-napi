@@ -547,3 +547,12 @@ napi_value {msg_name}_Stub::_Set{oneof.name.capitalize()}(napi_env env, napi_val
             f"  static fromBinary(data: Uint8Array): {message_name};",
             "}",
         ]
+
+    def index_ts(self, symbol_map: dict[ProtoFile, tuple[list[str], list[str]]]):
+        lines = ["export {", "  setArenaEnabled,", "  toJsonString,"]
+        for proto_file, symbols in symbol_map.items():
+            lines.append(f"  // {proto_file.fd.name}")
+            lines.extend([f"  {enum}," for enum in symbols[0]])
+            lines.extend([f"  {clazz}, ${clazz}," for clazz in symbols[1]])
+        lines.append("} from 'MODIFY_ME_TO_YOUR_REAL_SO_NAME';")
+        return lines

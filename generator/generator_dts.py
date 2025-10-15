@@ -16,7 +16,7 @@ from .descriptor_ext import ProtoFile
 from .utils import collect_oneof_fields
 
 
-def _generate_single_file_dts(proto: ProtoFile, file_map: Mapping[str, ProtoFile], renderer: TemplateRenderer) -> str:
+def generate_single_file_dts(proto: ProtoFile, file_map: Mapping[str, ProtoFile], renderer: TemplateRenderer) -> str:
     lines: list[str] = []
 
     # 1. 文件头
@@ -30,9 +30,6 @@ def _generate_single_file_dts(proto: ProtoFile, file_map: Mapping[str, ProtoFile
             f'import {{ {", ".join(all_symbols_in_file(file_map[dep]))} }} from "./{file_map[dep].cc_dts_name[:-5]}"'
         )
     lines.append("")
-
-    pkg_name = proto.fd.package
-    namespace = pkg_name.replace(".", "::")
 
     # 3. 枚举
     for enum in proto.fd.enum_type:

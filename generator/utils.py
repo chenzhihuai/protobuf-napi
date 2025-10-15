@@ -408,3 +408,9 @@ def from_napi_value(field: FieldDP, napi_value: str, pkg_name: str, pool: Descri
             else f"if (!NapiUtils::IsUndefined(env, {napi_value})) NapiUtils::SetFromArrayValue<int32_t>(env, *impl->mutable_{field_name}(), {napi_value})"
         )
     return f"/* unsupported field {field_name} with type {field.type_name} */"
+
+
+def replace_suffix(name: str, old_suffix: str, new_suffix: str):
+    if name.endswith(old_suffix):
+        return name[: -len(old_suffix)] + new_suffix
+    return name

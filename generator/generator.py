@@ -15,22 +15,23 @@ from .options import parse_options
 from .templates import TemplateRenderer
 from .descriptor_ext import ProtoFile
 from .utils import collect_oneof_fields
-from .generator_dts import _generate_single_file_dts
+from .generator_dts import generate_single_file_dts
 
 
-def _output_filename(proto_name: str) -> tuple[str, str, str]:
+def output_filename(proto_name: str) -> tuple[str, str, str]:
     # 例：foo/bar.proto -> foo/bar.napi.cc
     base = os.path.splitext(proto_name)[0]
-    return (f"{base}.napi.h", f"{base}.napi.cc", f"{base}.d.ts")
+    return (f"{base}.napi.h", f"{base}.napi.cc", f"{base}_pb.d.ts")
 
 
-def _generate_single_file(
+def generate_single_file(
     proto: ProtoFile, file_map: Mapping[str, ProtoFile], renderer: TemplateRenderer
 ) -> tuple[str, str, str]:
+    renderer.clear()
     return (
         _generate_single_file_header(proto, file_map, renderer),
         _generate_single_file_cc(proto, file_map, renderer),
-        _generate_single_file_dts(proto, file_map, renderer),
+        generate_single_file_dts(proto, file_map, renderer),
     )
 
 
@@ -62,8 +63,6 @@ def _generate_single_file_header(
     namespace = pkg_name.replace(".", "::")
     if namespace:
         lines.append(f"namespace {namespace} {{")
-
-    renderer.clear()
 
     # 3. 枚举
     if proto.opts.disable_const_enum:

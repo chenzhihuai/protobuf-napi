@@ -73,7 +73,7 @@ struct Index {
           this.message += '\nObject.keys(Kind) = ' + Object.keys(Kind);
           this.message += "\nJSON.stringfy(temp) = " + JSON.stringify(temp);
           this.message += "\nnew Example().nested = " + new Example().nested;
-          let ex2 = example.clone()
+          let ex2: Example = example.clone()
 
           if (
             temp.name == example.name &&
