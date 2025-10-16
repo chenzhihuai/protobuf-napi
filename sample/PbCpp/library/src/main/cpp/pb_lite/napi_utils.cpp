@@ -1,4 +1,69 @@
+#include <unordered_map>
+
 #include "napi_utils.h"
+
+#include "google/protobuf/message.h"
+#include "google/protobuf/util/json_util.h"
+
+namespace {
+std::unordered_map<const google::protobuf::Arena *, size_t> arenaMap;
+std::mutex arenaMtx;
+} // namespace
+
+std::atomic_bool NapiUtils::g_ENABLE_ARENA = true;
+
+napi_value NapiUtils::SetArenaEnabled(napi_env env, napi_callback_info info) {
+    static std::atomic_bool hasRun = false;
+    if (hasRun.exchange(true)) {
+        OH_LOG_WARN(LOG_APP, "[NU] Arena state can only be set once, this invoke is ignored");
+        return CreateUndefined(env);
+    }
+    auto args = GetArgs(env, info, 1);
+    bool enable = NapiUtils::GetScalarValue<bool>(env, args[0]);
+    g_ENABLE_ARENA.store(enable);
+    OH_LOG_INFO(LOG_APP, "[NU] Set arena state to %{public}s", enable ? "enabled" : "disabled");
+    return CreateUndefined(env);
+}
+
+napi_value NapiUtils::ToJsonString(napi_env env, napi_callback_info info) {
+    auto args = GetArgs(env, info, 1);
+    if (auto impl = Unwrap<google::protobuf::Message>(env, args[0]); impl) {
+        std::string json;
+        if (google::protobuf::util::MessageToJsonString(*impl, &json).ok()) {
+            return CreateScalarValue<std::string>(env, json);
+        }
+        OH_LOG_ERROR(LOG_APP, "[NU] Failed to serialize message to json string");
+    }
+    return CreateScalarValue<std::string>(env, "");
+}
+
+void NapiUtils::IncArenaRefCount(const google::protobuf::Arena *arena) {
+    std::lock_guard<std::mutex> lock(arenaMtx);
+    if (auto found = arenaMap.find(arena); found != arenaMap.end()) {
+        ++found->second;
+    } else {
+        arenaMap.emplace(arena, 1);
+    }
+    OH_LOG_INFO(LOG_APP, "[NU] Increased arena 0x%{public}lx RC => %{public}lu", reinterpret_cast<uintptr_t>(arena),
+                arenaMap[arena]);
+}
+
+void NapiUtils::DecArenaRefCount(const google::protobuf::Arena *arena) {
+    std::lock_guard<std::mutex> lock(arenaMtx);
+    if (auto found = arenaMap.find(arena); found != arenaMap.end()) {
+        if (found->second > 1) {
+            OH_LOG_INFO(LOG_APP, "[NU] Decrease arena 0x%{public}lx RC => %{public}lu", reinterpret_cast<uintptr_t>(arena),
+                        found->second - 1);
+            --found->second;
+        } else {
+            OH_LOG_INFO(LOG_APP, "[NU] Delete arena 0x%{public}lx", reinterpret_cast<uintptr_t>(arena));
+            arenaMap.erase(arena);
+            delete arena;
+        }
+    } else {
+        OH_LOG_ERROR(LOG_APP, "[NU] Decreased arena 0x%{public}lx NOT FOUND", reinterpret_cast<uintptr_t>(arena));
+    }
+}
 
 napi_value NapiUtils::GetThis(napi_env env, napi_callback_info info) {
     napi_value thisArg;
@@ -61,6 +126,24 @@ bool NapiUtils::IsNull(napi_env env, napi_value value) {
     return type == napi_null;
 }
 
+bool NapiUtils::IsUndefined(napi_env env, napi_value value) {
+    napi_valuetype type = napi_null;
+    if (napi_typeof(env, value, &type) != napi_ok) {
+        OH_LOG_ERROR(LOG_APP, "[NU] Failed to get value type");
+        return false;
+    }
+    return type == napi_undefined;
+}
+
+std::optional<napi_value> NapiUtils::GetProperty(napi_env env, napi_value obj, const std::string &name) {
+    napi_value result = nullptr;
+    if (napi_get_named_property(env, obj, name.c_str(), &result) == napi_ok && result != nullptr &&
+        !NapiUtils::IsUndefined(env, result) && !NapiUtils::IsNull(env, result)) {
+        return {result};
+    }
+    return {};
+}
+
 napi_value NapiUtils::CreateUInt8Array(napi_env env, const char *data, size_t length) {
     napi_value buffer = nullptr;
     void *bufferData = nullptr;
@@ -119,21 +202,25 @@ napi_value NapiUtils::CreateArray(napi_env env, const std::vector<napi_value> &e
     return result;
 }
 
-napi_value NapiUtils::FromBinary(napi_env env, napi_callback_info info, google::protobuf::MessageLite *impl,
-                                 napi_ref ctorRef, napi_finalize finalizer) {
-    auto args = NapiUtils::GetArgs(env, info, 1);
+napi_value NapiUtils::NewInstance(napi_env env, napi_ref ctorRef) {
     napi_value ctor = nullptr;
     napi_value thisArg = nullptr;
     napi_get_reference_value(env, ctorRef, &ctor);
     napi_value ctorArgs[1] = {NapiUtils::CreateNull(env)};
     napi_new_instance(env, ctor, 1, ctorArgs, &thisArg);
+    return thisArg;
+}
 
+napi_value NapiUtils::FromBinary(napi_env env, napi_callback_info info, google::protobuf::MessageLite *impl,
+                                 napi_ref ctorRef, napi_finalize finalizer) {
+    auto args = NapiUtils::GetArgs(env, info, 1);
     napi_typedarray_type type;
     size_t length = 0;
     void *dataPtr = nullptr;
     napi_get_typedarray_info(env, args[0], &type, &length, &dataPtr, nullptr, nullptr);
 
     impl->ParseFromArray(dataPtr, length);
+    napi_value thisArg = NewInstance(env, ctorRef);
     napi_wrap(env, thisArg, impl, finalizer, nullptr, nullptr);
     return thisArg;
 }

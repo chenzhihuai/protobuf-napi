@@ -20,16 +20,19 @@
 #include "google/protobuf/io/coded_stream.h"
 #include "google/protobuf/arena.h"
 #include "google/protobuf/arenastring.h"
-#include "google/protobuf/generated_message_tctable_decl.h"
 #include "google/protobuf/generated_message_util.h"
 #include "google/protobuf/metadata_lite.h"
+#include "google/protobuf/generated_message_reflection.h"
+#include "google/protobuf/message.h"
 #include "google/protobuf/message_lite.h"
 #include "google/protobuf/repeated_field.h"  // IWYU pragma: export
 #include "google/protobuf/extension_set.h"  // IWYU pragma: export
 #include "google/protobuf/map.h"  // IWYU pragma: export
 #include "google/protobuf/map_type_handler.h"  // IWYU pragma: export
-#include "google/protobuf/map_field_lite.h"
-#include "google/protobuf/generated_enum_util.h"
+#include "google/protobuf/map_entry.h"
+#include "google/protobuf/map_field_inl.h"
+#include "google/protobuf/generated_enum_reflection.h"
+#include "google/protobuf/unknown_field_set.h"
 // @@protoc_insertion_point(includes)
 
 // Must be included last.
@@ -50,28 +53,44 @@ template <typename T>
 struct TableStruct_example_2eproto {
   static const ::uint32_t offsets[];
 };
+extern "C" {
+extern const ::google::protobuf::internal::DescriptorTable descriptor_table_example_2eproto;
+}  // extern "C"
 namespace example {
+enum Example_InnerKind : int;
+extern const uint32_t Example_InnerKind_internal_data_[];
 enum Kind : int;
 extern const uint32_t Kind_internal_data_[];
 class Address;
 struct AddressDefaultTypeInternal;
 extern AddressDefaultTypeInternal _Address_default_instance_;
-extern const ::google::protobuf::internal::ClassDataLite<16> Address_class_data_;
+extern const ::google::protobuf::internal::ClassDataFull Address_class_data_;
 class Example;
 struct ExampleDefaultTypeInternal;
 extern ExampleDefaultTypeInternal _Example_default_instance_;
-extern const ::google::protobuf::internal::ClassDataLite<16> Example_class_data_;
+extern const ::google::protobuf::internal::ClassDataFull Example_class_data_;
 class Example_Nested;
 struct Example_NestedDefaultTypeInternal;
 extern Example_NestedDefaultTypeInternal _Example_Nested_default_instance_;
-extern const ::google::protobuf::internal::ClassDataLite<23> Example_Nested_class_data_;
+extern const ::google::protobuf::internal::ClassDataFull Example_Nested_class_data_;
 class Person;
 struct PersonDefaultTypeInternal;
 extern PersonDefaultTypeInternal _Person_default_instance_;
-extern const ::google::protobuf::internal::ClassDataLite<15> Person_class_data_;
+extern const ::google::protobuf::internal::ClassDataFull Person_class_data_;
+class Person_AddressesEntry_DoNotUse;
+struct Person_AddressesEntry_DoNotUseDefaultTypeInternal;
+extern Person_AddressesEntry_DoNotUseDefaultTypeInternal _Person_AddressesEntry_DoNotUse_default_instance_;
+extern const ::google::protobuf::internal::ClassDataFull Person_AddressesEntry_DoNotUse_class_data_;
+class Person_AttributesEntry_DoNotUse;
+struct Person_AttributesEntry_DoNotUseDefaultTypeInternal;
+extern Person_AttributesEntry_DoNotUseDefaultTypeInternal _Person_AttributesEntry_DoNotUse_default_instance_;
+extern const ::google::protobuf::internal::ClassDataFull Person_AttributesEntry_DoNotUse_class_data_;
 }  // namespace example
 namespace google {
 namespace protobuf {
+template <>
+internal::EnumTraitsT<::example::Example_InnerKind_internal_data_>
+    internal::EnumTraitsImpl::value<::example::Example_InnerKind>;
 template <>
 internal::EnumTraitsT<::example::Kind_internal_data_>
     internal::EnumTraitsImpl::value<::example::Kind>;
@@ -79,9 +98,46 @@ internal::EnumTraitsT<::example::Kind_internal_data_>
 }  // namespace google
 
 namespace example {
+enum Example_InnerKind : int {
+  Example_InnerKind_IK_UNKNOWN = 0,
+  Example_InnerKind_IK_first = 11,
+  Example_InnerKind_IKSecond = 12,
+  Example_InnerKind_Example_InnerKind_INT_MIN_SENTINEL_DO_NOT_USE_ =
+      std::numeric_limits<::int32_t>::min(),
+  Example_InnerKind_Example_InnerKind_INT_MAX_SENTINEL_DO_NOT_USE_ =
+      std::numeric_limits<::int32_t>::max(),
+};
+
+extern const uint32_t Example_InnerKind_internal_data_[];
+inline constexpr Example_InnerKind Example_InnerKind_InnerKind_MIN =
+    static_cast<Example_InnerKind>(0);
+inline constexpr Example_InnerKind Example_InnerKind_InnerKind_MAX =
+    static_cast<Example_InnerKind>(12);
+inline bool Example_InnerKind_IsValid(int value) {
+  return 0 <= value && value <= 12 && ((6145u >> value) & 1) != 0;
+}
+inline constexpr int Example_InnerKind_InnerKind_ARRAYSIZE = 12 + 1;
+const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL Example_InnerKind_descriptor();
+template <typename T>
+const std::string& Example_InnerKind_Name(T value) {
+  static_assert(std::is_same<T, Example_InnerKind>::value ||
+                    std::is_integral<T>::value,
+                "Incorrect type passed to InnerKind_Name().");
+  return Example_InnerKind_Name(static_cast<Example_InnerKind>(value));
+}
+template <>
+inline const std::string& Example_InnerKind_Name(Example_InnerKind value) {
+  return ::google::protobuf::internal::NameOfDenseEnum<Example_InnerKind_descriptor, 0, 12>(
+      static_cast<int>(value));
+}
+inline bool Example_InnerKind_Parse(
+    absl::string_view name, Example_InnerKind* PROTOBUF_NONNULL value) {
+  return ::google::protobuf::internal::ParseNamedEnum<Example_InnerKind>(Example_InnerKind_descriptor(), name,
+                                           value);
+}
 enum Kind : int {
   KIND_UNKNOWN = 0,
-  kind_first = 1,
+  kind_first = 10,
   KindSecond = 2,
   Kind_INT_MIN_SENTINEL_DO_NOT_USE_ =
       std::numeric_limits<::int32_t>::min(),
@@ -93,12 +149,12 @@ extern const uint32_t Kind_internal_data_[];
 inline constexpr Kind Kind_MIN =
     static_cast<Kind>(0);
 inline constexpr Kind Kind_MAX =
-    static_cast<Kind>(2);
+    static_cast<Kind>(10);
 inline bool Kind_IsValid(int value) {
-  return 0 <= value && value <= 2;
+  return 0 <= value && value <= 10 && ((1029u >> value) & 1) != 0;
 }
-inline constexpr int Kind_ARRAYSIZE = 2 + 1;
-const std::string& Kind_Name(Kind value);
+inline constexpr int Kind_ARRAYSIZE = 10 + 1;
+const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL Kind_descriptor();
 template <typename T>
 const std::string& Kind_Name(T value) {
   static_assert(std::is_same<T, Kind>::value ||
@@ -106,17 +162,62 @@ const std::string& Kind_Name(T value) {
                 "Incorrect type passed to Kind_Name().");
   return Kind_Name(static_cast<Kind>(value));
 }
-bool Kind_Parse(
-    absl::string_view name, Kind* PROTOBUF_NONNULL value);
+template <>
+inline const std::string& Kind_Name(Kind value) {
+  return ::google::protobuf::internal::NameOfDenseEnum<Kind_descriptor, 0, 10>(
+      static_cast<int>(value));
+}
+inline bool Kind_Parse(
+    absl::string_view name, Kind* PROTOBUF_NONNULL value) {
+  return ::google::protobuf::internal::ParseNamedEnum<Kind>(Kind_descriptor(), name,
+                                           value);
+}
 
 // ===================================================================
 
 
 // -------------------------------------------------------------------
 
+class Person_AttributesEntry_DoNotUse final
+    : public ::google::protobuf::internal::MapEntry<std::string, std::string,
+                             ::google::protobuf::internal::WireFormatLite::TYPE_STRING,
+                             ::google::protobuf::internal::WireFormatLite::TYPE_STRING> {
+ public:
+  using SuperType =
+      ::google::protobuf::internal::MapEntry<std::string, std::string,
+                      ::google::protobuf::internal::WireFormatLite::TYPE_STRING,
+                      ::google::protobuf::internal::WireFormatLite::TYPE_STRING>;
+  Person_AttributesEntry_DoNotUse();
+  template <typename = void>
+  explicit PROTOBUF_CONSTEXPR Person_AttributesEntry_DoNotUse(::google::protobuf::internal::ConstantInitialized);
+  explicit Person_AttributesEntry_DoNotUse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr const void* PROTOBUF_NONNULL internal_default_instance() {
+    return &_Person_AttributesEntry_DoNotUse_default_instance_;
+  }
+
+
+  static constexpr auto InternalGenerateClassData_();
+
+ private:
+  friend class ::google::protobuf::MessageLite;
+  friend struct ::TableStruct_example_2eproto;
+
+  friend class ::google::protobuf::internal::TcParser;
+  static const ::google::protobuf::internal::TcParseTable<1, 2,
+                                   0, 47,
+                                   2>
+      _table_;
+
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+};
+extern const ::google::protobuf::internal::ClassDataFull Person_AttributesEntry_DoNotUse_class_data_;
 // -------------------------------------------------------------------
 
-class Example_Nested final : public ::google::protobuf::MessageLite
+class Example_Nested final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:example.Example.Nested) */ {
  public:
   inline Example_Nested() : Example_Nested(nullptr) {}
@@ -149,15 +250,24 @@ class Example_Nested final : public ::google::protobuf::MessageLite
     return *this;
   }
 
-  inline const std::string& unknown_fields() const
+  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
       ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return _internal_metadata_.unknown_fields<std::string>(::google::protobuf::internal::GetEmptyString);
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
   }
-  inline std::string* PROTOBUF_NONNULL mutable_unknown_fields()
+  inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL mutable_unknown_fields()
       ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return _internal_metadata_.mutable_unknown_fields<std::string>();
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
   }
 
+  static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
   static const Example_Nested& default_instance() {
     return *reinterpret_cast<const Example_Nested*>(
         &_Example_Nested_default_instance_);
@@ -181,40 +291,8 @@ class Example_Nested final : public ::google::protobuf::MessageLite
   // implements Message ----------------------------------------------
 
   Example_Nested* PROTOBUF_NONNULL New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
-    return ::google::protobuf::MessageLite::DefaultConstruct<Example_Nested>(arena);
+    return ::google::protobuf::Message::DefaultConstruct<Example_Nested>(arena);
   }
-  void CopyFrom(const Example_Nested& from);
-  void MergeFrom(const Example_Nested& from) { Example_Nested::MergeImpl(*this, from); }
-
-  private:
-  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
-                        const ::google::protobuf::MessageLite& from_msg);
-
-  public:
-  bool IsInitialized() const {
-    return true;
-  }
-  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
-  #if defined(PROTOBUF_CUSTOM_VTABLE)
-  private:
-  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
-  static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
-      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
-      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
-
-  public:
-  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
-  ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
-      ::uint8_t* PROTOBUF_NONNULL target,
-      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
-    return _InternalSerialize(*this, target, stream);
-  }
-  #else   // PROTOBUF_CUSTOM_VTABLE
-  ::size_t ByteSizeLong() const final;
-  ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
-      ::uint8_t* PROTOBUF_NONNULL target,
-      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
-  #endif  // PROTOBUF_CUSTOM_VTABLE
   int GetCachedSize() const { return _impl_._cached_size_.Get(); }
 
   private:
@@ -243,6 +321,7 @@ class Example_Nested final : public ::google::protobuf::MessageLite
  public:
   static constexpr auto InternalGenerateClassData_();
 
+  ::google::protobuf::Metadata GetMetadata() const;
   // nested types ----------------------------------------------------
 
   // accessors -------------------------------------------------------
@@ -297,10 +376,10 @@ class Example_Nested final : public ::google::protobuf::MessageLite
   friend struct ::TableStruct_example_2eproto;
 };
 
-extern const ::google::protobuf::internal::ClassDataLite<23> Example_Nested_class_data_;
+extern const ::google::protobuf::internal::ClassDataFull Example_Nested_class_data_;
 // -------------------------------------------------------------------
 
-class Address final : public ::google::protobuf::MessageLite
+class Address final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:example.Address) */ {
  public:
   inline Address() : Address(nullptr) {}
@@ -333,15 +412,24 @@ class Address final : public ::google::protobuf::MessageLite
     return *this;
   }
 
-  inline const std::string& unknown_fields() const
+  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
       ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return _internal_metadata_.unknown_fields<std::string>(::google::protobuf::internal::GetEmptyString);
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
   }
-  inline std::string* PROTOBUF_NONNULL mutable_unknown_fields()
+  inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL mutable_unknown_fields()
       ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return _internal_metadata_.mutable_unknown_fields<std::string>();
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
   }
 
+  static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
   static const Address& default_instance() {
     return *reinterpret_cast<const Address*>(
         &_Address_default_instance_);
@@ -365,40 +453,8 @@ class Address final : public ::google::protobuf::MessageLite
   // implements Message ----------------------------------------------
 
   Address* PROTOBUF_NONNULL New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
-    return ::google::protobuf::MessageLite::DefaultConstruct<Address>(arena);
+    return ::google::protobuf::Message::DefaultConstruct<Address>(arena);
   }
-  void CopyFrom(const Address& from);
-  void MergeFrom(const Address& from) { Address::MergeImpl(*this, from); }
-
-  private:
-  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
-                        const ::google::protobuf::MessageLite& from_msg);
-
-  public:
-  bool IsInitialized() const {
-    return true;
-  }
-  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
-  #if defined(PROTOBUF_CUSTOM_VTABLE)
-  private:
-  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
-  static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
-      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
-      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
-
-  public:
-  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
-  ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
-      ::uint8_t* PROTOBUF_NONNULL target,
-      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
-    return _InternalSerialize(*this, target, stream);
-  }
-  #else   // PROTOBUF_CUSTOM_VTABLE
-  ::size_t ByteSizeLong() const final;
-  ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
-      ::uint8_t* PROTOBUF_NONNULL target,
-      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
-  #endif  // PROTOBUF_CUSTOM_VTABLE
   int GetCachedSize() const { return _impl_._cached_size_.Get(); }
 
   private:
@@ -427,6 +483,7 @@ class Address final : public ::google::protobuf::MessageLite
  public:
   static constexpr auto InternalGenerateClassData_();
 
+  ::google::protobuf::Metadata GetMetadata() const;
   // nested types ----------------------------------------------------
 
   // accessors -------------------------------------------------------
@@ -515,12 +572,49 @@ class Address final : public ::google::protobuf::MessageLite
   friend struct ::TableStruct_example_2eproto;
 };
 
-extern const ::google::protobuf::internal::ClassDataLite<16> Address_class_data_;
+extern const ::google::protobuf::internal::ClassDataFull Address_class_data_;
 // -------------------------------------------------------------------
 
+class Person_AddressesEntry_DoNotUse final
+    : public ::google::protobuf::internal::MapEntry<::int32_t, ::google::protobuf::Message,
+                             ::google::protobuf::internal::WireFormatLite::TYPE_INT32,
+                             ::google::protobuf::internal::WireFormatLite::TYPE_MESSAGE> {
+ public:
+  using SuperType =
+      ::google::protobuf::internal::MapEntry<::int32_t, ::google::protobuf::Message,
+                      ::google::protobuf::internal::WireFormatLite::TYPE_INT32,
+                      ::google::protobuf::internal::WireFormatLite::TYPE_MESSAGE>;
+  Person_AddressesEntry_DoNotUse();
+  template <typename = void>
+  explicit PROTOBUF_CONSTEXPR Person_AddressesEntry_DoNotUse(::google::protobuf::internal::ConstantInitialized);
+  explicit Person_AddressesEntry_DoNotUse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr const void* PROTOBUF_NONNULL internal_default_instance() {
+    return &_Person_AddressesEntry_DoNotUse_default_instance_;
+  }
+
+
+  static constexpr auto InternalGenerateClassData_();
+
+ private:
+  friend class ::google::protobuf::MessageLite;
+  friend struct ::TableStruct_example_2eproto;
+
+  friend class ::google::protobuf::internal::TcParser;
+  static const ::google::protobuf::internal::TcParseTable<1, 2,
+                                   1, 0,
+                                   2>
+      _table_;
+
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+};
+extern const ::google::protobuf::internal::ClassDataFull Person_AddressesEntry_DoNotUse_class_data_;
 // -------------------------------------------------------------------
 
-class Example final : public ::google::protobuf::MessageLite
+class Example final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:example.Example) */ {
  public:
   inline Example() : Example(nullptr) {}
@@ -553,15 +647,24 @@ class Example final : public ::google::protobuf::MessageLite
     return *this;
   }
 
-  inline const std::string& unknown_fields() const
+  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
       ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return _internal_metadata_.unknown_fields<std::string>(::google::protobuf::internal::GetEmptyString);
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
   }
-  inline std::string* PROTOBUF_NONNULL mutable_unknown_fields()
+  inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL mutable_unknown_fields()
       ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return _internal_metadata_.mutable_unknown_fields<std::string>();
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
   }
 
+  static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
   static const Example& default_instance() {
     return *reinterpret_cast<const Example*>(
         &_Example_default_instance_);
@@ -590,40 +693,8 @@ class Example final : public ::google::protobuf::MessageLite
   // implements Message ----------------------------------------------
 
   Example* PROTOBUF_NONNULL New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
-    return ::google::protobuf::MessageLite::DefaultConstruct<Example>(arena);
+    return ::google::protobuf::Message::DefaultConstruct<Example>(arena);
   }
-  void CopyFrom(const Example& from);
-  void MergeFrom(const Example& from) { Example::MergeImpl(*this, from); }
-
-  private:
-  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
-                        const ::google::protobuf::MessageLite& from_msg);
-
-  public:
-  bool IsInitialized() const {
-    return true;
-  }
-  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
-  #if defined(PROTOBUF_CUSTOM_VTABLE)
-  private:
-  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
-  static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
-      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
-      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
-
-  public:
-  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
-  ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
-      ::uint8_t* PROTOBUF_NONNULL target,
-      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
-    return _InternalSerialize(*this, target, stream);
-  }
-  #else   // PROTOBUF_CUSTOM_VTABLE
-  ::size_t ByteSizeLong() const final;
-  ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
-      ::uint8_t* PROTOBUF_NONNULL target,
-      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
-  #endif  // PROTOBUF_CUSTOM_VTABLE
   int GetCachedSize() const { return _impl_._cached_size_.Get(); }
 
   private:
@@ -652,8 +723,30 @@ class Example final : public ::google::protobuf::MessageLite
  public:
   static constexpr auto InternalGenerateClassData_();
 
+  ::google::protobuf::Metadata GetMetadata() const;
   // nested types ----------------------------------------------------
   using Nested = Example_Nested;
+  using InnerKind = Example_InnerKind;
+  static constexpr InnerKind IK_UNKNOWN = Example_InnerKind_IK_UNKNOWN;
+  static constexpr InnerKind IK_first = Example_InnerKind_IK_first;
+  static constexpr InnerKind IKSecond = Example_InnerKind_IKSecond;
+  static inline bool InnerKind_IsValid(int value) {
+    return Example_InnerKind_IsValid(value);
+  }
+  static constexpr InnerKind InnerKind_MIN = Example_InnerKind_InnerKind_MIN;
+  static constexpr InnerKind InnerKind_MAX = Example_InnerKind_InnerKind_MAX;
+  static constexpr int InnerKind_ARRAYSIZE = Example_InnerKind_InnerKind_ARRAYSIZE;
+  static inline const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL InnerKind_descriptor() {
+    return Example_InnerKind_descriptor();
+  }
+  template <typename T>
+  static inline const std::string& InnerKind_Name(T value) {
+    return Example_InnerKind_Name(value);
+  }
+  static inline bool InnerKind_Parse(
+      absl::string_view name, InnerKind* PROTOBUF_NONNULL value) {
+    return Example_InnerKind_Parse(name, value);
+  }
 
   // accessors -------------------------------------------------------
   enum : int {
@@ -986,7 +1079,6 @@ class Example final : public ::google::protobuf::MessageLite
     ::google::protobuf::RepeatedPtrField<std::string> strings_;
     ::google::protobuf::RepeatedPtrField<std::string> bytess_;
     ::google::protobuf::RepeatedField<::int64_t> i64s_;
-    ::google::protobuf::internal::CachedSize _i64s_cached_byte_size_;
     ::google::protobuf::internal::ArenaStringPtr name_;
     ::google::protobuf::internal::ArenaStringPtr bin_;
     ::example::Example_Nested* PROTOBUF_NULLABLE nested_;
@@ -1015,10 +1107,10 @@ class Example final : public ::google::protobuf::MessageLite
   friend struct ::TableStruct_example_2eproto;
 };
 
-extern const ::google::protobuf::internal::ClassDataLite<16> Example_class_data_;
+extern const ::google::protobuf::internal::ClassDataFull Example_class_data_;
 // -------------------------------------------------------------------
 
-class Person final : public ::google::protobuf::MessageLite
+class Person final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:example.Person) */ {
  public:
   inline Person() : Person(nullptr) {}
@@ -1051,15 +1143,24 @@ class Person final : public ::google::protobuf::MessageLite
     return *this;
   }
 
-  inline const std::string& unknown_fields() const
+  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
       ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return _internal_metadata_.unknown_fields<std::string>(::google::protobuf::internal::GetEmptyString);
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
   }
-  inline std::string* PROTOBUF_NONNULL mutable_unknown_fields()
+  inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL mutable_unknown_fields()
       ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return _internal_metadata_.mutable_unknown_fields<std::string>();
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
   }
 
+  static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
   static const Person& default_instance() {
     return *reinterpret_cast<const Person*>(
         &_Person_default_instance_);
@@ -1083,40 +1184,8 @@ class Person final : public ::google::protobuf::MessageLite
   // implements Message ----------------------------------------------
 
   Person* PROTOBUF_NONNULL New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
-    return ::google::protobuf::MessageLite::DefaultConstruct<Person>(arena);
+    return ::google::protobuf::Message::DefaultConstruct<Person>(arena);
   }
-  void CopyFrom(const Person& from);
-  void MergeFrom(const Person& from) { Person::MergeImpl(*this, from); }
-
-  private:
-  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
-                        const ::google::protobuf::MessageLite& from_msg);
-
-  public:
-  bool IsInitialized() const {
-    return true;
-  }
-  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
-  #if defined(PROTOBUF_CUSTOM_VTABLE)
-  private:
-  static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
-  static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
-      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
-      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
-
-  public:
-  ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
-  ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
-      ::uint8_t* PROTOBUF_NONNULL target,
-      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
-    return _InternalSerialize(*this, target, stream);
-  }
-  #else   // PROTOBUF_CUSTOM_VTABLE
-  ::size_t ByteSizeLong() const final;
-  ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
-      ::uint8_t* PROTOBUF_NONNULL target,
-      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
-  #endif  // PROTOBUF_CUSTOM_VTABLE
   int GetCachedSize() const { return _impl_._cached_size_.Get(); }
 
   private:
@@ -1145,6 +1214,7 @@ class Person final : public ::google::protobuf::MessageLite
  public:
   static constexpr auto InternalGenerateClassData_();
 
+  ::google::protobuf::Metadata GetMetadata() const;
   // nested types ----------------------------------------------------
 
   // accessors -------------------------------------------------------
@@ -1258,8 +1328,14 @@ class Person final : public ::google::protobuf::MessageLite
         const Person& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::MapFieldLite<std::string, std::string> attributes_;
-    ::google::protobuf::internal::MapFieldLite<::int32_t, ::example::Address> addresses_;
+    ::google::protobuf::internal::MapField<Person_AttributesEntry_DoNotUse, std::string, std::string,
+                      ::google::protobuf::internal::WireFormatLite::TYPE_STRING,
+                      ::google::protobuf::internal::WireFormatLite::TYPE_STRING>
+        attributes_;
+    ::google::protobuf::internal::MapField<Person_AddressesEntry_DoNotUse, ::int32_t, ::example::Address,
+                      ::google::protobuf::internal::WireFormatLite::TYPE_INT32,
+                      ::google::protobuf::internal::WireFormatLite::TYPE_MESSAGE>
+        addresses_;
     ::google::protobuf::RepeatedPtrField<std::string> emails_;
     ::google::protobuf::internal::ArenaStringPtr name_;
     ::int32_t age_;
@@ -1269,7 +1345,7 @@ class Person final : public ::google::protobuf::MessageLite
   friend struct ::TableStruct_example_2eproto;
 };
 
-extern const ::google::protobuf::internal::ClassDataLite<15> Person_class_data_;
+extern const ::google::protobuf::internal::ClassDataFull Person_class_data_;
 
 // ===================================================================
 
@@ -1815,7 +1891,7 @@ inline ::example::Example_Nested* PROTOBUF_NULLABLE Example::unsafe_arena_releas
 inline ::example::Example_Nested* PROTOBUF_NONNULL Example::_internal_mutable_nested() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (_impl_.nested_ == nullptr) {
-    auto* p = ::google::protobuf::MessageLite::DefaultConstruct<::example::Example_Nested>(GetArena());
+    auto* p = ::google::protobuf::Message::DefaultConstruct<::example::Example_Nested>(GetArena());
     _impl_.nested_ = reinterpret_cast<::example::Example_Nested*>(p);
   }
   return _impl_.nested_;
@@ -2653,7 +2729,17 @@ namespace google {
 namespace protobuf {
 
 template <>
+struct is_proto_enum<::example::Example_InnerKind> : std::true_type {};
+template <>
+inline const EnumDescriptor* PROTOBUF_NONNULL GetEnumDescriptor<::example::Example_InnerKind>() {
+  return ::example::Example_InnerKind_descriptor();
+}
+template <>
 struct is_proto_enum<::example::Kind> : std::true_type {};
+template <>
+inline const EnumDescriptor* PROTOBUF_NONNULL GetEnumDescriptor<::example::Kind>() {
+  return ::example::Kind_descriptor();
+}
 
 }  // namespace protobuf
 }  // namespace google

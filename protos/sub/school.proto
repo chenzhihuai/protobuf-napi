@@ -1,0 +1,12 @@
+syntax = "proto3";
+package example.sub;
+
+import "example.proto";
+
+message School {
+    message Example {
+        string name = 1;
+    }
+    Example exp1 = 1; // type name: .example.sub.School.Example, package name: example.sub
+    example.Example exp2 = 2; // type name: .example.Example, package name: example
+}

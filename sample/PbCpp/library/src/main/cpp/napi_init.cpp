@@ -1,4 +1,4 @@
-#include <cstdint>
+#include "pb_lite/napi_init.h"
 
 #include "pb_lite/example.napi.h"
 #include "pb_lite/napi_utils.h"
@@ -7,13 +7,7 @@
 
 EXTERN_C_START
 static napi_value Init(napi_env env, napi_value exports) {
-//    napi_property_descriptor desc[] = {
-//        { "add", nullptr, Add, nullptr, nullptr, nullptr, napi_default, nullptr }
-//    };
-//    napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc);
-//    Example::Init(env, exports);
-    example::Example_Stub::Init(env, exports);
-    example::Example_Nested_Stub::Init(env, exports);
+    InitAllInOne(env, exports);
     return exports;
 }
 EXTERN_C_END

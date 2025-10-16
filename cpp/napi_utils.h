@@ -4,7 +4,6 @@
 #include <cstdint>
 #include <string>
 #include <vector>
-#include <map>
 
 #include "google/protobuf/message_lite.h"
 #include "google/protobuf/repeated_field.h"
@@ -27,12 +26,25 @@
 #endif
 
 namespace NapiUtils {
+extern std::atomic_bool g_ENABLE_ARENA;
+napi_value SetArenaEnabled(napi_env env, napi_callback_info info);
+napi_value ToJsonString(napi_env env, napi_callback_info info);
+void IncArenaRefCount(const google::protobuf::Arena *arena);
+void DecArenaRefCount(const google::protobuf::Arena *arena);
+inline google::protobuf::Arena *NewArena() {
+    auto arena = new google::protobuf::Arena();
+    OH_LOG_INFO(LOG_APP, "[NU] New arena: 0x%{public}lx", reinterpret_cast<uintptr_t>(arena));
+    IncArenaRefCount(arena);
+    return arena;
+}
 napi_value GetThis(napi_env env, napi_callback_info info);
 std::vector<napi_value> GetArgs(napi_env env, napi_callback_info info, size_t argc);
 std::tuple<napi_value, std::vector<napi_value>> GetThisAndArgs(napi_env env, napi_callback_info info, size_t argc);
 napi_value CreateUndefined(napi_env env);
 napi_value CreateNull(napi_env env);
 bool IsNull(napi_env env, napi_value value);
+bool IsUndefined(napi_env env, napi_value value);
+std::optional<napi_value> GetProperty(napi_env env, napi_value obj, const std::string &name);
 template <typename T>
 napi_value CreateScalarValue(napi_env env, T value) {
     napi_value result = nullptr;
@@ -163,6 +175,7 @@ T GetScalarValue(napi_env env, napi_value value) {
     return result;
 }
 std::string GetUInt8ArrayValue(napi_env env, napi_value value);
+napi_value NewInstance(napi_env env, napi_ref ctorRef);
 napi_value FromBinary(napi_env env, napi_callback_info info, google::protobuf::MessageLite *impl, napi_ref ctorRef,
                       napi_finalize finalizer);
 template <typename T>
@@ -176,27 +189,52 @@ napi_value ToBinary(napi_env env, napi_callback_info info) {
     return NapiUtils::CreateUInt8Array(env, bin.data(), bin.size());
 }
 template <typename T>
+napi_value Clone(napi_env env, napi_callback_info info, napi_ref ctorRef, napi_finalize finalizer) {
+    static_assert(std::is_base_of_v<google::protobuf::MessageLite, T>,
+                  "T must inherit from google::protobuf::MessageLite");
+    auto thisArg = NapiUtils::GetThis(env, info);
+    T *impl = nullptr;
+    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
+
+    T *nImpl = nullptr;
+    if (NapiUtils::g_ENABLE_ARENA) {
+        auto arena = NapiUtils::NewArena();
+        nImpl = google::protobuf::Arena::Create<T>(arena);
+    } else {
+        nImpl = new T();
+    }
+    nImpl->MergeFrom(*impl);
+
+    auto newInstance = NewInstance(env, ctorRef);
+    napi_wrap(env, newInstance, nImpl, finalizer, nullptr, nullptr);;
+    return newInstance;
+}
+template <typename T>
 T *Unwrap(napi_env env, napi_value arg) {
     static_assert(std::is_base_of_v<google::protobuf::MessageLite, T>,
                   "T must inherit from google::protobuf::MessageLite");
     T *impl = nullptr;
-    napi_unwrap(env, arg, reinterpret_cast<void **>(&impl));
-    if (impl == nullptr) {
+    if (napi_unwrap(env, arg, reinterpret_cast<void **>(&impl)) != napi_ok || !impl) {
         OH_LOG_ERROR(LOG_APP, "[NU] Failed to unwrap from napi_value");
     }
     return impl;
 }
 template <typename T, typename Stub>
-napi_value Wrap(napi_env env, const T &cppValue) {
+napi_value Wrap(napi_env env, T *cppValue) {
     static_assert(std::is_base_of_v<google::protobuf::MessageLite, T>,
                   "T must inherit from google::protobuf::MessageLite");
     napi_value ctor = nullptr;
     napi_value ins = nullptr;
     napi_get_reference_value(env, Stub::ctorRef, &ctor);
     napi_new_instance(env, ctor, 0, nullptr, &ins);
-    T *copy = new T();
-    copy->CopyFrom(cppValue);
-    napi_wrap(env, ins, copy, Stub::Finalizer, nullptr, nullptr);
+    if (g_ENABLE_ARENA) {
+        IncArenaRefCount(cppValue->GetArena());
+        napi_wrap(env, ins, cppValue, Stub::Finalizer, nullptr, nullptr);
+    } else {
+        T *copy = new T();
+        copy->CopyFrom(*cppValue);
+        napi_wrap(env, ins, copy, Stub::Finalizer, nullptr, nullptr);
+    }
     return ins;
 }
 napi_value CreateArrayWithValues(napi_env env, const google::protobuf::RepeatedPtrField<std::string> &elements,
@@ -212,7 +250,7 @@ napi_value CreateArrayWithValues(napi_env env, const google::protobuf::RepeatedP
         return CreateUndefined(env);
     }
     for (size_t i = 0; i < elements.size(); ++i) {
-        status = napi_set_element(env, result, i, NapiUtils::Wrap<T, Stub>(env, elements[i]));
+        status = napi_set_element(env, result, i, NapiUtils::Wrap<T, Stub>(env, const_cast<T *>(&elements[i])));
         if (status != napi_ok) {
             OH_LOG_ERROR(LOG_APP, "[NU] Failed to set element %{public}lu in array", i);
             return CreateUndefined(env);
@@ -251,8 +289,9 @@ void SetFromArrayValue(napi_env env, google::protobuf::RepeatedPtrField<T> &repe
     for (uint32_t i = 0; i < length; ++i) {
         napi_value element = nullptr;
         napi_get_element(env, array, i, &element);
-        T *impl = NapiUtils::Unwrap<T>(env, element);
-        repeated.Add()->CopyFrom(*impl); // TODO: 考虑将Add出来的新实例替换ArkTS对象中wrap的C++对象
+        if (T *impl = NapiUtils::Unwrap<T>(env, element)) {
+            repeated.Add()->CopyFrom(*impl); // TODO: 考虑将Add出来的新实例替换ArkTS对象中wrap的C++对象
+        }
     }
 }
 template <typename T>
@@ -302,7 +341,7 @@ napi_value CreateMapWithValues(napi_env env, const ProtoMapType &protoMap) {
         } else if constexpr (std::is_base_of_v<google::protobuf::MessageLite, ValueType>) {
             // 对于消息类型，需要特殊处理
             // 这里假设每个消息类型都有对应的Stub类
-            value = Wrap<ValueType, ValueStubType>(env, pair.second);
+            value = Wrap<ValueType, ValueStubType>(env, const_cast<ValueType *>(&pair.second));
         } else if constexpr (std::is_enum_v<ValueType>) {
             value = CreateScalarValue<int32_t>(env, static_cast<int32_t>(pair.second));
         } else {

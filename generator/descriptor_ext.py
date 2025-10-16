@@ -2,9 +2,12 @@ from __future__ import annotations
 from typing import Iterator, Tuple
 from google.protobuf.descriptor_pb2 import DescriptorProto, FieldDescriptorProto, FileDescriptorProto
 
+from .utils import replace_suffix
+from .options import Options
+
 
 class ProtoFile:
-    def __init__(self, fd: FileDescriptorProto, opts):
+    def __init__(self, fd: FileDescriptorProto, opts: Options):
         self.fd = fd
         self.opts = opts
 
@@ -19,22 +22,22 @@ class ProtoFile:
     @property
     def cc_header_guard(self) -> str:
         # 例：foo/bar.proto -> FOO_BAR_NAPI_H_
-        return self.fd.name.replace("/", "_").replace(".proto", "_napi_h").replace(".", "_").upper()
+        return replace_suffix(self.fd.name.replace("/", "_"), ".proto", "_napi_h").replace(".", "_").upper()
 
     @property
     def cc_module_name(self) -> str:
-        # 例：foo/bar.proto -> foo.bar.pb.h
-        return self.fd.name.replace("/", ".").replace(".proto", ".pb.h")
+        # 例：foo/bar.proto -> foo/bar.pb.h
+        return replace_suffix(self.fd.name, ".proto", ".pb.h")
 
     @property
     def cc_napi_name(self) -> str:
-        # 例：foo/bar.proto -> foo.bar.napi.h
-        return self.fd.name.replace("/", ".").replace(".proto", ".napi.h")
+        # 例：foo/bar.proto -> foo/bar.napi.h
+        return replace_suffix(self.fd.name, ".proto", ".napi.h")
 
     @property
     def cc_dts_name(self) -> str:
-        # 例：foo/bar.proto -> foo.bar.d.ts
-        return self.fd.name.replace("/", ".").replace(".proto", ".d.ts")
+        # 例：foo/bar.proto -> foo/bar.d.ts
+        return replace_suffix(self.fd.name, ".proto", "_pb.d.ts")
 
     def iter_extensions(self) -> Iterator[Tuple[FieldDescriptorProto, str]]:
         """

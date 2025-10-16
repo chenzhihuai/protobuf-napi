@@ -5,9 +5,12 @@
 #define EXAMPLE_NAPI_H
 
 #include "example.pb.h"
+#include "napi_utils.h"
 #include "napi/native_api.h"
 
 namespace example {
+void InitEnum_Kind(napi_env env, napi_value exports);
+
 class Example_Stub {
 public:
     Example_Stub() = delete;
@@ -15,13 +18,22 @@ public:
 
     static napi_value Init(napi_env env, napi_value exports);
     static void Finalizer(napi_env env, void *data, void *hint) {
-        delete reinterpret_cast<example::Example *>(data);
+        if (NapiUtils::g_ENABLE_ARENA) {
+            auto impl = reinterpret_cast<example::Example *>(data);;
+            NapiUtils::DecArenaRefCount(impl->GetArena());
+        } else {
+            delete reinterpret_cast<example::Example *>(data);
+        }
     }
+    // If a C++ pointer is wrapped in @p nv, use the pointer to initialize @p impl.
+    // Otherwise, try using the properties of @p nv.
+    static void InitByNapiObj(napi_env env, napi_value nv, example::Example *impl);
 
     static napi_ref ctorRef;
 
 private:
     static napi_value New(napi_env env, napi_callback_info info);
+    static napi_value Clone(napi_env env, napi_callback_info info);
     static napi_value ToBinary(napi_env env, napi_callback_info info);
     static napi_value FromBinary(napi_env env, napi_callback_info info);
 
@@ -87,6 +99,7 @@ private:
     static napi_value _SetSelect(napi_env env, napi_value arg, Example *impl);
 
 }; // class Example_Stub
+void InitEnum_Example_InnerKind(napi_env env, napi_value exports);
 class Example_Nested_Stub {
 public:
     Example_Nested_Stub() = delete;
@@ -94,13 +107,22 @@ public:
 
     static napi_value Init(napi_env env, napi_value exports);
     static void Finalizer(napi_env env, void *data, void *hint) {
-        delete reinterpret_cast<example::Example_Nested *>(data);
+        if (NapiUtils::g_ENABLE_ARENA) {
+            auto impl = reinterpret_cast<example::Example_Nested *>(data);;
+            NapiUtils::DecArenaRefCount(impl->GetArena());
+        } else {
+            delete reinterpret_cast<example::Example_Nested *>(data);
+        }
     }
+    // If a C++ pointer is wrapped in @p nv, use the pointer to initialize @p impl.
+    // Otherwise, try using the properties of @p nv.
+    static void InitByNapiObj(napi_env env, napi_value nv, example::Example_Nested *impl);
 
     static napi_ref ctorRef;
 
 private:
     static napi_value New(napi_env env, napi_callback_info info);
+    static napi_value Clone(napi_env env, napi_callback_info info);
     static napi_value ToBinary(napi_env env, napi_callback_info info);
     static napi_value FromBinary(napi_env env, napi_callback_info info);
 
@@ -116,13 +138,22 @@ public:
 
     static napi_value Init(napi_env env, napi_value exports);
     static void Finalizer(napi_env env, void *data, void *hint) {
-        delete reinterpret_cast<example::Person *>(data);
+        if (NapiUtils::g_ENABLE_ARENA) {
+            auto impl = reinterpret_cast<example::Person *>(data);;
+            NapiUtils::DecArenaRefCount(impl->GetArena());
+        } else {
+            delete reinterpret_cast<example::Person *>(data);
+        }
     }
+    // If a C++ pointer is wrapped in @p nv, use the pointer to initialize @p impl.
+    // Otherwise, try using the properties of @p nv.
+    static void InitByNapiObj(napi_env env, napi_value nv, example::Person *impl);
 
     static napi_ref ctorRef;
 
 private:
     static napi_value New(napi_env env, napi_callback_info info);
+    static napi_value Clone(napi_env env, napi_callback_info info);
     static napi_value ToBinary(napi_env env, napi_callback_info info);
     static napi_value FromBinary(napi_env env, napi_callback_info info);
 
@@ -150,13 +181,22 @@ public:
 
     static napi_value Init(napi_env env, napi_value exports);
     static void Finalizer(napi_env env, void *data, void *hint) {
-        delete reinterpret_cast<example::Address *>(data);
+        if (NapiUtils::g_ENABLE_ARENA) {
+            auto impl = reinterpret_cast<example::Address *>(data);;
+            NapiUtils::DecArenaRefCount(impl->GetArena());
+        } else {
+            delete reinterpret_cast<example::Address *>(data);
+        }
     }
+    // If a C++ pointer is wrapped in @p nv, use the pointer to initialize @p impl.
+    // Otherwise, try using the properties of @p nv.
+    static void InitByNapiObj(napi_env env, napi_value nv, example::Address *impl);
 
     static napi_ref ctorRef;
 
 private:
     static napi_value New(napi_env env, napi_callback_info info);
+    static napi_value Clone(napi_env env, napi_callback_info info);
     static napi_value ToBinary(napi_env env, napi_callback_info info);
     static napi_value FromBinary(napi_env env, napi_callback_info info);
 
@@ -177,6 +217,8 @@ private:
 inline napi_value Init_example(napi_env env, napi_value exports) {
     using namespace example;
 
+    InitEnum_Kind(env, exports);
+    InitEnum_Example_InnerKind(env, exports);
     Example_Stub::Init(env, exports);
     Example_Nested_Stub::Init(env, exports);
     Person_Stub::Init(env, exports);

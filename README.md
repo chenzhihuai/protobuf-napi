@@ -13,7 +13,7 @@
 1. install protoc-gen-napi
 
 ```bash
-git clone https://github.com/loongfei/protoc-gen-napi.git
+git clone https://gitcode.com/loongfei/protoc-gen-napi.git
 cd protoc-gen-napi
 uv sync # if use uv
 pip install "protobuf>=6.31.1" # if use pip

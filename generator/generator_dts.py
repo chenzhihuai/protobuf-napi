@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os, pathlib
 from typing import Mapping, Sequence
 from google.protobuf.compiler import plugin_pb2 as plugin
 from google.protobuf.descriptor_pb2 import (
@@ -16,7 +17,7 @@ from .descriptor_ext import ProtoFile
 from .utils import collect_oneof_fields
 
 
-def _generate_single_file_dts(proto: ProtoFile, file_map: Mapping[str, ProtoFile], renderer: TemplateRenderer) -> str:
+def generate_single_file_dts(proto: ProtoFile, file_map: Mapping[str, ProtoFile], renderer: TemplateRenderer) -> str:
     lines: list[str] = []
 
     # 1. 文件头
@@ -26,22 +27,31 @@ def _generate_single_file_dts(proto: ProtoFile, file_map: Mapping[str, ProtoFile
 
     # 2. 依赖 import
     for dep in proto.fd.dependency:
-        lines.append(
-            f'import {{ {", ".join(all_symbols_in_file(file_map[dep]))} }} from "./{file_map[dep].cc_dts_name[:-5]}"'
-        )
+        rel_path = os.path.relpath(file_map[dep].cc_dts_name[:-5], pathlib.Path(proto.fd.name).parent.as_posix())
+        rel_path = rel_path if rel_path.startswith("../") else f"./{rel_path}"
+        lines.append(f'import {{ {", ".join(all_symbols_in_file(file_map[dep]))} }} from "{rel_path}"')
     lines.append("")
 
-    pkg_name = proto.fd.package
-    namespace = pkg_name.replace(".", "::")
-
-    # 3. 枚举 [不需要为枚举生成额外的代码]
+    # 3. 枚举
     for enum in proto.fd.enum_type:
-        lines.extend(_generate_enum_dts(enum, renderer, package_name=proto.fd.package))
+        lines.extend(
+            _generate_enum_dts(
+                enum, renderer, package_name=proto.fd.package, disable_const_enum=proto.opts.disable_const_enum
+            )
+        )
         lines.append("")
 
     # 4. 消息
     for msg in proto.fd.message_type:
-        lines.extend(_generate_message_dts(msg, renderer, package_name=proto.fd.package))
+        lines.extend(
+            _generate_message_dts(
+                msg,
+                renderer,
+                package_name=proto.fd.package,
+                disable_const_enum=proto.opts.disable_const_enum,
+                enable_clone=proto.opts.enable_clone,
+            )
+        )
         lines.append("")
 
     # 5. 服务
@@ -63,30 +73,47 @@ def _generate_single_file_dts(proto: ProtoFile, file_map: Mapping[str, ProtoFile
 
 # ---------------- 枚举 ----------------
 def _generate_enum_dts(
-    enum: EnumDescriptorProto, renderer: TemplateRenderer, parent_name: str = "", package_name: str = ""
+    enum: EnumDescriptorProto,
+    renderer: TemplateRenderer,
+    parent_name: str = "",
+    package_name: str = "",
+    disable_const_enum: bool = False,
 ) -> Sequence[str]:
-    return renderer.enum_stub_dts(enum, parent_name)
+    return renderer.enum_stub_dts(enum, parent_name, disable_const_enum=disable_const_enum)
 
 
 # ---------------- 消息 ----------------
 def _generate_message_dts(
-    msg: DescriptorProto, renderer: TemplateRenderer, parent_name: str = "", package_name: str = ""
+    msg: DescriptorProto,
+    renderer: TemplateRenderer,
+    parent_name: str = "",
+    package_name: str = "",
+    disable_const_enum: bool = False,
+    enable_clone: bool = False,
 ) -> Sequence[str]:
-    message_name = f"{parent_name}_{msg.name}" if parent_name != "" else msg.name
+    message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
     lines = []
     # 嵌套枚举
     for nested_enum in msg.enum_type:
-        lines.extend(_generate_enum_dts(nested_enum, renderer, parent_name=message_name, package_name=package_name))
+        lines.extend(
+            _generate_enum_dts(
+                nested_enum,
+                renderer,
+                parent_name=message_name,
+                package_name=package_name,
+                disable_const_enum=disable_const_enum,
+            )
+        )
         lines.append("")
 
     # 嵌套消息
     for nested_msg in msg.nested_type:
         if nested_msg.options.map_entry:
             continue
-        lines.extend(_generate_message_dts(nested_msg, renderer, parent_name=message_name, package_name=package_name))  # type: ignore
+        lines.extend(_generate_message_dts(nested_msg, renderer, parent_name=message_name, package_name=package_name, disable_const_enum=disable_const_enum, enable_clone=enable_clone))  # type: ignore
         lines.append("")
 
-    lines.extend(renderer.message_stub_dts(msg, parent_name, package_name))  # type: ignore
+    lines.extend(renderer.message_stub_dts(msg, parent_name, package_name, enable_clone=enable_clone))  # type: ignore
 
     return lines
 
@@ -110,6 +137,17 @@ def _generate_file_options_dts(options, renderer: TemplateRenderer) -> Sequence[
 
 
 def all_symbols_in_file(proto: ProtoFile) -> Sequence[str]:
-    return [msg.name for msg in proto.fd.message_type if not msg.options.map_entry] + [
-        enum.name for enum in proto.fd.enum_type
-    ]
+    symbols = [enum.name for enum in proto.fd.enum_type]
+
+    def collect_msg_symbols(msg: DescriptorProto, parent_name: str = ""):
+        if msg.options.map_entry:
+            return
+        msg_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
+        symbols.append(msg_name)
+        symbols.extend([f"{msg_name}_{enum.name}" for enum in msg.enum_type])
+        for nested_type in msg.nested_type:
+            collect_msg_symbols(nested_type, msg_name)
+
+    for msg in proto.fd.message_type:
+        collect_msg_symbols(msg)
+    return symbols

@@ -15,22 +15,23 @@ from .options import parse_options
 from .templates import TemplateRenderer
 from .descriptor_ext import ProtoFile
 from .utils import collect_oneof_fields
-from .generator_dts import _generate_single_file_dts
+from .generator_dts import generate_single_file_dts
 
 
-def _output_filename(proto_name: str) -> tuple[str, str, str]:
-    # 例：foo/bar.proto -> foo/bar.napi.cc
+def output_filename(proto_name: str) -> tuple[str, str, str]:
+    # 例：foo/bar.proto -> foo/bar.napi.h, foo/bar.napi.cc, foo/bar_pb.d.ts
     base = os.path.splitext(proto_name)[0]
-    return (f"{base}.napi.h", f"{base}.napi.cc", f"{base}.d.ts")
+    return (f"{base}.napi.h", f"{base}.napi.cc", f"{base}_pb.d.ts")
 
 
-def _generate_single_file(
+def generate_single_file(
     proto: ProtoFile, file_map: Mapping[str, ProtoFile], renderer: TemplateRenderer
 ) -> tuple[str, str, str]:
+    renderer.clear()
     return (
         _generate_single_file_header(proto, file_map, renderer),
         _generate_single_file_cc(proto, file_map, renderer),
-        _generate_single_file_dts(proto, file_map, renderer),
+        generate_single_file_dts(proto, file_map, renderer),
     )
 
 
@@ -54,23 +55,32 @@ def _generate_single_file_header(
         lines.append(f'#include "{file_map[dep].cc_module_name}"')
         lines.append(f'#include "{file_map[dep].cc_napi_name}"')
     lines.append(f'#include "{file_map[proto.fd.name].cc_module_name}"')
+    lines.append('#include "napi_utils.h"')
     lines.append('#include "napi/native_api.h"')
     lines.append("")
 
     pkg_name = proto.package_name
     namespace = pkg_name.replace(".", "::")
-    lines.append(f"namespace {namespace} {{")
+    if namespace:
+        lines.append(f"namespace {namespace} {{")
 
-    renderer.clear_classes()
-
-    # 3. 枚举 [不需要为枚举生成额外的代码]
-    # for enum in proto.fd.enum_type:
-    #     lines.extend(_generate_enum_header(enum, renderer, package_name=pkg_name))
-    #     lines.append("")
+    # 3. 枚举
+    if proto.opts.disable_const_enum:
+        for enum in proto.fd.enum_type:
+            lines.extend(_generate_enum_header(enum, renderer, pkg_name=pkg_name))
+            lines.append("")
 
     # 4. 消息
     for msg in proto.fd.message_type:
-        lines.extend(_generate_message_header(msg, renderer, pkg_name=pkg_name))
+        lines.extend(
+            _generate_message_header(
+                msg,
+                renderer,
+                pkg_name=pkg_name,
+                disable_const_enum=proto.opts.disable_const_enum,
+                enable_clone=proto.opts.enable_clone,
+            )
+        )
         lines.append("")
 
     # 5. 服务
@@ -87,7 +97,8 @@ def _generate_single_file_header(
     if proto.fd.options.ByteSize():
         lines.extend(_generate_file_options_header(proto.fd.options, renderer))
 
-    lines.append("} // namespace " + namespace)
+    if namespace:
+        lines.append("} // namespace " + namespace)
     lines.append("")
     lines.extend(renderer.one_init_per_header(proto))
     lines.append(f"#endif // {header_macro}")
@@ -98,28 +109,41 @@ def _generate_single_file_header(
 def _generate_enum_header(
     enum: EnumDescriptorProto, renderer: TemplateRenderer, parent_name: str = "", pkg_name: str = ""
 ) -> Sequence[str]:
-    return renderer.enum_stub(enum)
-    # TODO(user): 填充 enum_stub 模板
+    namespace = pkg_name.replace(".", "::")
+    return renderer.enum_stub_header(enum, parent_name, namespace)
 
 
 # ---------------- 消息 ----------------
 def _generate_message_header(
-    msg: DescriptorProto, renderer: TemplateRenderer, parent_name: str = "", pkg_name: str = ""
+    msg: DescriptorProto,
+    renderer: TemplateRenderer,
+    parent_name: str = "",
+    pkg_name: str = "",
+    disable_const_enum: bool = False,
+    enable_clone: bool = False,
 ) -> Sequence[str]:
     namespace = pkg_name.replace(".", "::")
-    lines = renderer.message_stub_header(msg, parent_name, namespace)
-    message_name = f"{parent_name}_{msg.name}" if parent_name != "" else msg.name
+    lines = renderer.message_stub_header(msg, parent_name, namespace, enable_clone=enable_clone)
+    message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
 
-    # 嵌套枚举 [不需要为枚举生成额外的代码]
-    # for nested_enum in msg.enum_type:
-    #     lines.extend(_generate_enum_header(nested_enum, renderer, parent_name=message_name, pkg_name=pkg_name))  # type: ignore
+    # 嵌套枚举
+    if disable_const_enum:
+        for nested_enum in msg.enum_type:
+            lines.extend(_generate_enum_header(nested_enum, renderer, parent_name=message_name, pkg_name=pkg_name))  # type: ignore
 
     # 嵌套消息
     for nested_msg in msg.nested_type:
         if nested_msg.options.map_entry:
             continue
         lines.extend(  # type: ignore
-            _generate_message_header(nested_msg, renderer, parent_name=message_name, pkg_name=pkg_name)
+            _generate_message_header(
+                nested_msg,
+                renderer,
+                parent_name=message_name,
+                pkg_name=pkg_name,
+                disable_const_enum=disable_const_enum,
+                enable_clone=enable_clone,
+            )
         )
 
     return lines
@@ -160,16 +184,26 @@ def _generate_single_file_cc(proto: ProtoFile, file_map: Mapping[str, ProtoFile]
 
     pkg_name = proto.fd.package
     namespace = pkg_name.replace(".", "::")
-    lines.append(f"namespace {namespace} {{")
+    if namespace:
+        lines.append(f"namespace {namespace} {{")
 
-    # 3. 枚举 [不需要为枚举生成额外的代码]
-    # for enum in proto.fd.enum_type:
-    #     lines.extend(_generate_enum(enum, renderer, package_name=pkg_name))
-    #     lines.append("")
+    # 3. 枚举
+    if proto.opts.disable_const_enum:
+        for enum in proto.fd.enum_type:
+            lines.extend(_generate_enum(enum, renderer, package_name=pkg_name))
+            lines.append("")
 
     # 4. 消息
     for msg in proto.fd.message_type:
-        lines.extend(_generate_message(msg, renderer, pkg_name=pkg_name))
+        lines.extend(
+            _generate_message(
+                msg,
+                renderer,
+                pkg_name=pkg_name,
+                disable_const_enum=proto.opts.disable_const_enum,
+                enable_clone=proto.opts.enable_clone,
+            )
+        )
         lines.append("")
 
     # 5. 服务
@@ -186,7 +220,8 @@ def _generate_single_file_cc(proto: ProtoFile, file_map: Mapping[str, ProtoFile]
     if proto.fd.options.ByteSize():
         lines.extend(_generate_file_options(proto.fd.options, renderer))
 
-    lines.append("} // namespace " + namespace)
+    if namespace:
+        lines.append("} // namespace " + namespace)
 
     return "\n".join(lines)
 
@@ -195,32 +230,40 @@ def _generate_single_file_cc(proto: ProtoFile, file_map: Mapping[str, ProtoFile]
 def _generate_enum(
     enum: EnumDescriptorProto, renderer: TemplateRenderer, parent_name: str = "", package_name: str = ""
 ) -> Sequence[str]:
-    return renderer.enum_stub(enum)
-    # TODO(user): 填充 enum_stub 模板
+    return renderer.enum_stub(enum, parent_name)
 
 
 # ---------------- 消息 ----------------
 def _generate_message(
-    msg: DescriptorProto, renderer: TemplateRenderer, parent_name: str = "", pkg_name: str = ""
+    msg: DescriptorProto,
+    renderer: TemplateRenderer,
+    parent_name: str = "",
+    pkg_name: str = "",
+    disable_const_enum: bool = False,
+    enable_clone: bool = False,
 ) -> Sequence[str]:
-    message_name = f"{parent_name}_{msg.name}" if parent_name != "" else msg.name
+    message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
     lines = renderer.message_stub(msg, parent_name, pkg_name)
     # TODO(user): 填充 message_stub 模板
 
-    # 嵌套枚举 [不需要为枚举生成额外的代码]
-    # for nested_enum in msg.enum_type:
-    #     lines.extend(_generate_enum(nested_enum, renderer, parent_name=message_name, package_name=pkg_name))  # type: ignore
+    # 嵌套枚举
+    if disable_const_enum:
+        for nested_enum in msg.enum_type:
+            lines.extend(_generate_enum(nested_enum, renderer, parent_name=message_name, package_name=pkg_name))  # type: ignore
 
     # 嵌套消息
     for nested_msg in msg.nested_type:
         if nested_msg.options.map_entry:
             continue
-        lines.extend(_generate_message(nested_msg, renderer, parent_name=message_name, pkg_name=pkg_name))  # type: ignore
+        lines.extend(_generate_message(nested_msg, renderer, parent_name=message_name, pkg_name=pkg_name, disable_const_enum=disable_const_enum, enable_clone=enable_clone))  # type: ignore
 
-    lines.extend(renderer.message_init_stub(msg, parent_name))  # type: ignore
+    lines.extend(renderer.message_init_stub(msg, parent_name, enable_clone=enable_clone))  # type: ignore
+    lines.extend(renderer.message_init_by_napi_obj_stub(msg, parent_name, pkg_name))  # type: ignore
     lines.extend(renderer.message_ctor_stub(msg, parent_name, pkg_name))  # type: ignore
     lines.extend(renderer.message_from_binary_stub(msg, parent_name, pkg_name))  # type: ignore
     lines.extend(renderer.message_to_binary_stub(msg, parent_name, pkg_name))  # type: ignore
+    if enable_clone:
+        lines.extend(renderer.message_clone_stub(msg, parent_name, pkg_name))  # type: ignore
 
     # 字段
     for field in msg.field:

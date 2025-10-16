@@ -28,3 +28,4 @@ wheels/
 **/.clang-tidy
 **/.test
 **/.appanalyzer
+protobuf*
