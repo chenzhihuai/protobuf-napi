@@ -28,7 +28,7 @@ brew install git uv python@3.11
 ### 克隆本项目并将项目添加到PATH中
 
 ```shell
-git clone https://github.com/loongfei/protoc-gen-napi.git
+git clone https://gitcode.com/loongfei/protoc-gen-napi.git
 cd protoc-gen-napi
 export PATH=$PATH:$(pwd)
 ```
