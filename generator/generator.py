@@ -19,7 +19,7 @@ from .generator_dts import generate_single_file_dts
 
 
 def output_filename(proto_name: str) -> tuple[str, str, str]:
-    # 例：foo/bar.proto -> foo/bar.napi.cc
+    # 例：foo/bar.proto -> foo/bar.napi.h, foo/bar.napi.cc, foo/bar_pb.d.ts
     base = os.path.splitext(proto_name)[0]
     return (f"{base}.napi.h", f"{base}.napi.cc", f"{base}_pb.d.ts")
 

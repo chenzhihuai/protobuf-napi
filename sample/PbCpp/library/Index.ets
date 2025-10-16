@@ -8,4 +8,7 @@ export {
   Example_Nested, $Example_Nested,
   Person, $Person,
   Address, $Address,
+  // sub/school.proto
+  School, $School,
+  School_Example, $School_Example,
 } from 'libpbcpp.so';

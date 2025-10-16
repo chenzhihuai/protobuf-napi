@@ -8,10 +8,10 @@ endif()
 
 set(CMAKE_CXX_STANDARD 17)
 
-file(GLOB PROTO_LITE_SRCS
+file(GLOB_RECURSE PROTO_LITE_SRCS
     CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/pb_lite/*.pb.cc")
-file(GLOB PROTO_STUB_SRCS
+file(GLOB_RECURSE PROTO_STUB_SRCS
     CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/pb_lite/*.napi.cc")
 file(GLOB PROTO_UTILS_SRCS
@@ -23,11 +23,12 @@ file(GLOB PROTO_LITE_HDRS
     CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/pb_lite/*.h")
 
-set_source_files_properties(${PROTO_LITE_SRCS} ${PROTO_LITE_HDRS}
-    PROPERTIES GENERATED TRUE)
+#set_source_files_properties(${PROTO_LITE_SRCS} ${PROTO_LITE_HDRS}
+#    PROPERTIES GENERATED TRUE)
 
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}
-                    ${CMAKE_CURRENT_SOURCE_DIR}/include)
+                    ${CMAKE_CURRENT_SOURCE_DIR}/include
+                    ${CMAKE_CURRENT_SOURCE_DIR}/pb_lite)
 
 file(REAL_PATH ${CMAKE_CURRENT_SOURCE_DIR}/../../../libs/arm64-v8a MODULE_LIBS_DIR)
 

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os, pathlib
 from typing import Mapping, Sequence
 from google.protobuf.compiler import plugin_pb2 as plugin
 from google.protobuf.descriptor_pb2 import (
@@ -26,9 +27,9 @@ def generate_single_file_dts(proto: ProtoFile, file_map: Mapping[str, ProtoFile]
 
     # 2. 依赖 import
     for dep in proto.fd.dependency:
-        lines.append(
-            f'import {{ {", ".join(all_symbols_in_file(file_map[dep]))} }} from "./{file_map[dep].cc_dts_name[:-5]}"'
-        )
+        rel_path = os.path.relpath(file_map[dep].cc_dts_name[:-5], pathlib.Path(proto.fd.name).parent.as_posix())
+        rel_path = rel_path if rel_path.startswith("../") else f"./{rel_path}"
+        lines.append(f'import {{ {", ".join(all_symbols_in_file(file_map[dep]))} }} from "{rel_path}"')
     lines.append("")
 
     # 3. 枚举

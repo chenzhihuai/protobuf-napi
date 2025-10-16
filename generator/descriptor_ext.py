@@ -26,18 +26,18 @@ class ProtoFile:
 
     @property
     def cc_module_name(self) -> str:
-        # 例：foo/bar.proto -> foo.bar.pb.h
-        return replace_suffix(self.fd.name.replace("/", "."), ".proto", ".pb.h")
+        # 例：foo/bar.proto -> foo/bar.pb.h
+        return replace_suffix(self.fd.name, ".proto", ".pb.h")
 
     @property
     def cc_napi_name(self) -> str:
-        # 例：foo/bar.proto -> foo.bar.napi.h
-        return replace_suffix(self.fd.name.replace("/", "."), ".proto", ".napi.h")
+        # 例：foo/bar.proto -> foo/bar.napi.h
+        return replace_suffix(self.fd.name, ".proto", ".napi.h")
 
     @property
     def cc_dts_name(self) -> str:
-        # 例：foo/bar.proto -> foo.bar.d.ts
-        return replace_suffix(self.fd.name.replace("/", "."), ".proto", "_pb.d.ts")
+        # 例：foo/bar.proto -> foo/bar.d.ts
+        return replace_suffix(self.fd.name, ".proto", "_pb.d.ts")
 
     def iter_extensions(self) -> Iterator[Tuple[FieldDescriptorProto, str]]:
         """

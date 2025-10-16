@@ -48,7 +48,9 @@ def generate_code(request: plugin.CodeGeneratorRequest) -> plugin.CodeGeneratorR
         name="napi_utils.cpp", content=(pathlib.Path(__file__).parent.parent / "cpp/napi_utils.cpp").read_text()
     )
     all_in_one_dts_path = pathlib.Path(opts.dts_out) / "all_in_one.d.ts"
-    export_other_dts = [f"export * from './{dts_path.relative_to(opts.dts_out).name[:-5]}';" for dts_path in all_dts_path]
+    export_other_dts = [
+        f"export * from './{dts_path.relative_to(opts.dts_out).as_posix()[:-5]}';" for dts_path in all_dts_path
+    ]
     all_in_one_dts_content = "\n".join(
         [
             "export const setArenaEnabled: (enabled: boolean) => void;",
