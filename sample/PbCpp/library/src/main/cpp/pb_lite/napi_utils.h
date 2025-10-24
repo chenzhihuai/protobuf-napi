@@ -28,7 +28,9 @@
 namespace NapiUtils {
 extern std::atomic_bool g_ENABLE_ARENA;
 napi_value SetArenaEnabled(napi_env env, napi_callback_info info);
+#ifdef NAPI_UTILS_ENABLE_JSON
 napi_value ToJsonString(napi_env env, napi_callback_info info);
+#endif
 void IncArenaRefCount(const google::protobuf::Arena *arena);
 void DecArenaRefCount(const google::protobuf::Arena *arena);
 inline google::protobuf::Arena *NewArena() {
@@ -45,6 +47,8 @@ napi_value CreateNull(napi_env env);
 bool IsNull(napi_env env, napi_value value);
 bool IsUndefined(napi_env env, napi_value value);
 std::optional<napi_value> GetProperty(napi_env env, napi_value obj, const std::string &name);
+void SetNamespaceObj(const std::string &ns,  const std::string &newNsObjName, const napi_value newNsObj);
+napi_value GetNamespaceObj(napi_env env, napi_value exports, const std::string &ns);
 template <typename T>
 napi_value CreateScalarValue(napi_env env, T value) {
     napi_value result = nullptr;
@@ -63,7 +67,8 @@ napi_value CreateScalarValue(napi_env env, T value) {
             OH_LOG_INFO(LOG_APP, "[NU] Created uint32 from %{public}u", value);
         }
     } else if constexpr (std::is_same_v<T, int64_t>) {
-        if (napi_create_bigint_int64(env, value, &result) != napi_ok) {
+        if (napi_create_int64(env, value, &result) != napi_ok && // 先尝试创建 number，再尝试创建 bigint
+            napi_create_bigint_int64(env, value, &result) != napi_ok) {
             OH_LOG_ERROR(LOG_APP, "[NU] Failed to create int64 from %{public}lld", value);
             return CreateUndefined(env);
         } else {
@@ -105,6 +110,7 @@ napi_value CreateScalarValue(napi_env env, T value) {
 }
 napi_value CreateUInt8Array(napi_env env, const char *data, size_t length);
 napi_value CreateArray(napi_env env, const std::vector<napi_value> &elements);
+bool GetInt64FromJsLong(napi_env env, napi_value value, int64_t *result);
 template <typename T>
 T GetScalarValue(napi_env env, napi_value value) {
     T result;
@@ -124,8 +130,9 @@ T GetScalarValue(napi_env env, napi_value value) {
         }
     } else if constexpr (std::is_same_v<T, int64_t>) {
         bool lossless = true;
-        if (napi_get_value_int64(env, value, &result) != napi_ok &&
-            napi_get_value_bigint_int64(env, value, &result, &lossless) != napi_ok) {
+        if (napi_get_value_int64(env, value, &result) != napi_ok && // 先尝试直接读取 int64，再尝试从 bigint 中读取 int64
+            napi_get_value_bigint_int64(env, value, &result, &lossless) != napi_ok &&
+            !GetInt64FromJsLong(env, value, &result)) {
             OH_LOG_ERROR(LOG_APP, "[NU] Failed to extract int64");
             return 0;
         } else {
@@ -213,12 +220,16 @@ napi_value Clone(napi_env env, napi_callback_info info, napi_ref ctorRef, napi_f
     return newInstance;
 }
 template <typename T>
-T *Unwrap(napi_env env, napi_value arg) {
+T *Unwrap(napi_env env, napi_value arg, bool error = true) {
     static_assert(std::is_base_of_v<google::protobuf::MessageLite, T>,
                   "T must inherit from google::protobuf::MessageLite");
     T *impl = nullptr;
     if (napi_unwrap(env, arg, reinterpret_cast<void **>(&impl)) != napi_ok || !impl) {
-        OH_LOG_ERROR(LOG_APP, "[NU] Failed to unwrap from napi_value");
+        if (error) {
+            OH_LOG_ERROR(LOG_APP, "[NU] Failed to unwrap from napi_value");
+        } else {
+            OH_LOG_INFO(LOG_APP, "[NU] Failed to unwrap from napi_value");
+        }
     }
     return impl;
 }

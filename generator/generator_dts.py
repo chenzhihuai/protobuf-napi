@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import os, pathlib
+import os, pathlib, sys
 from typing import Mapping
 from google.protobuf.compiler import plugin_pb2 as plugin
 from google.protobuf.descriptor_pb2 import (
@@ -16,8 +16,16 @@ from .templates import TemplateRenderer
 from .descriptor_ext import ProtoFile
 from .utils import collect_oneof_fields
 
+# global options
+g_enable_namespace = False
+
 
 def generate_single_file_dts(proto: ProtoFile, file_map: Mapping[str, ProtoFile], renderer: TemplateRenderer) -> str:
+    global g_enable_namespace
+    g_enable_namespace = proto.opts.enable_namespace
+    namespace_levels: list[str] = []
+    if g_enable_namespace:
+        namespace_levels = proto.fd.package.split(".")
     lines: list[str] = []
 
     # 1. 文件头
@@ -26,10 +34,19 @@ def generate_single_file_dts(proto: ProtoFile, file_map: Mapping[str, ProtoFile]
     lines.append("")
 
     # 2. 依赖 import
-    for dep in proto.fd.dependency:
-        rel_path = os.path.relpath(file_map[dep].cc_dts_name[:-5], pathlib.Path(proto.fd.name).parent.as_posix())
-        rel_path = rel_path if rel_path.startswith("../") else f"./{rel_path}"
-        lines.append(f'import {{ {", ".join(all_symbols_in_file(file_map[dep]))} }} from "{rel_path}"')
+    if not g_enable_namespace:
+        collect_dependencies = lambda proto: (
+            all_symbols_in_file_ns(proto) if g_enable_namespace else all_symbols_in_file(proto)
+        )
+        for dep in proto.fd.dependency:
+            rel_path = os.path.relpath(file_map[dep].cc_dts_name[:-5], pathlib.Path(proto.fd.name).parent.as_posix())
+            rel_path = rel_path if rel_path.startswith("../") else f"./{rel_path}"
+            lines.append(f'import {{ {", ".join(collect_dependencies(file_map[dep]))} }} from "{rel_path}"')
+        lines.append("")
+
+    if g_enable_namespace:
+        for level in namespace_levels:
+            lines.append(f"namespace {level} {{")
     lines.append("")
 
     # 3. 枚举
@@ -47,6 +64,12 @@ def generate_single_file_dts(proto: ProtoFile, file_map: Mapping[str, ProtoFile]
             )
         )
         lines.append("")
+
+    if g_enable_namespace:
+        for level in reversed(namespace_levels):
+            lines.append(f"}} // namespace {level}")
+        lines.append("")
+        # lines.extend(_generate_single_file_typealias(proto))
 
     # 5. 服务
     for svc in proto.fd.service:
@@ -79,30 +102,37 @@ def _generate_enum_dts(
 def _generate_message_dts(
     msg: MessageDP,
     renderer: TemplateRenderer,
-    parent_name: str = "",
+    parent_names: list[str] = [],
     package_name: str = "",
 ) -> list[str]:
-    message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
+    message_name = "_".join([*parent_names, msg.name]) if parent_names and not g_enable_namespace else msg.name
     lines = []
+    nested_messages = [nt for nt in msg.nested_type if not nt.options.map_entry]
+    need_msg_namespace: bool = g_enable_namespace and len(msg.enum_type) + len(nested_messages) > 0
+    if need_msg_namespace:
+        lines.append(f'namespace {msg.name} {{')
     # 嵌套枚举
     for nested_enum in msg.enum_type:
+        lines.append(f"\n /** {nested_enum.name} enum */")
         lines.extend(
             _generate_enum_dts(
                 nested_enum,
                 renderer,
-                parent_name=message_name,
+                parent_name="" if g_enable_namespace else message_name,
                 pkg_name=package_name,
             )
         )
-        lines.append("")
 
     # 嵌套消息
-    for nested_msg in msg.nested_type:
-        if nested_msg.options.map_entry:
-            continue
-        lines.extend(_generate_message_dts(nested_msg, renderer, parent_name=message_name, package_name=package_name))
+    for nested_msg in nested_messages:
+        lines.extend(_generate_message_dts(nested_msg, renderer, parent_names=[*parent_names, msg.name], package_name=package_name))
         lines.append("")
 
+    if need_msg_namespace:
+        lines.append(f"}} // namespace {msg.name}")
+        lines.append("")
+
+    parent_name = "_".join(parent_names) if parent_names and not g_enable_namespace else ''
     lines.extend(renderer.message_stub_dts(msg, parent_name, package_name))
 
     return lines
@@ -141,3 +171,64 @@ def all_symbols_in_file(proto: ProtoFile) -> list[str]:
     for msg in proto.fd.message_type:
         collect_msg_symbols(msg)
     return symbols
+
+
+def all_symbols_in_file_ns(proto: ProtoFile) -> list[str]:
+    if not g_enable_namespace:
+        return []
+    pkg_prefix = proto.fd.package.split(".")
+    symbols = ["_".join([*pkg_prefix, enum.name]) for enum in proto.fd.enum_type]
+    symbols.extend(["_".join([*pkg_prefix, "$" + msg.name]) for msg in proto.fd.message_type if not msg.options.map_entry])
+
+    def collect_nested_symbols(msg: DescriptorProto, parent_names: list[str] = []):
+        if msg.options.map_entry:
+            return
+        prefix = [*proto.fd.package.split("."), *parent_names, msg.name]
+        symbols.extend(["_".join([*prefix, enum.name]) for enum in msg.enum_type])
+        for nested_type in msg.nested_type:
+            if nested_type.options.map_entry:
+                continue
+            symbols.append("_".join([*prefix, nested_type.name]))
+            collect_nested_symbols(nested_type, [*parent_names, msg.name])
+
+    for msg in proto.fd.message_type:
+        collect_nested_symbols(msg)
+    return symbols
+
+
+def _generate_single_file_typealias(proto: ProtoFile) -> list[str]:
+    if not g_enable_namespace:
+        return []
+    pkg_prefix = proto.fd.package.split(".")
+    lines = []
+    if proto.fd.package:
+        for enum in proto.fd.enum_type:
+            symbol_parts = [*pkg_prefix, enum.name]
+            lines.append(f"export type {'_'.join(symbol_parts)} = {'.'.join(symbol_parts)}")
+
+        for msg in proto.fd.message_type:
+            if msg.options.map_entry:
+                continue
+            symbol_parts = [*pkg_prefix, msg.name]
+            lines.append(f"export type {'_'.join(symbol_parts)} = {'.'.join(symbol_parts)}")
+            symbol_parts = [*pkg_prefix, "$" + msg.name]
+            lines.append(f"export type {'_'.join(symbol_parts)} = {'.'.join(symbol_parts)}")
+
+    def collect_nested_symbols(msg: DescriptorProto, parent_names: list[str] = []):
+        if msg.options.map_entry:
+            return
+        prefix = [*proto.fd.package.split("."), *parent_names, msg.name]
+        for enum in msg.enum_type:
+            lines.append(f"export type {'_'.join([*prefix, enum.name])} = {'.'.join([*prefix, enum.name])}")
+        for nested_type in msg.nested_type:
+            if nested_type.options.map_entry:
+                continue
+            symbol_parts = [*prefix, nested_type.name]
+            lines.append(f"export type {'_'.join(symbol_parts)} = {'.'.join(symbol_parts)}")
+            symbol_parts = [*prefix, "$" + nested_type.name]
+            lines.append(f"export type {'_'.join(symbol_parts)} = {'.'.join(symbol_parts)}")
+            collect_nested_symbols(nested_type, [*parent_names, msg.name])
+
+    for msg in proto.fd.message_type:
+        collect_nested_symbols(msg)
+    return lines

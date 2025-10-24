@@ -112,27 +112,25 @@ def _generate_single_file_header(
 
 # ---------------- 枚举 ----------------
 def _generate_enum_header(
-    enum: EnumDP, renderer: TemplateRenderer, parent_name: str = "", pkg_name: str = ""
+    enum: EnumDP, renderer: TemplateRenderer, parent_names: list[str] = [], pkg_name: str = ""
 ) -> list[str]:
-    namespace = pkg_name.replace(".", "::")
-    return renderer.enum_stub_header(enum, parent_name, namespace)
+    return renderer.enum_stub_header(enum, parent_names)
 
 
 # ---------------- 消息 ----------------
 def _generate_message_header(
     msg: MessageDP,
     renderer: TemplateRenderer,
-    parent_name: str = "",
+    parent_names: list[str] = [],
     pkg_name: str = "",
 ) -> list[str]:
-    namespace = pkg_name.replace(".", "::")
-    lines = renderer.message_stub_header(msg, parent_name, namespace)
-    message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
+    lines = renderer.message_stub_header(msg, parent_names, pkg_name)
+    message_name = renderer.get_type_name_in_cc(msg.name, parent_names)
 
     # 嵌套枚举
     if g_disable_const_enum:
         for nested_enum in msg.enum_type:
-            lines.extend(_generate_enum_header(nested_enum, renderer, parent_name=message_name, pkg_name=pkg_name))
+            lines.extend(_generate_enum_header(nested_enum, renderer, parent_names=[*parent_names, message_name], pkg_name=pkg_name))
 
     # 嵌套消息
     for nested_msg in msg.nested_type:
@@ -142,7 +140,7 @@ def _generate_message_header(
             _generate_message_header(
                 nested_msg,
                 renderer,
-                parent_name=message_name,
+                parent_names=[*parent_names, message_name],
                 pkg_name=pkg_name,
             )
         )
@@ -191,7 +189,7 @@ def _generate_single_file_cc(proto: ProtoFile, file_map: Mapping[str, ProtoFile]
     # 3. 枚举
     if g_disable_const_enum:
         for enum in proto.fd.enum_type:
-            lines.extend(_generate_enum(enum, renderer, package_name=pkg_name))
+            lines.extend(_generate_enum(enum, renderer, pkg_name=pkg_name))
             lines.append("")
 
     # 4. 消息
@@ -227,40 +225,40 @@ def _generate_single_file_cc(proto: ProtoFile, file_map: Mapping[str, ProtoFile]
 
 # ---------------- 枚举 ----------------
 def _generate_enum(
-    enum: EnumDP, renderer: TemplateRenderer, parent_name: str = "", package_name: str = ""
+    enum: EnumDP, renderer: TemplateRenderer, parent_names: list[str] = [], pkg_name: str = ""
 ) -> list[str]:
-    return renderer.enum_stub(enum, parent_name)
+    return renderer.enum_stub(enum, parent_names, pkg_name)
 
 
 # ---------------- 消息 ----------------
 def _generate_message(
     msg: MessageDP,
     renderer: TemplateRenderer,
-    parent_name: str = "",
+    parent_names: list[str] = [],
     pkg_name: str = "",
 ) -> list[str]:
-    message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
-    lines = renderer.message_stub(msg, parent_name, pkg_name)
+    message_name = renderer.get_type_name_in_cc(msg.name, parent_names)
+    lines = renderer.message_stub(msg, parent_names, pkg_name)
     # TODO(user): 填充 message_stub 模板
 
     # 嵌套枚举
     if g_disable_const_enum:
         for nested_enum in msg.enum_type:
-            lines.extend(_generate_enum(nested_enum, renderer, parent_name=message_name, package_name=pkg_name))
+            lines.extend(_generate_enum(nested_enum, renderer, parent_names=[*parent_names, message_name], pkg_name=pkg_name))
 
     # 嵌套消息
     for nested_msg in msg.nested_type:
         if nested_msg.options.map_entry:
             continue
-        lines.extend(_generate_message(nested_msg, renderer, parent_name=message_name, pkg_name=pkg_name))
+        lines.extend(_generate_message(nested_msg, renderer, parent_names=[*parent_names, message_name], pkg_name=pkg_name))
 
-    lines.extend(renderer.message_init_stub(msg, parent_name))
-    lines.extend(renderer.message_init_by_napi_obj_stub(msg, parent_name, pkg_name))
-    lines.extend(renderer.message_ctor_stub(msg, parent_name, pkg_name))
-    lines.extend(renderer.message_from_binary_stub(msg, parent_name, pkg_name))
-    lines.extend(renderer.message_to_binary_stub(msg, parent_name, pkg_name))
+    lines.extend(renderer.message_init_stub(msg, parent_names, pkg_name))
+    lines.extend(renderer.message_init_by_napi_obj_stub(msg, parent_names, pkg_name))
+    lines.extend(renderer.message_ctor_stub(msg, parent_names, pkg_name))
+    lines.extend(renderer.message_from_binary_stub(msg, parent_names, pkg_name))
+    lines.extend(renderer.message_to_binary_stub(msg, parent_names, pkg_name))
     if g_enable_clone:
-        lines.extend(renderer.message_clone_stub(msg, parent_name, pkg_name))
+        lines.extend(renderer.message_clone_stub(msg, parent_names, pkg_name))
 
     # 字段
     for field in msg.field:

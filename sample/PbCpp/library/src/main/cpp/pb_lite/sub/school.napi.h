@@ -29,7 +29,7 @@ public:
     // Otherwise, try using the properties of @p nv.
     static void InitByNapiObj(napi_env env, napi_value nv, example::sub::School *impl);
 
-    static napi_ref ctorRef;
+    static thread_local napi_ref ctorRef;
 
 private:
     static napi_value New(napi_env env, napi_callback_info info);
@@ -62,7 +62,7 @@ public:
     // Otherwise, try using the properties of @p nv.
     static void InitByNapiObj(napi_env env, napi_value nv, example::sub::School_Example *impl);
 
-    static napi_ref ctorRef;
+    static thread_local napi_ref ctorRef;
 
 private:
     static napi_value New(napi_env env, napi_callback_info info);
