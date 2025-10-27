@@ -21,7 +21,7 @@ def generate_code(request: plugin.CodeGeneratorRequest) -> plugin.CodeGeneratorR
     file_map: Mapping[str, ProtoFile] = {fd.name: ProtoFile(fd, opts) for fd in request.proto_file}
     for fd in request.proto_file:
         pool.Add(fd)
-    renderer = TemplateRenderer(pool)
+    renderer = TemplateRenderer(pool, opts)
     all_in_one_init = []
     all_dts_path: list[pathlib.Path] = []
     symbol_map: dict[ProtoFile, tuple[list[str], list[str]]] = {}

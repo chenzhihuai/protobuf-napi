@@ -1,12 +1,11 @@
 from __future__ import annotations
 import sys
-from typing import Any
 
 
 class Options:
     def __init__(self):
         self.dts_out = "dts_out" # 默认
-        self.index_ts = None
+        self.index_ts: str | None = None
         self.disable_const_enum = False
         self.enable_clone = False
         self.help = False

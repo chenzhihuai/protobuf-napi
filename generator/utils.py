@@ -1,9 +1,9 @@
 from google.protobuf.descriptor_pb2 import (
-    DescriptorProto,
-    EnumDescriptorProto,
+    DescriptorProto as MessageDP,
+    EnumDescriptorProto as EnumDP,
     FieldDescriptorProto as FieldDP,
-    FileDescriptorProto,
-    ServiceDescriptorProto,
+    FileDescriptorProto as FileDP,
+    ServiceDescriptorProto as ServiceDP,
     OneofDescriptorProto as OneofDP,
 )
 from google.protobuf.descriptor import Descriptor, FileDescriptor, EnumDescriptor
@@ -254,7 +254,7 @@ def get_FieldDP_of_value_in_map(field: FieldDP, pool: DescriptorPool) -> FieldDP
     if is_map(field, pool):
         field_type_name = field.type_name[1:] if field.type_name.startswith(".") else field.type_name
         msg: Descriptor = pool.FindMessageTypeByName(field_type_name)
-        map_dp = DescriptorProto()
+        map_dp = MessageDP()
         msg.CopyToProto(map_dp)
         return map_dp.field[1]
     return None
@@ -290,7 +290,7 @@ def get_ts_oneof_type(fields: list[FieldDP], pkg_name: str, pool: DescriptorPool
     return " | ".join(candidates)
 
 
-def split_fields(msg: DescriptorProto, include_oneof: bool = False) -> tuple[list[FieldDP], list[FieldDP]]:
+def split_fields(msg: MessageDP, include_oneof: bool = False) -> tuple[list[FieldDP], list[FieldDP]]:
     required_fields = []
     optional_fields = []
     for field in msg.field:
@@ -301,7 +301,7 @@ def split_fields(msg: DescriptorProto, include_oneof: bool = False) -> tuple[lis
     return required_fields, optional_fields
 
 
-def collect_oneof_fields(msg: DescriptorProto) -> list[tuple[OneofDP, list[FieldDP]]]:
+def collect_oneof_fields(msg: MessageDP) -> list[tuple[OneofDP, list[FieldDP]]]:
     oneof_fields = []
     for field in msg.field:
         if field.HasField("oneof_index"):

@@ -1,14 +1,15 @@
-from typing import Sequence
 from google.protobuf.descriptor_pb2 import (
-    DescriptorProto,
-    EnumDescriptorProto,
-    FieldDescriptorProto,
-    FileDescriptorProto,
-    ServiceDescriptorProto,
-    OneofDescriptorProto,
+    DescriptorProto as MessageDP,
+    EnumDescriptorProto as EnumDP,
+    FieldDescriptorProto as FieldDP,
+    FileDescriptorProto as FileDP,
+    ServiceDescriptorProto as ServiceDP,
+    OneofDescriptorProto as OneofDP,
 )
 from google.protobuf.descriptor_pool import DescriptorPool
+
 from .descriptor_ext import ProtoFile
+from .options import Options
 from .utils import (
     get_field_name,
     get_ts_type,
@@ -23,8 +24,9 @@ from .utils import (
 
 
 class TemplateRenderer:
-    def __init__(self, pool: DescriptorPool) -> None:
+    def __init__(self, pool: DescriptorPool, opts: Options) -> None:
         self.pool = pool
+        self.opts = opts
         self.classes = []
         self.enums = []
 
@@ -35,7 +37,7 @@ class TemplateRenderer:
     ################################## .napi.h ###################################
 
     # ---------- 枚举 ----------
-    def enum_stub_header(self, enum: EnumDescriptorProto, parent_name: str = "", namespace: str = "") -> Sequence[str]:
+    def enum_stub_header(self, enum: EnumDP, parent_name: str = "", namespace: str = "") -> list[str]:
         enum_name = f"{parent_name}_{enum.name}" if parent_name else enum.name
         self.enums.append(enum_name)
         return [
@@ -43,9 +45,7 @@ class TemplateRenderer:
         ]
 
     # ---------- 消息 ----------
-    def message_stub_header(
-        self, msg: DescriptorProto, parent_name: str = "", namespace: str = "", enable_clone: bool = False
-    ) -> Sequence[str]:
+    def message_stub_header(self, msg: MessageDP, parent_name: str = "", namespace: str = "") -> list[str]:
         # Skip map entry types - they don't need stub classes
         if msg.options and msg.options.map_entry:
             return []
@@ -93,7 +93,7 @@ public:
 
 private:
     static napi_value New(napi_env env, napi_callback_info info);
-    {"static napi_value Clone(napi_env env, napi_callback_info info);" if enable_clone else ""}
+    {"static napi_value Clone(napi_env env, napi_callback_info info);" if self.opts.enable_clone else ""}
     static napi_value ToBinary(napi_env env, napi_callback_info info);
     static napi_value FromBinary(napi_env env, napi_callback_info info);
 """,
@@ -118,7 +118,7 @@ inline napi_value Init_{proto.file_basename}(napi_env env, napi_value exports) {
 """,
         ]
 
-    def all_in_one_init(self, inites: Sequence[tuple[str, ProtoFile]]):
+    def all_in_one_init(self, inites: list[tuple[str, ProtoFile]]):
         includes = [f'#include "{init[0]}"' for init in inites]
         calls = [f"    Init_{init[1].file_basename}(env, exports);" for init in inites]
         codes = [
@@ -143,7 +143,7 @@ inline napi_value InitAllInOne(napi_env env, napi_value exports) {
     ################################## .napi.cc ###################################
 
     # ---------- 枚举 ----------
-    def enum_stub(self, enum: EnumDescriptorProto, parent_name: str = "", pkg_name: str = "") -> Sequence[str]:
+    def enum_stub(self, enum: EnumDP, parent_name: str = "", pkg_name: str = "") -> list[str]:
         enum_name = f"{parent_name}_{enum.name}" if parent_name else enum.name
         numbers = [f"        NapiUtils::CreateScalarValue<int32_t>(env, {field.number})," for field in enum.value]
         fields_1 = [
@@ -176,7 +176,7 @@ void InitEnum_{enum_name}(napi_env env, napi_value exports) {{
 """,
         ]
 
-    def message_stub(self, msg: DescriptorProto, parent_name: str = "", pkg_name: str = "") -> Sequence[str]:
+    def message_stub(self, msg: MessageDP, parent_name: str = "", pkg_name: str = "") -> list[str]:
         message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
 
         # Skip map entry types
@@ -185,9 +185,7 @@ void InitEnum_{enum_name}(napi_env env, napi_value exports) {{
 
         return [f"napi_ref {message_name}_Stub::ctorRef = nullptr;"]
 
-    def message_init_stub(
-        self, msg: DescriptorProto, parent_name: str = "", enable_clone: bool = False
-    ) -> Sequence[str]:
+    def message_init_stub(self, msg: MessageDP, parent_name: str = "") -> list[str]:
         message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
 
         # Skip map entry types
@@ -212,7 +210,7 @@ napi_value {message_name}_Stub::Init(napi_env env, napi_value exports) {{
 """,
             *fields,
             f"""
-        {'{"clone", nullptr, Clone, nullptr, nullptr, nullptr, napi_default, nullptr},' if enable_clone else ''}
+        {'{"clone", nullptr, Clone, nullptr, nullptr, nullptr, napi_default, nullptr},' if self.opts.enable_clone else ''}
         {{"toBinary", nullptr, ToBinary, nullptr, nullptr, nullptr, napi_default, nullptr}},
         {{"fromBinary", nullptr, FromBinary, nullptr, nullptr, nullptr, napi_static, nullptr}},
     }};
@@ -227,8 +225,8 @@ napi_value {message_name}_Stub::Init(napi_env env, napi_value exports) {{
         ]
 
     def message_init_by_napi_obj_stub(
-        self, msg: DescriptorProto, parent_name: str = "", pkg_name: str = ""
-    ) -> Sequence[str]:
+        self, msg: MessageDP, parent_name: str = "", pkg_name: str = ""
+    ) -> list[str]:
         message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
 
         # Skip map entry types
@@ -277,7 +275,7 @@ void {message_name}_Stub::InitByNapiObj(napi_env env, napi_value nv, {full_type_
             "}",
         ]
 
-    def message_ctor_stub(self, msg: DescriptorProto, parent_name: str = "", pkg_name: str = "") -> Sequence[str]:
+    def message_ctor_stub(self, msg: MessageDP, parent_name: str = "", pkg_name: str = "") -> list[str]:
         """
         生成消息的构造函数
         """
@@ -312,7 +310,7 @@ napi_value {message_name}_Stub::New(napi_env env, napi_callback_info info) {{
 """,
         ]
 
-    def message_to_binary_stub(self, msg: DescriptorProto, parent_name: str = "", pkg_name: str = "") -> Sequence[str]:
+    def message_to_binary_stub(self, msg: MessageDP, parent_name: str = "", pkg_name: str = "") -> list[str]:
         message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
         namespace = pkg_name.replace(".", "::")
 
@@ -328,9 +326,7 @@ napi_value {message_name}_Stub::ToBinary(napi_env env, napi_callback_info info) 
 """,
         ]
 
-    def message_from_binary_stub(
-        self, msg: DescriptorProto, parent_name: str = "", pkg_name: str = ""
-    ) -> Sequence[str]:
+    def message_from_binary_stub(self, msg: MessageDP, parent_name: str = "", pkg_name: str = "") -> list[str]:
         message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
         namespace = pkg_name.replace(".", "::")
 
@@ -353,7 +349,7 @@ napi_value {message_name}_Stub::FromBinary(napi_env env, napi_callback_info info
 """,
         ]
 
-    def message_clone_stub(self, msg: DescriptorProto, parent_name: str = "", pkg_name: str = "") -> Sequence[str]:
+    def message_clone_stub(self, msg: MessageDP, parent_name: str = "", pkg_name: str = "") -> list[str]:
         message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
         namespace = pkg_name.replace(".", "::")
 
@@ -370,7 +366,7 @@ napi_value {message_name}_Stub::Clone(napi_env env, napi_callback_info info) {{
         ]
 
     # ---------- 字段 ----------
-    def field_stub(self, field: FieldDescriptorProto, msg_name: str, pkg_name: str) -> Sequence[str]:
+    def field_stub(self, field: FieldDP, msg_name: str, pkg_name: str) -> list[str]:
         if field.HasField("oneof_index"):
             return []
 
@@ -399,8 +395,8 @@ napi_value {msg_name}_Stub::Set{field.name.capitalize()}(napi_env env, napi_call
 
     # ---------- oneof ----------
     def oneof_stub(
-        self, oneof: OneofDescriptorProto, fields: list[FieldDescriptorProto], msg_name: str, pkg_name: str
-    ) -> Sequence[str]:
+        self, oneof: OneofDP, fields: list[FieldDP], msg_name: str, pkg_name: str
+    ) -> list[str]:
         capitalize_initial_letter = lambda s: s[0].upper() + s[1:]
         oneof_kind_in_cc = lambda name: "".join([capitalize_initial_letter(part) for part in name.split("_")])
         cases_in_getter = [
@@ -475,7 +471,7 @@ napi_value {msg_name}_Stub::_Set{oneof.name.capitalize()}(napi_env env, napi_val
         ]
 
     # ---------- 服务 ----------
-    def service_stub(self, svc: ServiceDescriptorProto) -> Sequence[str]:
+    def service_stub(self, svc: ServiceDP) -> list[str]:
         return [
             f"class {svc.name}Stub {{",
             "public:",
@@ -486,11 +482,11 @@ napi_value {msg_name}_Stub::_Set{oneof.name.capitalize()}(napi_env env, napi_val
         ]
 
     # ---------- 扩展 ----------
-    def extension_stub(self, ext) -> Sequence[str]:
+    def extension_stub(self, ext) -> list[str]:
         return [f"// TODO(user): 生成扩展字段 {ext.name} 的存根"]
 
     # ---------- 文件选项 ----------
-    def file_options_stub(self, options) -> Sequence[str]:
+    def file_options_stub(self, options) -> list[str]:
         return ["// TODO(user): 根据文件级选项生成代码"]
 
     ################################## .d.ts ###################################
@@ -498,26 +494,24 @@ napi_value {msg_name}_Stub::_Set{oneof.name.capitalize()}(napi_env env, napi_val
     # ---------- 枚举 ----------
     def enum_stub_dts(
         self,
-        enum: EnumDescriptorProto,
+        enum: EnumDP,
         parent_name: str = "",
-        disable_const_enum: bool = False,
-    ) -> Sequence[str]:
+    ) -> list[str]:
         enum_name = f"{parent_name}_{enum.name}" if parent_name else enum.name
         enum_values = [f"  {field.name} = {field.number}," for field in enum.value]
         return (
             [f"export enum {enum_name} {{", *enum_values, "}"]
-            if disable_const_enum
+            if self.opts.disable_const_enum
             else [f"export const enum {enum_name} {{", *enum_values, "}"]
         )
 
     # ---------- 消息 ----------
     def message_stub_dts(
         self,
-        msg: DescriptorProto,
+        msg: MessageDP,
         parent_name: str = "",
-        package_name: str = "",
-        enable_clone: bool = False,
-    ) -> Sequence[str]:
+        pkg_name: str = "",
+    ) -> list[str]:
         message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
 
         # Skip map entry types for TypeScript definitions
@@ -526,15 +520,15 @@ napi_value {msg_name}_Stub::_Set{oneof.name.capitalize()}(napi_env env, napi_val
 
         required_fields, optional_fields = split_fields(msg)
         required_members = [
-            f"  required {field.json_name}: {get_ts_type(field, package_name, self.pool)};" for field in required_fields
+            f"  required {field.json_name}: {get_ts_type(field, pkg_name, self.pool)};" for field in required_fields
         ]
         optional_members = [
-            f"  {field.json_name}{'?' if is_message(field) else ''}: {get_ts_type(field, package_name, self.pool)};"
+            f"  {field.json_name}{'?' if is_message(field) else ''}: {get_ts_type(field, pkg_name, self.pool)};"
             for field in optional_fields
         ]
         oneofs = collect_oneof_fields(msg)
         oneof_members = [
-            f"  {to_json_name(oneof.name)}: {get_ts_oneof_type(fields, package_name, self.pool)};"
+            f"  {to_json_name(oneof.name)}: {get_ts_oneof_type(fields, pkg_name, self.pool)};"
             for oneof, fields in oneofs
         ]
         return [
@@ -542,7 +536,7 @@ napi_value {msg_name}_Stub::_Set{oneof.name.capitalize()}(napi_env env, napi_val
             f"export declare class {message_name} {{",
             "\n".join([*required_members, *optional_members, *oneof_members]),
             f"  constructor(init?: ${message_name});",
-            f"  clone(): {message_name};" if enable_clone else "",
+            f"  clone(): {message_name};" if self.opts.enable_clone else "",
             f"  toBinary(): Uint8Array;",
             f"  static fromBinary(data: Uint8Array): {message_name};",
             "}",

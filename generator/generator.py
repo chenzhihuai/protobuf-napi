@@ -1,21 +1,25 @@
 from __future__ import annotations
 
 import os, sys
-from typing import Mapping, Sequence
+from typing import Mapping
 from google.protobuf.compiler import plugin_pb2 as plugin
 from google.protobuf.descriptor_pb2 import (
-    DescriptorProto,
-    EnumDescriptorProto,
-    FieldDescriptorProto,
-    FileDescriptorProto,
-    ServiceDescriptorProto,
-    OneofDescriptorProto,
+    DescriptorProto as MessageDP,
+    EnumDescriptorProto as EnumDP,
+    FieldDescriptorProto as FieldDP,
+    FileDescriptorProto as FileDP,
+    ServiceDescriptorProto as ServiceDP,
+    OneofDescriptorProto as OneofDP,
 )
 from .options import parse_options
 from .templates import TemplateRenderer
 from .descriptor_ext import ProtoFile
 from .utils import collect_oneof_fields
 from .generator_dts import generate_single_file_dts
+
+# global options
+g_disable_const_enum = False
+g_enable_clone = False
 
 
 def output_filename(proto_name: str) -> tuple[str, str, str]:
@@ -27,6 +31,9 @@ def output_filename(proto_name: str) -> tuple[str, str, str]:
 def generate_single_file(
     proto: ProtoFile, file_map: Mapping[str, ProtoFile], renderer: TemplateRenderer
 ) -> tuple[str, str, str]:
+    global g_disable_const_enum, g_enable_clone
+    g_disable_const_enum = proto.opts.disable_const_enum
+    g_enable_clone = proto.opts.enable_clone
     renderer.clear()
     return (
         _generate_single_file_header(proto, file_map, renderer),
@@ -65,7 +72,7 @@ def _generate_single_file_header(
         lines.append(f"namespace {namespace} {{")
 
     # 3. 枚举
-    if proto.opts.disable_const_enum:
+    if g_disable_const_enum:
         for enum in proto.fd.enum_type:
             lines.extend(_generate_enum_header(enum, renderer, pkg_name=pkg_name))
             lines.append("")
@@ -77,8 +84,6 @@ def _generate_single_file_header(
                 msg,
                 renderer,
                 pkg_name=pkg_name,
-                disable_const_enum=proto.opts.disable_const_enum,
-                enable_clone=proto.opts.enable_clone,
             )
         )
         lines.append("")
@@ -107,42 +112,38 @@ def _generate_single_file_header(
 
 # ---------------- 枚举 ----------------
 def _generate_enum_header(
-    enum: EnumDescriptorProto, renderer: TemplateRenderer, parent_name: str = "", pkg_name: str = ""
-) -> Sequence[str]:
+    enum: EnumDP, renderer: TemplateRenderer, parent_name: str = "", pkg_name: str = ""
+) -> list[str]:
     namespace = pkg_name.replace(".", "::")
     return renderer.enum_stub_header(enum, parent_name, namespace)
 
 
 # ---------------- 消息 ----------------
 def _generate_message_header(
-    msg: DescriptorProto,
+    msg: MessageDP,
     renderer: TemplateRenderer,
     parent_name: str = "",
     pkg_name: str = "",
-    disable_const_enum: bool = False,
-    enable_clone: bool = False,
-) -> Sequence[str]:
+) -> list[str]:
     namespace = pkg_name.replace(".", "::")
-    lines = renderer.message_stub_header(msg, parent_name, namespace, enable_clone=enable_clone)
+    lines = renderer.message_stub_header(msg, parent_name, namespace)
     message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
 
     # 嵌套枚举
-    if disable_const_enum:
+    if g_disable_const_enum:
         for nested_enum in msg.enum_type:
-            lines.extend(_generate_enum_header(nested_enum, renderer, parent_name=message_name, pkg_name=pkg_name))  # type: ignore
+            lines.extend(_generate_enum_header(nested_enum, renderer, parent_name=message_name, pkg_name=pkg_name))
 
     # 嵌套消息
     for nested_msg in msg.nested_type:
         if nested_msg.options.map_entry:
             continue
-        lines.extend(  # type: ignore
+        lines.extend(
             _generate_message_header(
                 nested_msg,
                 renderer,
                 parent_name=message_name,
                 pkg_name=pkg_name,
-                disable_const_enum=disable_const_enum,
-                enable_clone=enable_clone,
             )
         )
 
@@ -150,19 +151,19 @@ def _generate_message_header(
 
 
 # ---------------- 服务 ----------------
-def _generate_service_header(svc: ServiceDescriptorProto, renderer: TemplateRenderer) -> Sequence[str]:
+def _generate_service_header(svc: ServiceDP, renderer: TemplateRenderer) -> list[str]:
     return renderer.service_stub(svc)
     # TODO(user): 填充 service_stub 模板
 
 
 # ---------------- 扩展 ----------------
-def _generate_extension_header(ext: FieldDescriptorProto, renderer: TemplateRenderer) -> Sequence[str]:
+def _generate_extension_header(ext: FieldDP, renderer: TemplateRenderer) -> list[str]:
     return renderer.extension_stub(ext)
     # TODO(user): 填充 extension_stub 模板
 
 
 # ---------------- 文件选项 ----------------
-def _generate_file_options_header(options, renderer: TemplateRenderer) -> Sequence[str]:
+def _generate_file_options_header(options, renderer: TemplateRenderer) -> list[str]:
     return renderer.file_options_stub(options)
     # TODO(user): 填充 file_options_stub 模板
 
@@ -188,7 +189,7 @@ def _generate_single_file_cc(proto: ProtoFile, file_map: Mapping[str, ProtoFile]
         lines.append(f"namespace {namespace} {{")
 
     # 3. 枚举
-    if proto.opts.disable_const_enum:
+    if g_disable_const_enum:
         for enum in proto.fd.enum_type:
             lines.extend(_generate_enum(enum, renderer, package_name=pkg_name))
             lines.append("")
@@ -200,8 +201,6 @@ def _generate_single_file_cc(proto: ProtoFile, file_map: Mapping[str, ProtoFile]
                 msg,
                 renderer,
                 pkg_name=pkg_name,
-                disable_const_enum=proto.opts.disable_const_enum,
-                enable_clone=proto.opts.enable_clone,
             )
         )
         lines.append("")
@@ -228,88 +227,86 @@ def _generate_single_file_cc(proto: ProtoFile, file_map: Mapping[str, ProtoFile]
 
 # ---------------- 枚举 ----------------
 def _generate_enum(
-    enum: EnumDescriptorProto, renderer: TemplateRenderer, parent_name: str = "", package_name: str = ""
-) -> Sequence[str]:
+    enum: EnumDP, renderer: TemplateRenderer, parent_name: str = "", package_name: str = ""
+) -> list[str]:
     return renderer.enum_stub(enum, parent_name)
 
 
 # ---------------- 消息 ----------------
 def _generate_message(
-    msg: DescriptorProto,
+    msg: MessageDP,
     renderer: TemplateRenderer,
     parent_name: str = "",
     pkg_name: str = "",
-    disable_const_enum: bool = False,
-    enable_clone: bool = False,
-) -> Sequence[str]:
+) -> list[str]:
     message_name = f"{parent_name}_{msg.name}" if parent_name else msg.name
     lines = renderer.message_stub(msg, parent_name, pkg_name)
     # TODO(user): 填充 message_stub 模板
 
     # 嵌套枚举
-    if disable_const_enum:
+    if g_disable_const_enum:
         for nested_enum in msg.enum_type:
-            lines.extend(_generate_enum(nested_enum, renderer, parent_name=message_name, package_name=pkg_name))  # type: ignore
+            lines.extend(_generate_enum(nested_enum, renderer, parent_name=message_name, package_name=pkg_name))
 
     # 嵌套消息
     for nested_msg in msg.nested_type:
         if nested_msg.options.map_entry:
             continue
-        lines.extend(_generate_message(nested_msg, renderer, parent_name=message_name, pkg_name=pkg_name, disable_const_enum=disable_const_enum, enable_clone=enable_clone))  # type: ignore
+        lines.extend(_generate_message(nested_msg, renderer, parent_name=message_name, pkg_name=pkg_name))
 
-    lines.extend(renderer.message_init_stub(msg, parent_name, enable_clone=enable_clone))  # type: ignore
-    lines.extend(renderer.message_init_by_napi_obj_stub(msg, parent_name, pkg_name))  # type: ignore
-    lines.extend(renderer.message_ctor_stub(msg, parent_name, pkg_name))  # type: ignore
-    lines.extend(renderer.message_from_binary_stub(msg, parent_name, pkg_name))  # type: ignore
-    lines.extend(renderer.message_to_binary_stub(msg, parent_name, pkg_name))  # type: ignore
-    if enable_clone:
-        lines.extend(renderer.message_clone_stub(msg, parent_name, pkg_name))  # type: ignore
+    lines.extend(renderer.message_init_stub(msg, parent_name))
+    lines.extend(renderer.message_init_by_napi_obj_stub(msg, parent_name, pkg_name))
+    lines.extend(renderer.message_ctor_stub(msg, parent_name, pkg_name))
+    lines.extend(renderer.message_from_binary_stub(msg, parent_name, pkg_name))
+    lines.extend(renderer.message_to_binary_stub(msg, parent_name, pkg_name))
+    if g_enable_clone:
+        lines.extend(renderer.message_clone_stub(msg, parent_name, pkg_name))
 
     # 字段
     for field in msg.field:
-        lines.extend(_generate_field(field, renderer, message_name, pkg_name))  # type: ignore
+        lines.extend(_generate_field(field, renderer, message_name, pkg_name))
 
     # oneof
     oneof_fields = collect_oneof_fields(msg)
     for oneof, fields in oneof_fields:
-        lines.extend(_generate_oneof(oneof, fields, renderer, message_name, pkg_name))  # type: ignore
+        lines.extend(_generate_oneof(oneof, fields, renderer, message_name, pkg_name))
 
     return lines
 
 
 # ---------------- 字段 ----------------
 def _generate_field(
-    field: FieldDescriptorProto, renderer: TemplateRenderer, msg_name: str, pkg_name: str
-) -> Sequence[str]:
+    field: FieldDP, renderer: TemplateRenderer, msg_name: str, pkg_name: str
+) -> list[str]:
     return renderer.field_stub(field, msg_name, pkg_name)
     # TODO(user): 填充 field_stub 模板
 
 
 # ---------------- oneof ----------------
 def _generate_oneof(
-    oneof: OneofDescriptorProto,
-    fields: list[FieldDescriptorProto],
+    oneof: OneofDP,
+    fields: list[FieldDP],
     renderer: TemplateRenderer,
     msg_name: str,
     pkg_name: str,
-) -> Sequence[str]:
+) -> list[str]:
     return renderer.oneof_stub(oneof, fields, msg_name, pkg_name)
     # TODO(user): 填充 oneof_stub 模板
 
 
 # ---------------- 服务 ----------------
-def _generate_service(svc: ServiceDescriptorProto, renderer: TemplateRenderer) -> Sequence[str]:
+def _generate_service(svc: ServiceDP, renderer: TemplateRenderer) -> list[str]:
     return renderer.service_stub(svc)
     # TODO(user): 填充 service_stub 模板
 
 
 # ---------------- 扩展 ----------------
-def _generate_extension(ext: FieldDescriptorProto, renderer: TemplateRenderer) -> Sequence[str]:
+def _generate_extension(ext: FieldDP, renderer: TemplateRenderer) -> list[str]:
     return renderer.extension_stub(ext)
     # TODO(user): 填充 extension_stub 模板
 
 
 # ---------------- 文件选项 ----------------
-def _generate_file_options(options, renderer: TemplateRenderer) -> Sequence[str]:
+def _generate_file_options(options, renderer: TemplateRenderer) -> list[str]:
     return renderer.file_options_stub(options)
     # TODO(user): 填充 file_options_stub 模板
