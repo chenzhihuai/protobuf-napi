@@ -360,7 +360,7 @@ napi_value {message_name}_Stub::FromBinary(napi_env env, napi_callback_info info
         return [
             f"""\
 napi_value {message_name}_Stub::Clone(napi_env env, napi_callback_info info) {{
-    return NapiUtils::Clone<{namespace}::{message_name}>(env, info, ctorRef, Finalizer);
+    return NapiUtils::Clone<{namespace}::{message_name}, {namespace}::{message_name}_Stub>(env, info, ctorRef, Finalizer);
 }}
 """,
         ]

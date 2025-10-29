@@ -113,7 +113,7 @@ napi_value Example_Nested_Stub::ToBinary(napi_env env, napi_callback_info info) 
 }
 
 napi_value Example_Nested_Stub::Clone(napi_env env, napi_callback_info info) {
-    return NapiUtils::Clone<example::Example_Nested>(env, info, ctorRef, Finalizer);
+    return NapiUtils::Clone<example::Example_Nested, example::Example_Nested_Stub>(env, info, ctorRef, Finalizer);
 }
 
 napi_value Example_Nested_Stub::GetName(napi_env env, napi_callback_info info) {
@@ -273,7 +273,7 @@ napi_value Example_Stub::ToBinary(napi_env env, napi_callback_info info) {
 }
 
 napi_value Example_Stub::Clone(napi_env env, napi_callback_info info) {
-    return NapiUtils::Clone<example::Example>(env, info, ctorRef, Finalizer);
+    return NapiUtils::Clone<example::Example, example::Example_Stub>(env, info, ctorRef, Finalizer);
 }
 
 napi_value Example_Stub::GetName(napi_env env, napi_callback_info info) {
@@ -758,7 +758,7 @@ napi_value Person_Stub::ToBinary(napi_env env, napi_callback_info info) {
 }
 
 napi_value Person_Stub::Clone(napi_env env, napi_callback_info info) {
-    return NapiUtils::Clone<example::Person>(env, info, ctorRef, Finalizer);
+    return NapiUtils::Clone<example::Person, example::Person_Stub>(env, info, ctorRef, Finalizer);
 }
 
 napi_value Person_Stub::GetName(napi_env env, napi_callback_info info) {
@@ -924,7 +924,7 @@ napi_value Address_Stub::ToBinary(napi_env env, napi_callback_info info) {
 }
 
 napi_value Address_Stub::Clone(napi_env env, napi_callback_info info) {
-    return NapiUtils::Clone<example::Address>(env, info, ctorRef, Finalizer);
+    return NapiUtils::Clone<example::Address, example::Address_Stub>(env, info, ctorRef, Finalizer);
 }
 
 napi_value Address_Stub::GetStreet(napi_env env, napi_callback_info info) {

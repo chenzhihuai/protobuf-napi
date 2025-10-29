@@ -71,7 +71,7 @@ napi_value School_Example_Stub::ToBinary(napi_env env, napi_callback_info info) 
 }
 
 napi_value School_Example_Stub::Clone(napi_env env, napi_callback_info info) {
-    return NapiUtils::Clone<example::sub::School_Example>(env, info, ctorRef, Finalizer);
+    return NapiUtils::Clone<example::sub::School_Example, example::sub::School_Example_Stub>(env, info, ctorRef, Finalizer);
 }
 
 napi_value School_Example_Stub::GetName(napi_env env, napi_callback_info info) {
@@ -159,7 +159,7 @@ napi_value School_Stub::ToBinary(napi_env env, napi_callback_info info) {
 }
 
 napi_value School_Stub::Clone(napi_env env, napi_callback_info info) {
-    return NapiUtils::Clone<example::sub::School>(env, info, ctorRef, Finalizer);
+    return NapiUtils::Clone<example::sub::School, example::sub::School_Stub>(env, info, ctorRef, Finalizer);
 }
 
 napi_value School_Stub::GetExp1(napi_env env, napi_callback_info info) {

@@ -189,14 +189,10 @@ napi_value ToBinary(napi_env env, napi_callback_info info) {
     auto bin = impl->SerializeAsString();
     return NapiUtils::CreateUInt8Array(env, bin.data(), bin.size());
 }
-template <typename T>
+template <typename T, typename Stub>
 napi_value Clone(napi_env env, napi_callback_info info, napi_ref ctorRef, napi_finalize finalizer) {
     static_assert(std::is_base_of_v<google::protobuf::MessageLite, T>,
                   "T must inherit from google::protobuf::MessageLite");
-    auto thisArg = NapiUtils::GetThis(env, info);
-    T *impl = nullptr;
-    napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl));
-
     T *nImpl = nullptr;
     if (NapiUtils::g_ENABLE_ARENA) {
         auto arena = NapiUtils::NewArena();
@@ -204,7 +200,13 @@ napi_value Clone(napi_env env, napi_callback_info info, napi_ref ctorRef, napi_f
     } else {
         nImpl = new T();
     }
-    nImpl->MergeFrom(*impl);
+    auto thisArg = NapiUtils::GetThis(env, info);
+    T *impl = nullptr;
+    if (napi_unwrap(env, thisArg, reinterpret_cast<void **>(&impl)) == napi_ok && impl) {
+        nImpl->MergeFrom(*impl);
+    } else {
+        Stub::InitByNapiObj(env, thisArg, impl);
+    }
 
     auto newInstance = NewInstance(env, ctorRef);
     napi_wrap(env, newInstance, nImpl, finalizer, nullptr, nullptr);;
