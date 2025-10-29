@@ -238,7 +238,7 @@ napi_value {message_name}_Stub::Init(napi_env env, napi_value exports) {{
         required_fields = [
             f"""\
     if (auto prop = NapiUtils::GetProperty(env, nv, "{field.json_name}")) {{
-        {from_napi_value(field, f"*prop", pkg_name, self.pool)};
+        {from_napi_value(field, f"*prop", pkg_name, self.pool)}
     }}\
 """
             for field in required_fields
@@ -255,7 +255,7 @@ napi_value {message_name}_Stub::Init(napi_env env, napi_value exports) {{
         optional_fields = [
             f"""\
     if (auto prop = NapiUtils::GetProperty(env, nv, "{field.json_name}")) {{
-        {from_napi_value(field, f"*prop", pkg_name, self.pool)};
+        {from_napi_value(field, f"*prop", pkg_name, self.pool)}
     }}\
 """
             for field in optional_fields
@@ -386,7 +386,7 @@ napi_value {msg_name}_Stub::Get{field.name.capitalize()}(napi_env env, napi_call
 napi_value {msg_name}_Stub::Set{field.name.capitalize()}(napi_env env, napi_callback_info info) {{
     auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
     if ({msg_name} *impl = NapiUtils::Unwrap<{msg_name}>(env, thisArg)) {{
-        {from_napi_value(field, "args[0]", pkg_name, self.pool)};
+        {from_napi_value(field, "args[0]", pkg_name, self.pool)}
     }}
     return NapiUtils::CreateUndefined(env);
 }}
@@ -412,7 +412,7 @@ napi_value {msg_name}_Stub::Set{field.name.capitalize()}(napi_env env, napi_call
         cases_in_setter = [
             f"""\
     if (kase == "{field.json_name}") {{
-        {from_napi_value(field, "value", pkg_name, self.pool, True)};
+        {from_napi_value(field, "value", pkg_name, self.pool, True)}
         return undefined;
     }}\
 """

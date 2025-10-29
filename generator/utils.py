@@ -353,59 +353,75 @@ def from_napi_value(field: FieldDP, napi_value: str, pkg_name: str, pool: Descri
     field_name = get_field_name(field)
     # Check if it's a map field
     if is_map(field, pool):
+        clear_or_set = f"if (NapiUtils::IsUndefined(env, {napi_value})) {{ impl->clear_{field_name}(); }} else {{ NapiUtils::SetFromMapValue(env, *impl->mutable_{field_name}(), {napi_value}); }}"
         return (
-            f"NapiUtils::SetFromMapValue(env, *impl->mutable_{field_name}(), {napi_value})"
+            clear_or_set
             if not need_check
-            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) NapiUtils::SetFromMapValue(env, *impl->mutable_{field_name}(), {napi_value})"
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) {{ {clear_or_set} }}"
         )
     if is_scalar(field):
+        clear_or_set = f"if (NapiUtils::IsUndefined(env, {napi_value})) {{ impl->clear_{field_name}(); }} else {{ impl->set_{field_name}(NapiUtils::GetScalarValue<{cpp_type}>(env, {napi_value})); }}"
         return (
-            f"impl->set_{field_name}(NapiUtils::GetScalarValue<{cpp_type}>(env, {napi_value}))"
+            clear_or_set
             if not need_check
-            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) impl->set_{field_name}(NapiUtils::GetScalarValue<{cpp_type}>(env, {napi_value}))"
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) {{ {clear_or_set} }}"
         )
     if is_enum(field):
         enum_type = get_raw_type_name_in_cc(field, pool)
+        clear_or_set = f"if (NapiUtils::IsUndefined(env, {napi_value})) {{ impl->clear_{field_name}(); }} else {{ impl->set_{field_name}(static_cast<{enum_type}>(NapiUtils::GetScalarValue<{cpp_type}>(env, {napi_value}))); }}"
         return (
-            f"impl->set_{field_name}(static_cast<{enum_type}>(NapiUtils::GetScalarValue<{cpp_type}>(env, {napi_value})))"
+            clear_or_set
             if not need_check
-            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) impl->set_{field_name}(static_cast<{enum_type}>(NapiUtils::GetScalarValue<{cpp_type}>(env, {napi_value})))"
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) {{ {clear_or_set} }}"
         )
     if is_bytes(field):
+        clear_or_set = f"if (NapiUtils::IsUndefined(env, {napi_value})) {{ impl->clear_{field_name}(); }} else {{ impl->set_{field_name}(NapiUtils::GetUInt8ArrayValue(env, {napi_value})); }}"
         return (
-            f"impl->set_{field_name}(NapiUtils::GetUInt8ArrayValue(env, {napi_value}))"
+            clear_or_set
             if not need_check
-            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) impl->set_{field_name}(NapiUtils::GetUInt8ArrayValue(env, {napi_value}))"
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) {{ {clear_or_set} }}"
         )
     if is_message(field):
+        clear_or_set = f"if (NapiUtils::IsUndefined(env, {napi_value})) {{ impl->clear_{field_name}(); }} else {{ {cpp_type}_Stub::InitByNapiObj(env, {napi_value}, impl->mutable_{field_name}()); }}"
         return (
-            f"{cpp_type}_Stub::InitByNapiObj(env, {napi_value}, impl->mutable_{field_name}())"
+            clear_or_set
             if not need_check
-            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) impl->mutable_{field_name}()->CopyFrom(*NapiUtils::Unwrap<{cpp_type}>(env, {napi_value}))"
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) {{ {clear_or_set} }}"
         )
     if is_repeated_string(field):
+        clear_or_set = f"if (NapiUtils::IsUndefined(env, {napi_value})) {{ impl->clear_{field_name}(); }} else {{ NapiUtils::SetFromArrayValue(env, *impl->mutable_{field_name}(), {napi_value}, false); }}"
         return (
-            f"NapiUtils::SetFromArrayValue(env, *impl->mutable_{field_name}(), {napi_value}, false)"
+            clear_or_set
             if not need_check
-            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) NapiUtils::SetFromArrayValue(env, *impl->mutable_{field_name}(), {napi_value}, false)"
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) {{ {clear_or_set} }}"
         )
     if is_repeated_bytes(field):
+        clear_or_set = f"if (NapiUtils::IsUndefined(env, {napi_value})) {{ impl->clear_{field_name}(); }} else {{ NapiUtils::SetFromArrayValue(env, *impl->mutable_{field_name}(), {napi_value}, true); }}"
         return (
-            f"NapiUtils::SetFromArrayValue(env, *impl->mutable_{field_name}(), {napi_value}, true)"
+            clear_or_set
             if not need_check
-            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) NapiUtils::SetFromArrayValue(env, *impl->mutable_{field_name}(), {napi_value}, true)"
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) {{ {clear_or_set} }}"
         )
-    if is_repeated_scalar(field) or is_repeated_message(field, pool):
+    if is_repeated_scalar(field):
+        clear_or_set = f"if (NapiUtils::IsUndefined(env, {napi_value})) {{ impl->clear_{field_name}(); }} else {{ NapiUtils::SetFromArrayValue<{cpp_type}>(env, *impl->mutable_{field_name}(), {napi_value}); }}"
         return (
-            f"NapiUtils::SetFromArrayValue<{cpp_type}>(env, *impl->mutable_{field_name}(), {napi_value})"
+            clear_or_set
             if not need_check
-            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) NapiUtils::SetFromArrayValue<{cpp_type}>(env, *impl->mutable_{field_name}(), {napi_value})"
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) {{ {clear_or_set} }}"
+        )
+    if is_repeated_message(field, pool):
+        clear_or_set = f"if (NapiUtils::IsUndefined(env, {napi_value})) {{ impl->clear_{field_name}(); }} else {{ NapiUtils::SetFromArrayValue<{cpp_type}, {cpp_type}_Stub>(env, *impl->mutable_{field_name}(), {napi_value}); }}"
+        return (
+            clear_or_set
+            if not need_check
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) {{ {clear_or_set} }}"
         )
     if is_repeated_enum(field):
+        clear_or_set = f"if (NapiUtils::IsUndefined(env, {napi_value})) {{ impl->clear_{field_name}(); }} else {{ NapiUtils::SetFromArrayValue<int32_t>(env, *impl->mutable_{field_name}(), {napi_value}); }}"
         return (
-            f"NapiUtils::SetFromArrayValue<int32_t>(env, *impl->mutable_{field_name}(), {napi_value})"
+            clear_or_set
             if not need_check
-            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) NapiUtils::SetFromArrayValue<int32_t>(env, *impl->mutable_{field_name}(), {napi_value})"
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) {{ {clear_or_set} }}"
         )
     return f"/* unsupported field {field_name} with type {field.type_name} */"
 

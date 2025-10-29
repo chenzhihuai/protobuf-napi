@@ -32,7 +32,7 @@ void School_Example_Stub::InitByNapiObj(napi_env env, napi_value nv, example::su
     }
 
     if (auto prop = NapiUtils::GetProperty(env, nv, "name")) {
-        impl->set_name(NapiUtils::GetScalarValue<std::string>(env, *prop));
+        if (NapiUtils::IsUndefined(env, *prop)) { impl->clear_name(); } else { impl->set_name(NapiUtils::GetScalarValue<std::string>(env, *prop)); }
     }
 }
 napi_value School_Example_Stub::New(napi_env env, napi_callback_info info) {
@@ -87,7 +87,7 @@ napi_value School_Example_Stub::GetName(napi_env env, napi_callback_info info) {
 napi_value School_Example_Stub::SetName(napi_env env, napi_callback_info info) {
     auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
     if (School_Example *impl = NapiUtils::Unwrap<School_Example>(env, thisArg)) {
-        impl->set_name(NapiUtils::GetScalarValue<std::string>(env, args[0]));
+        if (NapiUtils::IsUndefined(env, args[0])) { impl->clear_name(); } else { impl->set_name(NapiUtils::GetScalarValue<std::string>(env, args[0])); }
     }
     return NapiUtils::CreateUndefined(env);
 }
@@ -117,10 +117,10 @@ void School_Stub::InitByNapiObj(napi_env env, napi_value nv, example::sub::Schoo
     }
 
     if (auto prop = NapiUtils::GetProperty(env, nv, "exp1")) {
-        example::sub::School_Example_Stub::InitByNapiObj(env, *prop, impl->mutable_exp1());
+        if (NapiUtils::IsUndefined(env, *prop)) { impl->clear_exp1(); } else { example::sub::School_Example_Stub::InitByNapiObj(env, *prop, impl->mutable_exp1()); }
     }
     if (auto prop = NapiUtils::GetProperty(env, nv, "exp2")) {
-        example::Example_Stub::InitByNapiObj(env, *prop, impl->mutable_exp2());
+        if (NapiUtils::IsUndefined(env, *prop)) { impl->clear_exp2(); } else { example::Example_Stub::InitByNapiObj(env, *prop, impl->mutable_exp2()); }
     }
 }
 napi_value School_Stub::New(napi_env env, napi_callback_info info) {
@@ -175,7 +175,7 @@ napi_value School_Stub::GetExp1(napi_env env, napi_callback_info info) {
 napi_value School_Stub::SetExp1(napi_env env, napi_callback_info info) {
     auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
     if (School *impl = NapiUtils::Unwrap<School>(env, thisArg)) {
-        example::sub::School_Example_Stub::InitByNapiObj(env, args[0], impl->mutable_exp1());
+        if (NapiUtils::IsUndefined(env, args[0])) { impl->clear_exp1(); } else { example::sub::School_Example_Stub::InitByNapiObj(env, args[0], impl->mutable_exp1()); }
     }
     return NapiUtils::CreateUndefined(env);
 }
@@ -193,7 +193,7 @@ napi_value School_Stub::GetExp2(napi_env env, napi_callback_info info) {
 napi_value School_Stub::SetExp2(napi_env env, napi_callback_info info) {
     auto [thisArg, args] = NapiUtils::GetThisAndArgs(env, info, 1);
     if (School *impl = NapiUtils::Unwrap<School>(env, thisArg)) {
-        example::Example_Stub::InitByNapiObj(env, args[0], impl->mutable_exp2());
+        if (NapiUtils::IsUndefined(env, args[0])) { impl->clear_exp2(); } else { example::Example_Stub::InitByNapiObj(env, args[0], impl->mutable_exp2()); }
     }
     return NapiUtils::CreateUndefined(env);
 }

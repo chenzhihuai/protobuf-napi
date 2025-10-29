@@ -124,7 +124,8 @@ T GetScalarValue(napi_env env, napi_value value) {
         }
     } else if constexpr (std::is_same_v<T, int64_t>) {
         bool lossless = true;
-        if (napi_get_value_bigint_int64(env, value, &result, &lossless)) {
+        if (napi_get_value_int64(env, value, &result) != napi_ok &&
+            napi_get_value_bigint_int64(env, value, &result, &lossless) != napi_ok) {
             OH_LOG_ERROR(LOG_APP, "[NU] Failed to extract int64");
             return 0;
         } else {
@@ -279,7 +280,7 @@ napi_value CreateArrayWithValues(napi_env env, const google::protobuf::RepeatedF
 }
 void SetFromArrayValue(napi_env env, google::protobuf::RepeatedPtrField<std::string> &repeated, napi_value array,
                        bool isBytes = false);
-template <typename T>
+template <typename T, typename Stub>
 void SetFromArrayValue(napi_env env, google::protobuf::RepeatedPtrField<T> &repeated, napi_value array) {
     static_assert(std::is_base_of_v<google::protobuf::MessageLite, T>,
                   "T must inherit from google::protobuf::MessageLite");
@@ -288,9 +289,10 @@ void SetFromArrayValue(napi_env env, google::protobuf::RepeatedPtrField<T> &repe
     napi_get_array_length(env, array, &length);
     for (uint32_t i = 0; i < length; ++i) {
         napi_value element = nullptr;
-        napi_get_element(env, array, i, &element);
-        if (T *impl = NapiUtils::Unwrap<T>(env, element)) {
-            repeated.Add()->CopyFrom(*impl); // TODO: 考虑将Add出来的新实例替换ArkTS对象中wrap的C++对象
+        if (napi_get_element(env, array, i, &element) == napi_ok) {
+            Stub::InitByNapiObj(env, element, repeated.Add());
+        } else {
+            OH_LOG_ERROR(LOG_APP, "[NU] Failed to get %{public}u-th element", i);
         }
     }
 }
@@ -301,6 +303,7 @@ void SetFromArrayValue(napi_env env, google::protobuf::RepeatedField<T> &repeate
     repeated.Clear();
     uint32_t length = 0;
     napi_get_array_length(env, array, &length);
+    repeated.Reserve(length);
     for (uint32_t i = 0; i < length; ++i) {
         napi_value element = nullptr;
         napi_get_element(env, array, i, &element);
