@@ -29,5 +29,4 @@ wheels/
 **/.clang-tidy
 **/.test
 **/.appanalyzer
-protobuf*
 *_out

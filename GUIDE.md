@@ -9,11 +9,11 @@
 相关依赖项有：
 1. [Protobuf 30.2](https://github.com/protocolbuffers/protobuf/releases/tag/v30.2)
 2. uv>=0.8.0
-3. python 3.11
+3. python>=3.11
 4. git
 5. cmake
 6. ninja
-7. DevEco
+7. DevEco Studio
 
 ## 安装与构建
 
@@ -22,7 +22,7 @@
 ### 安装依赖项
 
 ```shell
-brew install git uv python@3.11
+brew install git uv python@3.11 cmake ninja
 ```
 
 ### 克隆本项目并将项目添加到PATH中

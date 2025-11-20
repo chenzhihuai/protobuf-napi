@@ -19,10 +19,10 @@ napi_value School_Example_Stub::Init(napi_env env, napi_value exports) {
         {"fromBinary", nullptr, FromBinary, nullptr, nullptr, nullptr, napi_static, nullptr},
     };
     napi_value ctor = nullptr;
-    napi_define_class(env, "Example", NAPI_AUTO_LENGTH, New, nullptr, sizeof(properties) / sizeof(properties[0]),
+    napi_define_class(env, "School_Example", NAPI_AUTO_LENGTH, New, nullptr, sizeof(properties) / sizeof(properties[0]),
                     properties, &ctor);
     napi_create_reference(env, ctor, 1, &ctorRef);
-    napi_set_named_property(env, NapiUtils::GetNamespaceObj(env, exports, "example/sub/School"), "Example", ctor);
+    napi_set_named_property(env, exports, "School_Example", ctor);
 
     return exports;
 }
@@ -109,7 +109,7 @@ napi_value School_Stub::Init(napi_env env, napi_value exports) {
     napi_define_class(env, "School", NAPI_AUTO_LENGTH, New, nullptr, sizeof(properties) / sizeof(properties[0]),
                     properties, &ctor);
     napi_create_reference(env, ctor, 1, &ctorRef);
-    napi_set_named_property(env, NapiUtils::GetNamespaceObj(env, exports, "example/sub"), "School", ctor);
+    napi_set_named_property(env, exports, "School", ctor);
 
     return exports;
 }

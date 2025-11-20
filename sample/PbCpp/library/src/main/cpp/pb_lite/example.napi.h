@@ -9,7 +9,7 @@
 #include "napi/native_api.h"
 
 namespace example {
-napi_value InitEnum_Kind(napi_env env);
+void InitEnum_Kind(napi_env env, napi_value exports);
 
 class Example_Stub {
 public:
@@ -99,7 +99,7 @@ private:
     static napi_value _SetSelect(napi_env env, napi_value arg, Example *impl);
 
 }; // class Example_Stub
-napi_value InitEnum_Example_InnerKind(napi_env env);
+void InitEnum_Example_InnerKind(napi_env env, napi_value exports);
 class Example_Nested_Stub {
 public:
     Example_Nested_Stub() = delete;
@@ -217,6 +217,8 @@ private:
 inline napi_value Init_example(napi_env env, napi_value exports) {
     using namespace example;
 
+    InitEnum_Kind(env, exports);
+    InitEnum_Example_InnerKind(env, exports);
     Example_Stub::Init(env, exports);
     Example_Nested_Stub::Init(env, exports);
     Person_Stub::Init(env, exports);

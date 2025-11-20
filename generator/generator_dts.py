@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import os, pathlib, sys
+import os, pathlib, itertools
 from typing import Mapping
 from google.protobuf.compiler import plugin_pb2 as plugin
 from google.protobuf.descriptor_pb2 import (
@@ -11,10 +11,11 @@ from google.protobuf.descriptor_pb2 import (
     ServiceDescriptorProto as ServiceDP,
     OneofDescriptorProto as OneofDP,
 )
+from google.protobuf.descriptor_pool import DescriptorPool
 from .options import parse_options
 from .templates import TemplateRenderer
 from .descriptor_ext import ProtoFile
-from .utils import collect_oneof_fields
+from .utils import split_package_and_type_name_of_field_type
 
 # global options
 g_enable_namespace = False
@@ -35,19 +36,21 @@ def generate_single_file_dts(proto: ProtoFile, file_map: Mapping[str, ProtoFile]
 
     # 2. 依赖 import
     if not g_enable_namespace:
-        collect_dependencies = lambda proto: (
-            all_symbols_in_file_ns(proto) if g_enable_namespace else all_symbols_in_file(proto)
-        )
-        for dep in proto.fd.dependency:
-            rel_path = os.path.relpath(file_map[dep].cc_dts_name[:-5], pathlib.Path(proto.fd.name).parent.as_posix())
+        type_dependencies = _collect_type_dependencies(proto.fd, renderer.pool)
+        dependencies = {}
+        for msg_dep in itertools.chain(type_dependencies["messages"], type_dependencies["enums"]):
+            filename, _, type_name = msg_dep.split("|")
+            dependencies.setdefault(filename, []).append(type_name.replace(".", "_"))
+        for file_name, type_names in dependencies.items():
+            rel_path = os.path.relpath(file_map[file_name].cc_dts_name[:-5], pathlib.Path(proto.fd.name).parent.as_posix())
             rel_path = rel_path if rel_path.startswith("../") else f"./{rel_path}"
-            lines.append(f'import {{ {", ".join(collect_dependencies(file_map[dep]))} }} from "{rel_path}"')
+            lines.append(f'import {{ {", ".join(type_names)} }} from "{rel_path}";')
         lines.append("")
 
     if g_enable_namespace:
         for level in namespace_levels:
             lines.append(f"namespace {level} {{")
-    lines.append("")
+        lines.append("")
 
     # 3. 枚举
     for enum in proto.fd.enum_type:
@@ -113,7 +116,6 @@ def _generate_message_dts(
         lines.append(f'namespace {msg.name} {{')
     # 嵌套枚举
     for nested_enum in msg.enum_type:
-        lines.append(f"\n /** {nested_enum.name} enum */")
         lines.extend(
             _generate_enum_dts(
                 nested_enum,
@@ -180,7 +182,7 @@ def all_symbols_in_file_ns(proto: ProtoFile) -> list[str]:
     symbols = ["_".join([*pkg_prefix, enum.name]) for enum in proto.fd.enum_type]
     symbols.extend(["_".join([*pkg_prefix, "$" + msg.name]) for msg in proto.fd.message_type if not msg.options.map_entry])
 
-    def collect_nested_symbols(msg: DescriptorProto, parent_names: list[str] = []):
+    def collect_nested_symbols(msg: MessageDP, parent_names: list[str] = []):
         if msg.options.map_entry:
             return
         prefix = [*proto.fd.package.split("."), *parent_names, msg.name]
@@ -214,7 +216,7 @@ def _generate_single_file_typealias(proto: ProtoFile) -> list[str]:
             symbol_parts = [*pkg_prefix, "$" + msg.name]
             lines.append(f"export type {'_'.join(symbol_parts)} = {'.'.join(symbol_parts)}")
 
-    def collect_nested_symbols(msg: DescriptorProto, parent_names: list[str] = []):
+    def collect_nested_symbols(msg: MessageDP, parent_names: list[str] = []):
         if msg.options.map_entry:
             return
         prefix = [*proto.fd.package.split("."), *parent_names, msg.name]
@@ -232,3 +234,57 @@ def _generate_single_file_typealias(proto: ProtoFile) -> list[str]:
     for msg in proto.fd.message_type:
         collect_nested_symbols(msg)
     return lines
+
+
+def _collect_type_dependencies(file_proto: FileDP, pool: DescriptorPool):
+    """
+    返回结构：
+    {
+        "messages": ["file_name.proto|pkg_name|MsgA", "file_name.proto|pkg_name|MsgA"],
+        "enums": ["file_name.proto|pkg_name|EnumA"]
+    }
+    """
+    result = {}
+
+    def add_dep(file_name: str, kind: str, pkg_name: str, type_name: str):
+        if file_name != file_proto.name:
+            result.setdefault(kind, set()).add(f"{file_name}|{pkg_name}|{type_name}")
+
+    # ---- 遍历 message ----
+    def visit_message(msg_proto: MessageDP, prefix: str):
+        """prefix = 包名 + "." + message名（用于输出全名）"""
+
+        # 遍历字段
+        for field in msg_proto.field:
+            if field.type in (FieldDP.TYPE_MESSAGE, FieldDP.TYPE_ENUM):
+                type_name = field.type_name.lstrip(".")  # 去掉前导点
+
+                # 从 pool 中找真正的 Descriptor
+                try:
+                    if field.type == FieldDP.TYPE_MESSAGE:
+                        desc = pool.FindMessageTypeByName(type_name)
+                        pkg_name, type_name = split_package_and_type_name_of_field_type(field, pool)
+                        add_dep(desc.file.name, "messages", pkg_name, type_name)
+                    else:
+                        desc = pool.FindEnumTypeByName(type_name)
+                        pkg_name, type_name = split_package_and_type_name_of_field_type(field, pool)
+                        add_dep(desc.file.name, "enums", pkg_name, type_name)
+                except KeyError:
+                    # 有可能 pool 中没有某些描述
+                    pass
+
+        # 递归嵌套 message
+        for nested in msg_proto.nested_type:
+            nested_full = f"{prefix}.{nested.name}"
+            visit_message(nested, nested_full)
+
+    # ---- 遍历所有顶层 message ----
+    pkg = file_proto.package
+    for msg in file_proto.message_type:
+        name = f"{pkg}.{msg.name}" if pkg else msg.name
+        visit_message(msg, name)
+
+    # ---- 将 set 转为 list ----
+    result["messages"] = sorted(result.get("messages", []))
+    result["enums"] = sorted(result.get("enums", []))
+    return result

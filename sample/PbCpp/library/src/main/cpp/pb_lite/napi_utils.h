@@ -1,3 +1,5 @@
+#define NAPI_UTILS_ENABLE_JSON
+
 #ifndef NAPI_UTILS_H
 #define NAPI_UTILS_H
 
