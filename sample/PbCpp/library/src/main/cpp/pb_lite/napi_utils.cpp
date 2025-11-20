@@ -8,6 +8,7 @@
 namespace {
 std::unordered_map<const google::protobuf::Arena *, size_t> arenaMap;
 std::mutex arenaMtx;
+thread_local std::unordered_map<std::string, napi_value> g_NS_MAP;
 } // namespace
 
 std::atomic_bool NapiUtils::g_ENABLE_ARENA = true;
@@ -25,6 +26,7 @@ napi_value NapiUtils::SetArenaEnabled(napi_env env, napi_callback_info info) {
     return CreateUndefined(env);
 }
 
+#ifdef NAPI_UTILS_ENABLE_JSON
 napi_value NapiUtils::ToJsonString(napi_env env, napi_callback_info info) {
     auto args = GetArgs(env, info, 1);
     if (auto impl = Unwrap<google::protobuf::Message>(env, args[0]); impl) {
@@ -36,6 +38,7 @@ napi_value NapiUtils::ToJsonString(napi_env env, napi_callback_info info) {
     }
     return CreateScalarValue<std::string>(env, "");
 }
+#endif
 
 void NapiUtils::IncArenaRefCount(const google::protobuf::Arena *arena) {
     std::lock_guard<std::mutex> lock(arenaMtx);
@@ -144,6 +147,43 @@ std::optional<napi_value> NapiUtils::GetProperty(napi_env env, napi_value obj, c
     return {};
 }
 
+void NapiUtils::SetNamespaceObj(const std::string &ns, const std::string &newNsObjName,const napi_value newNsObj) {
+    OH_LOG_INFO(LOG_APP, "[NU] Set named property '%{public}s' in '%{public}s'", ns.c_str(), newNsObjName.c_str());
+    g_NS_MAP.emplace(ns + "/" + newNsObjName, newNsObj);
+}
+
+napi_value NapiUtils::GetNamespaceObj(napi_env env, napi_value exports, const std::string &ns) {
+    if (auto found = g_NS_MAP.find(ns); found != g_NS_MAP.end()) {
+        return found->second;
+    }
+    napi_value outerNSObj = exports;
+    std::string outerNS;
+    auto found = std::find(ns.rbegin(), ns.rend(), '/');
+    if (found != ns.rend()) {
+        outerNS = ns.substr(0, ns.rend() - found - 1);
+        outerNSObj = GetNamespaceObj(env, exports, outerNS);
+    }
+    if (!outerNSObj) {
+        return nullptr;
+    }
+    auto curNS = ns.substr(ns.rend() - found);
+    napi_value curNSObj = nullptr;
+    if (napi_create_object(env, &curNSObj) == napi_ok) {
+        OH_LOG_INFO(LOG_APP, "[NU] Created namespace '%{public}s' in '%{public}s'", curNS.c_str(), outerNS.c_str());
+        if (napi_set_named_property(env, outerNSObj, curNS.c_str(), curNSObj) == napi_ok) {
+            OH_LOG_INFO(LOG_APP, "[NU] Set named property '%{public}s' in '%{public}s'", curNS.c_str(), outerNS.c_str());
+            g_NS_MAP.emplace(ns, curNSObj);
+            return curNSObj;
+        } else {
+            OH_LOG_ERROR(LOG_APP, "[NU] Failed to set named property '%{public}s' in '%{public}s'", curNS.c_str(), outerNS.c_str());
+            return nullptr;
+        }
+    } else {
+        OH_LOG_ERROR(LOG_APP, "[NU] Failed to create namespace '%{public}s' in '%{public}s'", curNS.c_str(), outerNS.c_str());
+        return nullptr;
+    }
+}
+
 napi_value NapiUtils::CreateUInt8Array(napi_env env, const char *data, size_t length) {
     napi_value buffer = nullptr;
     void *bufferData = nullptr;
@@ -200,6 +240,33 @@ napi_value NapiUtils::CreateArray(napi_env env, const std::vector<napi_value> &e
         }
     }
     return result;
+}
+
+bool NapiUtils::GetInt64FromJsLong(napi_env env, napi_value value, int64_t *result) {
+    napi_value _low = nullptr;
+    napi_value _high = nullptr;
+    napi_value _unsigned = nullptr;
+    if (napi_get_named_property(env, value, "low", &_low) == napi_ok &&
+        napi_get_named_property(env, value, "high", &_high) == napi_ok &&
+        napi_get_named_property(env, value, "_unsigned", &_unsigned) == napi_ok) {
+
+        int32_t low, high;
+        if (napi_get_value_int32(env, _low, &low) == napi_ok &&
+            napi_get_value_int32(env, _high, &high) == napi_ok) {
+            /**
+             * 对应 js 源码实现：
+             *
+             * if (this.unsigned)
+             *   return ((this.high >>> 0) * TWO_PWR_32_DBL) + (this.low >>> 0);
+             * return this.high * TWO_PWR_32_DBL + (this.low >>> 0);
+             */
+            *result = high * (1l<<32) + low;
+            OH_LOG_INFO(LOG_APP, "[NU] Extracted Long %{public}ld", *result);
+            return true;
+        }
+    }
+    OH_LOG_ERROR(LOG_APP, "[NU] Failed to extract Long");
+    return false;
 }
 
 napi_value NapiUtils::NewInstance(napi_env env, napi_ref ctorRef) {

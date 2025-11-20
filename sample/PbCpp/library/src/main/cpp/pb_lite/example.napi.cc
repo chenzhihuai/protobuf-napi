@@ -6,7 +6,7 @@
 
 namespace example {
 
-void InitEnum_Kind(napi_env env, napi_value exports) {
+napi_value InitEnum_Kind(napi_env env) {
     const napi_value numbers[] = {
         NapiUtils::CreateScalarValue<int32_t>(env, 0),
         NapiUtils::CreateScalarValue<int32_t>(env, 10),
@@ -23,13 +23,13 @@ void InitEnum_Kind(napi_env env, napi_value exports) {
     napi_value enumObj = nullptr;
     napi_create_object(env, &enumObj);
     napi_define_properties(env, enumObj, sizeof(desc) / sizeof(desc[0]), desc);
-    napi_set_named_property(env, exports, "Kind", enumObj);
+    return enumObj;
 }
 
 
-napi_ref Example_Stub::ctorRef = nullptr;
+thread_local napi_ref Example_Stub::ctorRef = nullptr;
 
-void InitEnum_Example_InnerKind(napi_env env, napi_value exports) {
+napi_value InitEnum_Example_InnerKind(napi_env env) {
     const napi_value numbers[] = {
         NapiUtils::CreateScalarValue<int32_t>(env, 0),
         NapiUtils::CreateScalarValue<int32_t>(env, 11),
@@ -46,29 +46,31 @@ void InitEnum_Example_InnerKind(napi_env env, napi_value exports) {
     napi_value enumObj = nullptr;
     napi_create_object(env, &enumObj);
     napi_define_properties(env, enumObj, sizeof(desc) / sizeof(desc[0]), desc);
-    napi_set_named_property(env, exports, "Example_InnerKind", enumObj);
+    return enumObj;
 }
 
-napi_ref Example_Nested_Stub::ctorRef = nullptr;
+thread_local napi_ref Example_Nested_Stub::ctorRef = nullptr;
 napi_value Example_Nested_Stub::Init(napi_env env, napi_value exports) {
     const napi_property_descriptor properties[] = {
 
+        // all fields
         {"name", nullptr, nullptr, GetName, SetName, nullptr, napi_default, nullptr},
-
+        // methods
         {"clone", nullptr, Clone, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"toBinary", nullptr, ToBinary, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"fromBinary", nullptr, FromBinary, nullptr, nullptr, nullptr, napi_static, nullptr},
     };
     napi_value ctor = nullptr;
-    napi_define_class(env, "Example_Nested", NAPI_AUTO_LENGTH, New, nullptr, sizeof(properties) / sizeof(properties[0]),
+    napi_define_class(env, "Nested", NAPI_AUTO_LENGTH, New, nullptr, sizeof(properties) / sizeof(properties[0]),
                     properties, &ctor);
     napi_create_reference(env, ctor, 1, &ctorRef);
-    napi_set_named_property(env, exports, "Example_Nested", ctor);
+    napi_set_named_property(env, NapiUtils::GetNamespaceObj(env, exports, "example/Example"), "Nested", ctor);
+
     return exports;
 }
 
 void Example_Nested_Stub::InitByNapiObj(napi_env env, napi_value nv, example::Example_Nested *impl) {
-    if (auto cv = NapiUtils::Unwrap<example::Example_Nested>(env, nv)) {
+    if (auto cv = NapiUtils::Unwrap<example::Example_Nested>(env, nv, false)) {
         impl->CopyFrom(*cv);
         return;
     }
@@ -122,7 +124,7 @@ napi_value Example_Nested_Stub::GetName(napi_env env, napi_callback_info info) {
     if (!impl) {
         return NapiUtils::CreateUndefined(env);
     }
-    
+
     return NapiUtils::CreateScalarValue<std::string>(env, impl->name());
 }
 
@@ -137,6 +139,8 @@ napi_value Example_Nested_Stub::SetName(napi_env env, napi_callback_info info) {
 napi_value Example_Stub::Init(napi_env env, napi_value exports) {
     const napi_property_descriptor properties[] = {
 
+        {"InnerKind", nullptr, nullptr, nullptr, nullptr, InitEnum_Example_InnerKind(env), napi_static, nullptr},
+        // all fields
         {"name", nullptr, nullptr, GetName, SetName, nullptr, napi_default, nullptr},
         {"i32", nullptr, nullptr, GetI32, SetI32, nullptr, napi_default, nullptr},
         {"i64", nullptr, nullptr, GetI64, SetI64, nullptr, napi_default, nullptr},
@@ -157,7 +161,7 @@ napi_value Example_Stub::Init(napi_env env, napi_value exports) {
         {"i64s", nullptr, nullptr, GetI64s, SetI64s, nullptr, napi_default, nullptr},
         {"repeated", nullptr, nullptr, GetRepeated, SetRepeated, nullptr, napi_default, nullptr},
         {"select", nullptr, nullptr, GetSelect, SetSelect, nullptr, napi_default, nullptr},
-
+        // methods
         {"clone", nullptr, Clone, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"toBinary", nullptr, ToBinary, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"fromBinary", nullptr, FromBinary, nullptr, nullptr, nullptr, napi_static, nullptr},
@@ -166,12 +170,15 @@ napi_value Example_Stub::Init(napi_env env, napi_value exports) {
     napi_define_class(env, "Example", NAPI_AUTO_LENGTH, New, nullptr, sizeof(properties) / sizeof(properties[0]),
                     properties, &ctor);
     napi_create_reference(env, ctor, 1, &ctorRef);
-    napi_set_named_property(env, exports, "Example", ctor);
+    napi_set_named_property(env, NapiUtils::GetNamespaceObj(env, exports, "example"), "Example", ctor);
+
+    NapiUtils::SetNamespaceObj("example", "Example", ctor);
+
     return exports;
 }
 
 void Example_Stub::InitByNapiObj(napi_env env, napi_value nv, example::Example *impl) {
-    if (auto cv = NapiUtils::Unwrap<example::Example>(env, nv)) {
+    if (auto cv = NapiUtils::Unwrap<example::Example>(env, nv, false)) {
         impl->CopyFrom(*cv);
         return;
     }
@@ -282,7 +289,7 @@ napi_value Example_Stub::GetName(napi_env env, napi_callback_info info) {
     if (!impl) {
         return NapiUtils::CreateUndefined(env);
     }
-    
+
     return NapiUtils::CreateScalarValue<std::string>(env, impl->name());
 }
 
@@ -300,7 +307,7 @@ napi_value Example_Stub::GetI32(napi_env env, napi_callback_info info) {
     if (!impl) {
         return NapiUtils::CreateUndefined(env);
     }
-    
+
     return NapiUtils::CreateScalarValue<int32_t>(env, impl->i32());
 }
 
@@ -318,7 +325,7 @@ napi_value Example_Stub::GetI64(napi_env env, napi_callback_info info) {
     if (!impl) {
         return NapiUtils::CreateUndefined(env);
     }
-    
+
     return NapiUtils::CreateScalarValue<int64_t>(env, impl->i64());
 }
 
@@ -336,7 +343,7 @@ napi_value Example_Stub::GetUi32(napi_env env, napi_callback_info info) {
     if (!impl) {
         return NapiUtils::CreateUndefined(env);
     }
-    
+
     return NapiUtils::CreateScalarValue<uint32_t>(env, impl->ui32());
 }
 
@@ -354,7 +361,7 @@ napi_value Example_Stub::GetUi64(napi_env env, napi_callback_info info) {
     if (!impl) {
         return NapiUtils::CreateUndefined(env);
     }
-    
+
     return NapiUtils::CreateScalarValue<uint64_t>(env, impl->ui64());
 }
 
@@ -372,7 +379,7 @@ napi_value Example_Stub::GetFi32(napi_env env, napi_callback_info info) {
     if (!impl) {
         return NapiUtils::CreateUndefined(env);
     }
-    
+
     return NapiUtils::CreateScalarValue<uint32_t>(env, impl->fi32());
 }
 
@@ -390,7 +397,7 @@ napi_value Example_Stub::GetFi64(napi_env env, napi_callback_info info) {
     if (!impl) {
         return NapiUtils::CreateUndefined(env);
     }
-    
+
     return NapiUtils::CreateScalarValue<uint64_t>(env, impl->fi64());
 }
 
@@ -408,7 +415,7 @@ napi_value Example_Stub::GetSfi32(napi_env env, napi_callback_info info) {
     if (!impl) {
         return NapiUtils::CreateUndefined(env);
     }
-    
+
     return NapiUtils::CreateScalarValue<int32_t>(env, impl->sfi32());
 }
 
@@ -426,7 +433,7 @@ napi_value Example_Stub::GetSfi64(napi_env env, napi_callback_info info) {
     if (!impl) {
         return NapiUtils::CreateUndefined(env);
     }
-    
+
     return NapiUtils::CreateScalarValue<int64_t>(env, impl->sfi64());
 }
 
@@ -444,7 +451,7 @@ napi_value Example_Stub::GetF32(napi_env env, napi_callback_info info) {
     if (!impl) {
         return NapiUtils::CreateUndefined(env);
     }
-    
+
     return NapiUtils::CreateScalarValue<float>(env, impl->f32());
 }
 
@@ -462,7 +469,7 @@ napi_value Example_Stub::GetF64(napi_env env, napi_callback_info info) {
     if (!impl) {
         return NapiUtils::CreateUndefined(env);
     }
-    
+
     return NapiUtils::CreateScalarValue<double>(env, impl->f64());
 }
 
@@ -480,7 +487,7 @@ napi_value Example_Stub::GetB(napi_env env, napi_callback_info info) {
     if (!impl) {
         return NapiUtils::CreateUndefined(env);
     }
-    
+
     return NapiUtils::CreateScalarValue<bool>(env, impl->b());
 }
 
@@ -498,7 +505,7 @@ napi_value Example_Stub::GetBin(napi_env env, napi_callback_info info) {
     if (!impl) {
         return NapiUtils::CreateUndefined(env);
     }
-    
+
     return NapiUtils::CreateUInt8Array(env, impl->bin().data(), impl->bin().size());
 }
 
@@ -534,7 +541,7 @@ napi_value Example_Stub::GetKind(napi_env env, napi_callback_info info) {
     if (!impl) {
         return NapiUtils::CreateUndefined(env);
     }
-    
+
     return NapiUtils::CreateScalarValue<int32_t>(env, impl->kind());
 }
 
@@ -552,7 +559,7 @@ napi_value Example_Stub::GetStrings(napi_env env, napi_callback_info info) {
     if (!impl) {
         return NapiUtils::CreateUndefined(env);
     }
-    
+
     return NapiUtils::CreateArrayWithValues(env, impl->strings(), false);
 }
 
@@ -570,7 +577,7 @@ napi_value Example_Stub::GetBytess(napi_env env, napi_callback_info info) {
     if (!impl) {
         return NapiUtils::CreateUndefined(env);
     }
-    
+
     return NapiUtils::CreateArrayWithValues(env, impl->bytess(), true);
 }
 
@@ -588,7 +595,7 @@ napi_value Example_Stub::GetI64s(napi_env env, napi_callback_info info) {
     if (!impl) {
         return NapiUtils::CreateUndefined(env);
     }
-    
+
     return NapiUtils::CreateArrayWithValues<int64_t>(env, impl->i64s());
 }
 
@@ -606,7 +613,7 @@ napi_value Example_Stub::GetRepeated(napi_env env, napi_callback_info info) {
     if (!impl) {
         return NapiUtils::CreateUndefined(env);
     }
-    
+
     return NapiUtils::CreateArrayWithValues<example::Example_Nested, example::Example_Nested_Stub>(env, impl->repeated());
 }
 
@@ -667,27 +674,28 @@ napi_value Example_Stub::_SetSelect(napi_env env, napi_value arg, Example *impl)
     napi_value undefined = NapiUtils::CreateUndefined(env);
 
     if (kase == "sX") {
-        if (!NapiUtils::IsUndefined(env, value)) { if (NapiUtils::IsUndefined(env, value)) { impl->clear_sx(); } else { impl->set_sx(NapiUtils::GetScalarValue<std::string>(env, value)); } }
+        if (!NapiUtils::IsUndefined(env, value) && !NapiUtils::IsNull(env, value)) { if (NapiUtils::IsUndefined(env, value)) { impl->clear_sx(); } else { impl->set_sx(NapiUtils::GetScalarValue<std::string>(env, value)); } }
         return undefined;
     }
     if (kase == "iX") {
-        if (!NapiUtils::IsUndefined(env, value)) { if (NapiUtils::IsUndefined(env, value)) { impl->clear_i_x(); } else { impl->set_i_x(NapiUtils::GetScalarValue<int32_t>(env, value)); } }
+        if (!NapiUtils::IsUndefined(env, value) && !NapiUtils::IsNull(env, value)) { if (NapiUtils::IsUndefined(env, value)) { impl->clear_i_x(); } else { impl->set_i_x(NapiUtils::GetScalarValue<int32_t>(env, value)); } }
         return undefined;
     }
     return undefined;
 }
 
 
-napi_ref Person_Stub::ctorRef = nullptr;
+thread_local napi_ref Person_Stub::ctorRef = nullptr;
 napi_value Person_Stub::Init(napi_env env, napi_value exports) {
     const napi_property_descriptor properties[] = {
 
+        // all fields
         {"name", nullptr, nullptr, GetName, SetName, nullptr, napi_default, nullptr},
         {"age", nullptr, nullptr, GetAge, SetAge, nullptr, napi_default, nullptr},
         {"attributes", nullptr, nullptr, GetAttributes, SetAttributes, nullptr, napi_default, nullptr},
         {"addresses", nullptr, nullptr, GetAddresses, SetAddresses, nullptr, napi_default, nullptr},
         {"emails", nullptr, nullptr, GetEmails, SetEmails, nullptr, napi_default, nullptr},
-
+        // methods
         {"clone", nullptr, Clone, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"toBinary", nullptr, ToBinary, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"fromBinary", nullptr, FromBinary, nullptr, nullptr, nullptr, napi_static, nullptr},
@@ -696,12 +704,13 @@ napi_value Person_Stub::Init(napi_env env, napi_value exports) {
     napi_define_class(env, "Person", NAPI_AUTO_LENGTH, New, nullptr, sizeof(properties) / sizeof(properties[0]),
                     properties, &ctor);
     napi_create_reference(env, ctor, 1, &ctorRef);
-    napi_set_named_property(env, exports, "Person", ctor);
+    napi_set_named_property(env, NapiUtils::GetNamespaceObj(env, exports, "example"), "Person", ctor);
+
     return exports;
 }
 
 void Person_Stub::InitByNapiObj(napi_env env, napi_value nv, example::Person *impl) {
-    if (auto cv = NapiUtils::Unwrap<example::Person>(env, nv)) {
+    if (auto cv = NapiUtils::Unwrap<example::Person>(env, nv, false)) {
         impl->CopyFrom(*cv);
         return;
     }
@@ -767,7 +776,7 @@ napi_value Person_Stub::GetName(napi_env env, napi_callback_info info) {
     if (!impl) {
         return NapiUtils::CreateUndefined(env);
     }
-    
+
     return NapiUtils::CreateScalarValue<std::string>(env, impl->name());
 }
 
@@ -785,7 +794,7 @@ napi_value Person_Stub::GetAge(napi_env env, napi_callback_info info) {
     if (!impl) {
         return NapiUtils::CreateUndefined(env);
     }
-    
+
     return NapiUtils::CreateScalarValue<int32_t>(env, impl->age());
 }
 
@@ -803,7 +812,7 @@ napi_value Person_Stub::GetAttributes(napi_env env, napi_callback_info info) {
     if (!impl) {
         return NapiUtils::CreateUndefined(env);
     }
-    
+
     return NapiUtils::CreateMapWithValues<std::string/*unused*/>(env, impl->attributes());
 }
 
@@ -821,7 +830,7 @@ napi_value Person_Stub::GetAddresses(napi_env env, napi_callback_info info) {
     if (!impl) {
         return NapiUtils::CreateUndefined(env);
     }
-    
+
     return NapiUtils::CreateMapWithValues<example::Address_Stub>(env, impl->addresses());
 }
 
@@ -839,7 +848,7 @@ napi_value Person_Stub::GetEmails(napi_env env, napi_callback_info info) {
     if (!impl) {
         return NapiUtils::CreateUndefined(env);
     }
-    
+
     return NapiUtils::CreateArrayWithValues(env, impl->emails(), false);
 }
 
@@ -852,14 +861,15 @@ napi_value Person_Stub::SetEmails(napi_env env, napi_callback_info info) {
 }
 
 
-napi_ref Address_Stub::ctorRef = nullptr;
+thread_local napi_ref Address_Stub::ctorRef = nullptr;
 napi_value Address_Stub::Init(napi_env env, napi_value exports) {
     const napi_property_descriptor properties[] = {
 
+        // all fields
         {"street", nullptr, nullptr, GetStreet, SetStreet, nullptr, napi_default, nullptr},
         {"city", nullptr, nullptr, GetCity, SetCity, nullptr, napi_default, nullptr},
         {"country", nullptr, nullptr, GetCountry, SetCountry, nullptr, napi_default, nullptr},
-
+        // methods
         {"clone", nullptr, Clone, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"toBinary", nullptr, ToBinary, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"fromBinary", nullptr, FromBinary, nullptr, nullptr, nullptr, napi_static, nullptr},
@@ -868,12 +878,13 @@ napi_value Address_Stub::Init(napi_env env, napi_value exports) {
     napi_define_class(env, "Address", NAPI_AUTO_LENGTH, New, nullptr, sizeof(properties) / sizeof(properties[0]),
                     properties, &ctor);
     napi_create_reference(env, ctor, 1, &ctorRef);
-    napi_set_named_property(env, exports, "Address", ctor);
+    napi_set_named_property(env, NapiUtils::GetNamespaceObj(env, exports, "example"), "Address", ctor);
+
     return exports;
 }
 
 void Address_Stub::InitByNapiObj(napi_env env, napi_value nv, example::Address *impl) {
-    if (auto cv = NapiUtils::Unwrap<example::Address>(env, nv)) {
+    if (auto cv = NapiUtils::Unwrap<example::Address>(env, nv, false)) {
         impl->CopyFrom(*cv);
         return;
     }
@@ -933,7 +944,7 @@ napi_value Address_Stub::GetStreet(napi_env env, napi_callback_info info) {
     if (!impl) {
         return NapiUtils::CreateUndefined(env);
     }
-    
+
     return NapiUtils::CreateScalarValue<std::string>(env, impl->street());
 }
 
@@ -951,7 +962,7 @@ napi_value Address_Stub::GetCity(napi_env env, napi_callback_info info) {
     if (!impl) {
         return NapiUtils::CreateUndefined(env);
     }
-    
+
     return NapiUtils::CreateScalarValue<std::string>(env, impl->city());
 }
 
@@ -969,7 +980,7 @@ napi_value Address_Stub::GetCountry(napi_env env, napi_callback_info info) {
     if (!impl) {
         return NapiUtils::CreateUndefined(env);
     }
-    
+
     return NapiUtils::CreateScalarValue<std::string>(env, impl->country());
 }
 

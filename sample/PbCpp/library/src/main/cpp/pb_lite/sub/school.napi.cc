@@ -6,27 +6,29 @@
 #include "napi_utils.h"
 
 namespace example::sub {
-napi_ref School_Stub::ctorRef = nullptr;
-napi_ref School_Example_Stub::ctorRef = nullptr;
+thread_local napi_ref School_Stub::ctorRef = nullptr;
+thread_local napi_ref School_Example_Stub::ctorRef = nullptr;
 napi_value School_Example_Stub::Init(napi_env env, napi_value exports) {
     const napi_property_descriptor properties[] = {
 
+        // all fields
         {"name", nullptr, nullptr, GetName, SetName, nullptr, napi_default, nullptr},
-
+        // methods
         {"clone", nullptr, Clone, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"toBinary", nullptr, ToBinary, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"fromBinary", nullptr, FromBinary, nullptr, nullptr, nullptr, napi_static, nullptr},
     };
     napi_value ctor = nullptr;
-    napi_define_class(env, "School_Example", NAPI_AUTO_LENGTH, New, nullptr, sizeof(properties) / sizeof(properties[0]),
+    napi_define_class(env, "Example", NAPI_AUTO_LENGTH, New, nullptr, sizeof(properties) / sizeof(properties[0]),
                     properties, &ctor);
     napi_create_reference(env, ctor, 1, &ctorRef);
-    napi_set_named_property(env, exports, "School_Example", ctor);
+    napi_set_named_property(env, NapiUtils::GetNamespaceObj(env, exports, "example/sub/School"), "Example", ctor);
+
     return exports;
 }
 
 void School_Example_Stub::InitByNapiObj(napi_env env, napi_value nv, example::sub::School_Example *impl) {
-    if (auto cv = NapiUtils::Unwrap<example::sub::School_Example>(env, nv)) {
+    if (auto cv = NapiUtils::Unwrap<example::sub::School_Example>(env, nv, false)) {
         impl->CopyFrom(*cv);
         return;
     }
@@ -95,9 +97,10 @@ napi_value School_Example_Stub::SetName(napi_env env, napi_callback_info info) {
 napi_value School_Stub::Init(napi_env env, napi_value exports) {
     const napi_property_descriptor properties[] = {
 
+        // all fields
         {"exp1", nullptr, nullptr, GetExp1, SetExp1, nullptr, napi_default, nullptr},
         {"exp2", nullptr, nullptr, GetExp2, SetExp2, nullptr, napi_default, nullptr},
-
+        // methods
         {"clone", nullptr, Clone, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"toBinary", nullptr, ToBinary, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"fromBinary", nullptr, FromBinary, nullptr, nullptr, nullptr, napi_static, nullptr},
@@ -106,12 +109,13 @@ napi_value School_Stub::Init(napi_env env, napi_value exports) {
     napi_define_class(env, "School", NAPI_AUTO_LENGTH, New, nullptr, sizeof(properties) / sizeof(properties[0]),
                     properties, &ctor);
     napi_create_reference(env, ctor, 1, &ctorRef);
-    napi_set_named_property(env, exports, "School", ctor);
+    napi_set_named_property(env, NapiUtils::GetNamespaceObj(env, exports, "example/sub"), "School", ctor);
+
     return exports;
 }
 
 void School_Stub::InitByNapiObj(napi_env env, napi_value nv, example::sub::School *impl) {
-    if (auto cv = NapiUtils::Unwrap<example::sub::School>(env, nv)) {
+    if (auto cv = NapiUtils::Unwrap<example::sub::School>(env, nv, false)) {
         impl->CopyFrom(*cv);
         return;
     }

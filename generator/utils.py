@@ -1,3 +1,4 @@
+import os, re
 from google.protobuf.descriptor_pb2 import (
     DescriptorProto as MessageDP,
     EnumDescriptorProto as EnumDP,
@@ -8,101 +9,7 @@ from google.protobuf.descriptor_pb2 import (
 )
 from google.protobuf.descriptor import Descriptor, FileDescriptor, EnumDescriptor
 from google.protobuf.descriptor_pool import DescriptorPool
-
-keywords_in_cc = [
-    "alignas",
-    "alignof",
-    "and",
-    "and_eq",
-    "asm",
-    "auto",
-    "bitand",
-    "bitor",
-    "bool",
-    "break",
-    "case",
-    "catch",
-    "char",
-    "class",
-    "compl",
-    "const",
-    "constexpr",
-    "const_cast",
-    "continue",
-    "decltype",
-    "default",
-    "delete",
-    "do",
-    "double",
-    "dynamic_cast",
-    "else",
-    "enum",
-    "explicit",
-    "export",
-    "extern",
-    "false",
-    "float",
-    "for",
-    "friend",
-    "goto",
-    "if",
-    "inline",
-    "int",
-    "long",
-    "mutable",
-    "namespace",
-    "new",
-    "noexcept",
-    "not",
-    "not_eq",
-    "nullptr",
-    "operator",
-    "or",
-    "or_eq",
-    "private",
-    "protected",
-    "public",
-    "register",
-    "reinterpret_cast",
-    "return",
-    "short",
-    "signed",
-    "sizeof",
-    "static",
-    "static_assert",
-    "static_cast",
-    "struct",
-    "switch",
-    "template",
-    "this",
-    "thread_local",
-    "throw",
-    "true",
-    "try",
-    "typedef",
-    "typeid",
-    "typename",
-    "union",
-    "unsigned",
-    "using",
-    "virtual",
-    "void",
-    "volatile",
-    "wchar_t",
-    "while",
-    "xor",
-    "xor_eq",
-    "char8_t",
-    "char16_t",
-    "char32_t",
-    "concept",
-    "consteval",
-    "constinit",
-    "co_await",
-    "co_return",
-    "co_yield",
-    "requires",
-]
+from .keywords import keywords_in_cc
 
 proto_scalar_types_mapping_cpp = {
     FieldDP.Type.TYPE_INT32: "int32_t",
@@ -133,6 +40,24 @@ proto_scalar_types_mapping_ts = {
     FieldDP.Type.TYPE_FIXED64: "bigint",
     FieldDP.Type.TYPE_SFIXED32: "number",
     FieldDP.Type.TYPE_SFIXED64: "bigint",
+    FieldDP.Type.TYPE_DOUBLE: "number",
+    FieldDP.Type.TYPE_FLOAT: "number",
+    FieldDP.Type.TYPE_BOOL: "boolean",
+    FieldDP.Type.TYPE_STRING: "string",
+    FieldDP.Type.TYPE_BYTES: "Uint8Array",
+}
+
+proto_scalar_types_mapping_ts_with_ns = {
+    FieldDP.Type.TYPE_INT32: "number",
+    FieldDP.Type.TYPE_INT64: "number | bigint",
+    FieldDP.Type.TYPE_UINT32: "number",
+    FieldDP.Type.TYPE_UINT64: "number | bigint",
+    FieldDP.Type.TYPE_SINT32: "number",
+    FieldDP.Type.TYPE_SINT64: "number | bigint",
+    FieldDP.Type.TYPE_FIXED32: "number",
+    FieldDP.Type.TYPE_FIXED64: "number | bigint",
+    FieldDP.Type.TYPE_SFIXED32: "number",
+    FieldDP.Type.TYPE_SFIXED64: "number | bigint",
     FieldDP.Type.TYPE_DOUBLE: "number",
     FieldDP.Type.TYPE_FLOAT: "number",
     FieldDP.Type.TYPE_BOOL: "boolean",
@@ -267,25 +192,45 @@ def get_map_value_cpp_type(field: FieldDP, pool: DescriptorPool) -> tuple[FieldD
     return (value_field, get_raw_type_name_in_cc(value_field, pool))
 
 
-def get_ts_type(field: FieldDP, pkg_name: str, pool: DescriptorPool) -> str:
+def get_ts_type(field: FieldDP, pkg_name: str, pool: DescriptorPool, enable_namespace=False) -> str:
     pkg_name, type_name = split_package_and_type_name_of_field_type(field, pool)
     if is_map(field, pool):
         value_field = get_FieldDP_of_value_in_map(field, pool)
         assert value_field
         return f"{{ [key: string]: {get_ts_type(value_field, pkg_name, pool)} }}"
+    scalar_type_mapping_ts = (
+        proto_scalar_types_mapping_ts_with_ns if enable_namespace else proto_scalar_types_mapping_ts
+    )
     if is_scalar(field, allow_bytes=True):
-        return proto_scalar_types_mapping_ts[field.type]
+        return scalar_type_mapping_ts[field.type]
     if is_repeated_scalar(field, allow_bytes=True):
-        return f"{proto_scalar_types_mapping_ts[field.type]}[]"
+        ele_type = scalar_type_mapping_ts[field.type]
+        if "|" in ele_type:
+            ele_type = f"({ele_type})"
+        return f"{ele_type}[]"
     if is_message(field) or is_enum(field):
-        return type_name.replace(".", "_")
+        type_name_parts = type_name.split(".")
+        if is_message(field):
+            type_name_parts[-1] = "I" + type_name_parts[-1]
+        return (
+            ".".join([*pkg_name.split("."), *type_name_parts]) if enable_namespace else type_name.replace(".", "_")
+        )
     if is_repeated_message(field, pool) or is_repeated_enum(field):
-        return f"{type_name.replace('.', '_')}[]"
+        type_name_parts = type_name.split(".")
+        if is_repeated_message(field, pool):
+            type_name_parts[-1] = "I" + type_name_parts[-1]
+        type_name = (
+            ".".join([*pkg_name.split("."), *type_name_parts]) if enable_namespace else type_name.replace(".", "_")
+        )
+        return f"{type_name}[]"
     return f"/* unsupported type {field.type_name} */"
 
 
-def get_ts_oneof_type(fields: list[FieldDP], pkg_name: str, pool: DescriptorPool) -> str:
-    candidates = [f'{{case: "{field.json_name}", value: {get_ts_type(field, pkg_name, pool)}}}' for field in fields]
+def get_ts_oneof_type(fields: list[FieldDP], pkg_name: str, pool: DescriptorPool, enable_namespace=False) -> str:
+    candidates = [
+        f'{{case: "{field.json_name}", value: {get_ts_type(field, pkg_name, pool, enable_namespace)}}}'
+        for field in fields
+    ]
     candidates.append("{case: undefined, value: undefined}")
     return " | ".join(candidates)
 
@@ -357,14 +302,14 @@ def from_napi_value(field: FieldDP, napi_value: str, pkg_name: str, pool: Descri
         return (
             clear_or_set
             if not need_check
-            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) {{ {clear_or_set} }}"
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value}) && !NapiUtils::IsNull(env, {napi_value}))) {{ {clear_or_set} }}"
         )
     if is_scalar(field):
         clear_or_set = f"if (NapiUtils::IsUndefined(env, {napi_value})) {{ impl->clear_{field_name}(); }} else {{ impl->set_{field_name}(NapiUtils::GetScalarValue<{cpp_type}>(env, {napi_value})); }}"
         return (
             clear_or_set
             if not need_check
-            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) {{ {clear_or_set} }}"
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value}) && !NapiUtils::IsNull(env, {napi_value})) {{ {clear_or_set} }}"
         )
     if is_enum(field):
         enum_type = get_raw_type_name_in_cc(field, pool)
@@ -372,28 +317,28 @@ def from_napi_value(field: FieldDP, napi_value: str, pkg_name: str, pool: Descri
         return (
             clear_or_set
             if not need_check
-            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) {{ {clear_or_set} }}"
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value}) && !NapiUtils::IsNull(env, {napi_value})) {{ {clear_or_set} }}"
         )
     if is_bytes(field):
         clear_or_set = f"if (NapiUtils::IsUndefined(env, {napi_value})) {{ impl->clear_{field_name}(); }} else {{ impl->set_{field_name}(NapiUtils::GetUInt8ArrayValue(env, {napi_value})); }}"
         return (
             clear_or_set
             if not need_check
-            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) {{ {clear_or_set} }}"
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value}) && !NapiUtils::IsNull(env, {napi_value})) {{ {clear_or_set} }}"
         )
     if is_message(field):
         clear_or_set = f"if (NapiUtils::IsUndefined(env, {napi_value})) {{ impl->clear_{field_name}(); }} else {{ {cpp_type}_Stub::InitByNapiObj(env, {napi_value}, impl->mutable_{field_name}()); }}"
         return (
             clear_or_set
             if not need_check
-            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) {{ {clear_or_set} }}"
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value}) && !NapiUtils::IsNull(env, {napi_value})) {{ {clear_or_set} }}"
         )
     if is_repeated_string(field):
         clear_or_set = f"if (NapiUtils::IsUndefined(env, {napi_value})) {{ impl->clear_{field_name}(); }} else {{ NapiUtils::SetFromArrayValue(env, *impl->mutable_{field_name}(), {napi_value}, false); }}"
         return (
             clear_or_set
             if not need_check
-            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) {{ {clear_or_set} }}"
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value}) && !NapiUtils::IsNull(env, {napi_value})) {{ {clear_or_set} }}"
         )
     if is_repeated_bytes(field):
         clear_or_set = f"if (NapiUtils::IsUndefined(env, {napi_value})) {{ impl->clear_{field_name}(); }} else {{ NapiUtils::SetFromArrayValue(env, *impl->mutable_{field_name}(), {napi_value}, true); }}"
@@ -407,21 +352,21 @@ def from_napi_value(field: FieldDP, napi_value: str, pkg_name: str, pool: Descri
         return (
             clear_or_set
             if not need_check
-            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) {{ {clear_or_set} }}"
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value}) && !NapiUtils::IsNull(env, {napi_value})) {{ {clear_or_set} }}"
         )
     if is_repeated_message(field, pool):
         clear_or_set = f"if (NapiUtils::IsUndefined(env, {napi_value})) {{ impl->clear_{field_name}(); }} else {{ NapiUtils::SetFromArrayValue<{cpp_type}, {cpp_type}_Stub>(env, *impl->mutable_{field_name}(), {napi_value}); }}"
         return (
             clear_or_set
             if not need_check
-            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) {{ {clear_or_set} }}"
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value}) && !NapiUtils::IsNull(env, {napi_value})) {{ {clear_or_set} }}"
         )
     if is_repeated_enum(field):
         clear_or_set = f"if (NapiUtils::IsUndefined(env, {napi_value})) {{ impl->clear_{field_name}(); }} else {{ NapiUtils::SetFromArrayValue<int32_t>(env, *impl->mutable_{field_name}(), {napi_value}); }}"
         return (
             clear_or_set
             if not need_check
-            else f"if (!NapiUtils::IsUndefined(env, {napi_value})) {{ {clear_or_set} }}"
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value}) && !NapiUtils::IsNull(env, {napi_value})) {{ {clear_or_set} }}"
         )
     return f"/* unsupported field {field_name} with type {field.type_name} */"
 
@@ -430,3 +375,87 @@ def replace_suffix(name: str, old_suffix: str, new_suffix: str):
     if name.endswith(old_suffix):
         return name[: -len(old_suffix)] + new_suffix
     return name
+
+
+class NamespaceNode:
+    """命名空间节点"""
+
+    def __init__(self, name: str, parent: "NamespaceNode | None" = None):
+        self.name = name
+        self.data: list[str] = []
+        self._sub: dict[str, "NamespaceNode"] = {}
+        self.parent = parent
+
+    def sub(self, name: str) -> "NamespaceNode":
+        if name in self._sub:
+            return self._sub[name]
+
+        node = NamespaceNode(name, self)
+        self._sub[name] = node
+        return node
+
+
+def merge_dts(scan_path: str) -> str:
+    special_dts_file = {
+        "all_in_one.d.ts",  # 用于存储所有的导出符号，由本工具生成
+        "Index.d.ts",  # native模块默认的接口声明文件
+    }
+    # 扫描所有 .d.ts 文件
+    root = NamespaceNode("")
+    for dir, _, filenames in os.walk(scan_path):
+        for filename in filenames:
+            if filename.endswith(".d.ts") and filename not in special_dts_file:
+                _collect_dts(os.path.join(dir, filename), root)
+    # 删除所有 .d.ts 文件及空目录
+    for dir, _, filenames in os.walk(scan_path, topdown=False):
+        for filename in filenames:
+            if filename.endswith(".d.ts") and filename not in special_dts_file:
+                os.remove(os.path.join(dir, filename))
+        if not any(os.listdir(dir)):
+            os.rmdir(dir)
+
+    # 清除不在 namespace 中的文本
+    root.data = []
+    # 导出 namespace 中的所有数据
+    return "".join(_expend2dts(root, ""))
+
+
+def _expend2dts(node: NamespaceNode, indent: str) -> list[str]:
+    # 先展开当前空间的数据，为每行文本增加缩径
+    result: list[str] = [indent + line for line in node.data]
+
+    # 再展开子节点的数据
+    for sub in node._sub.values():
+        result.append(indent)
+        if not node.parent:
+            # 根节点下的命名空间需要导出
+            result.append("export ")
+
+        result.append(f"namespace {sub.name} {{\n")
+        result.extend(_expend2dts(sub, indent + "  "))
+        result.append(f"{indent}}} // namespace {sub.name}\n")
+
+    return result
+
+
+def _collect_dts(filePath: str, root: NamespaceNode):
+    # 遍历文本
+    with open(filePath, "r") as file:
+        # namespace 提取所需的正则表达式
+        ns_pattern = re.compile(r"^namespace ([^ ]+) {")
+        node = root
+        for no, line in enumerate(file, 1):
+            if line.startswith("namespace"):
+                # 新建 namespace 节点
+                nsv = ns_pattern.search(line).group(1) # pyright: ignore[reportOptionalMemberAccess]
+                node = node.sub(nsv)
+            elif line.startswith("} // namespace"):
+                # namespace 结束, 回退到上一个命名空间中
+                node = node.parent
+                if not node:
+                    # 根节点结束
+                    raise RuntimeError(f"{filePath}:{no}: namespace 节点结束时未找到匹配的 namespace 开始")
+                continue
+            else:
+                # 文本内容
+                node.data.append(line)
