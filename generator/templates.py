@@ -163,13 +163,12 @@ inline napi_value InitAllInOne(napi_env env, napi_value exports) {{
     def enum_stub(self, enum: EnumDP, parent_names: list[str] = [], pkg_name: str = "") -> list[str]:
         enum_name_in_cc = self.get_type_name_in_cc(enum.name, parent_names)
         enum_name_in_ts = self.get_type_name_in_ts(enum.name, parent_names)
-        numbers = [f"        NapiUtils::CreateScalarValue<int32_t>(env, {field.number})," for field in enum.value]
         fields_1 = [
-            f'        {{ "{field.number}", nullptr, nullptr, nullptr, nullptr, numbers[{i}], napi_enumerable, nullptr}},'
+            f'        {{ "{field.number}", nullptr, nullptr, nullptr, nullptr, NapiUtils::CreateScalarValue<std::string>(env, "{field.name}"), napi_enumerable, nullptr}},'
             for i, field in enumerate(enum.value)
         ]
         fields_2 = [
-            f'        {{ "{field.name}", nullptr, nullptr, nullptr, nullptr, numbers[{i}], napi_enumerable, nullptr}},'
+            f'        {{ "{field.name}", nullptr, nullptr, nullptr, nullptr, NapiUtils::CreateScalarValue<int32_t>(env, {field.number}), napi_enumerable, nullptr}},'
             for i, field in enumerate(enum.value)
         ]
         func_signature = (
@@ -180,11 +179,6 @@ inline napi_value InitAllInOne(napi_env env, napi_value exports) {{
         return [
             f"""
 {func_signature} {{
-    const napi_value numbers[] = {{\
-""",
-            *numbers,
-            f"""\
-    }};
     const napi_property_descriptor desc[] = {{\
 """,
             *fields_1,
