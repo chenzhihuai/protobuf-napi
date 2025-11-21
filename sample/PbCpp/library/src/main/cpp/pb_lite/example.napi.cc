@@ -7,18 +7,13 @@
 namespace example {
 
 void InitEnum_Kind(napi_env env, napi_value exports) {
-    const napi_value numbers[] = {
-        NapiUtils::CreateScalarValue<int32_t>(env, 0),
-        NapiUtils::CreateScalarValue<int32_t>(env, 10),
-        NapiUtils::CreateScalarValue<int32_t>(env, 2),
-    };
     const napi_property_descriptor desc[] = {
-        { "0", nullptr, nullptr, nullptr, nullptr, numbers[0], napi_enumerable, nullptr},
-        { "10", nullptr, nullptr, nullptr, nullptr, numbers[1], napi_enumerable, nullptr},
-        { "2", nullptr, nullptr, nullptr, nullptr, numbers[2], napi_enumerable, nullptr},
-        { "KIND_UNKNOWN", nullptr, nullptr, nullptr, nullptr, numbers[0], napi_enumerable, nullptr},
-        { "kind_first", nullptr, nullptr, nullptr, nullptr, numbers[1], napi_enumerable, nullptr},
-        { "KindSecond", nullptr, nullptr, nullptr, nullptr, numbers[2], napi_enumerable, nullptr},
+        { "0", nullptr, nullptr, nullptr, nullptr, NapiUtils::CreateScalarValue<std::string>(env, "KIND_UNKNOWN"), napi_enumerable, nullptr},
+        { "10", nullptr, nullptr, nullptr, nullptr, NapiUtils::CreateScalarValue<std::string>(env, "kind_first"), napi_enumerable, nullptr},
+        { "2", nullptr, nullptr, nullptr, nullptr, NapiUtils::CreateScalarValue<std::string>(env, "KindSecond"), napi_enumerable, nullptr},
+        { "KIND_UNKNOWN", nullptr, nullptr, nullptr, nullptr, NapiUtils::CreateScalarValue<int32_t>(env, 0), napi_enumerable, nullptr},
+        { "kind_first", nullptr, nullptr, nullptr, nullptr, NapiUtils::CreateScalarValue<int32_t>(env, 10), napi_enumerable, nullptr},
+        { "KindSecond", nullptr, nullptr, nullptr, nullptr, NapiUtils::CreateScalarValue<int32_t>(env, 2), napi_enumerable, nullptr},
     };
     napi_value enumObj = nullptr;
     napi_create_object(env, &enumObj);
@@ -30,18 +25,13 @@ void InitEnum_Kind(napi_env env, napi_value exports) {
 thread_local napi_ref Example_Stub::ctorRef = nullptr;
 
 void InitEnum_Example_InnerKind(napi_env env, napi_value exports) {
-    const napi_value numbers[] = {
-        NapiUtils::CreateScalarValue<int32_t>(env, 0),
-        NapiUtils::CreateScalarValue<int32_t>(env, 11),
-        NapiUtils::CreateScalarValue<int32_t>(env, 12),
-    };
     const napi_property_descriptor desc[] = {
-        { "0", nullptr, nullptr, nullptr, nullptr, numbers[0], napi_enumerable, nullptr},
-        { "11", nullptr, nullptr, nullptr, nullptr, numbers[1], napi_enumerable, nullptr},
-        { "12", nullptr, nullptr, nullptr, nullptr, numbers[2], napi_enumerable, nullptr},
-        { "IK_UNKNOWN", nullptr, nullptr, nullptr, nullptr, numbers[0], napi_enumerable, nullptr},
-        { "IK_first", nullptr, nullptr, nullptr, nullptr, numbers[1], napi_enumerable, nullptr},
-        { "IKSecond", nullptr, nullptr, nullptr, nullptr, numbers[2], napi_enumerable, nullptr},
+        { "0", nullptr, nullptr, nullptr, nullptr, NapiUtils::CreateScalarValue<std::string>(env, "IK_UNKNOWN"), napi_enumerable, nullptr},
+        { "11", nullptr, nullptr, nullptr, nullptr, NapiUtils::CreateScalarValue<std::string>(env, "IK_first"), napi_enumerable, nullptr},
+        { "12", nullptr, nullptr, nullptr, nullptr, NapiUtils::CreateScalarValue<std::string>(env, "IKSecond"), napi_enumerable, nullptr},
+        { "IK_UNKNOWN", nullptr, nullptr, nullptr, nullptr, NapiUtils::CreateScalarValue<int32_t>(env, 0), napi_enumerable, nullptr},
+        { "IK_first", nullptr, nullptr, nullptr, nullptr, NapiUtils::CreateScalarValue<int32_t>(env, 11), napi_enumerable, nullptr},
+        { "IKSecond", nullptr, nullptr, nullptr, nullptr, NapiUtils::CreateScalarValue<int32_t>(env, 12), napi_enumerable, nullptr},
     };
     napi_value enumObj = nullptr;
     napi_create_object(env, &enumObj);
