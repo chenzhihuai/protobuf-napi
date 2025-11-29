@@ -23,11 +23,8 @@ file(GLOB PROTO_LITE_HDRS
     CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/pb_lite/*.h")
 
-#set_source_files_properties(${PROTO_LITE_SRCS} ${PROTO_LITE_HDRS}
-#    PROPERTIES GENERATED TRUE)
-
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}
-                    ${CMAKE_CURRENT_SOURCE_DIR}/include
+                    ${CMAKE_CURRENT_SOURCE_DIR}/../../../../third_party/libprotobuf-lite/include
                     ${CMAKE_CURRENT_SOURCE_DIR}/pb_lite)
 
 file(REAL_PATH ${CMAKE_CURRENT_SOURCE_DIR}/../../../libs/arm64-v8a MODULE_LIBS_DIR)

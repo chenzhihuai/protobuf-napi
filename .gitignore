@@ -30,3 +30,6 @@ wheels/
 **/.test
 **/.appanalyzer
 *_out
+
+sample/PbCpp/third_party/libprotobuf-lite/bin
+sample/PbCpp/third_party/libprotobuf-lite/lib

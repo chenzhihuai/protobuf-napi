@@ -12,7 +12,7 @@ ninja protoc
 cd ..
 
 OHOS_NDK_HOME=/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony
-INSTALL_PREFIX=$HOME/DevEcoStudioProjects/FastPb/third_party/libprotobuf-lite
+INSTALL_PREFIX=$(pwd)/../sample/PbCpp/third_party/libprotobuf-lite
 export PATH=$OHOS_NDK_HOME/native/build-tools/cmake/bin:$PATH
 rm -rf build_pblite && mkdir build_pblite && cd build_pblite
 # 构建动态库版本
