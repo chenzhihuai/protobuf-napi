@@ -16,6 +16,7 @@ wheels/
 **/*.napi.cpp
 **/.DS_Store
 **/*_out
+*.spec
 
 **/node_modules
 **/oh_modules
