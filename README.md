@@ -1,19 +1,22 @@
 # protoc-gen-napi
 
-这是一个用于将 Protocol Buffer (protobuf) 生成的 C++ 代码适配为 NAPI 代码的工具。它可以帮助开发者更方便地在支持 NAPI 的环境中（如 OpenHarmony）使用 protobuf 进行数据序列化和反序列化操作。
+这是一个用于将 Protocol Buffer (protobuf) 生成的 C++ 代码适配为 NAPI 代码的工具，对上层提供 ArkTS 的接口定义。它可以帮助开发者更方便地在 ArkTS 中使用高性能的 C++ 版本的 protobuf 库进行数据序列化和反序列化操作。
 
 ## 功能特性
 
 - 将 protobuf 生成的 C++ 代码转换为 NAPI 接口代码
-- 提供 TypeScript 类型定义文件 (.d.ts) 生成
-- 支持基本的 protobuf 数据类型映射
-- 适配 OpenHarmony 平台的 NAPI 规范
+- 将 NAPI 接口代码以 TypeScript 类型定义文件 (.d.ts) 的形式向 ArkTS 层提供
+- 支持基本的 protobuf 数据类型映射，包括但不限于：
+  - 标量类型（如 int32、float、string 等）
+  - 数组类型（repeated 字段）
+  - map 类型
+- 支持 HarmonyOS 平台
 
 ## 项目结构说明
 
 本项目包含了以下几个重要部分：
-- `generator/`: 核心代码生成器
-- `cpp/`: 生成的 C++ 代码所依赖的工具函数，用于简化生成的代码
+- `generator/`: 代码生成器的核心实现模块
+- `cpp/`: 提炼出的 napi 层调用的公共工具函数，用于简化工具生成的代码，最终会成为代码产物的一部分，不建议修改
 - `protos/`: 示例 protobuf 定义文件
 - `protobuf-30.2/`: Google protobuf 30.2 版本源码（作为 submodule）
 - `sample/`: 示例工程，是一个鸿蒙应用工程，内部使用了该工具生成的代码来进行 protobuf 的序列化反序列化
@@ -111,23 +114,16 @@ protoc --napi_out=./sample/PbCpp/library/src/main/cpp/pb_lite --napi_opt=dts_out
 - `help`: 显示帮助信息
 - `dts_out`: .d.ts 输出路径，默认为 dts_out
 - `disable_const_enum`: 禁用常量枚举生成
-- `enable_clone`: 启用克隆函数生成
-- `enable_json`: 启用 toJsonString 函数生成
+- `enable_clone`: 启用克隆函数的生成
+- `enable_json`: 启用 toJsonString 函数的生成
 - `enable_namespace`: 启用 .d.ts 中的命名空间生成
-- `enable_arena_switch`: 启用 .d.ts 中的 arena 切换函数生成
+- `enable_arena_switch`: 启用 .d.ts 中的 arena 切换函数的生成
 - `index_ts`: index.ts 路径，默认不生成，如果设置了 enable_namespace 则忽略此选项
 
 使用示例：
 ```bash
 protoc --napi_out=./out --napi_opt=enable_clone,enable_json,dts_out=./types -I ./protos ./protos/*.proto
 ```
-
-## 编译 protobuf 运行时库
-
-使用该项目生成的代码需要 protobuf 运行时库，并且需要将其交叉编译为能在鸿蒙系统上运行的版本。编译脚本位于 [scripts/build_protobuf.sh](./scripts/build_protobuf.sh)，可以根据需要修改其中的配置参数：
-
-- `OHOS_NDK_HOME`: DevEco NDK 路径
-- `INSTALL_PREFIX`: Protobuf 安装路径
 
 ## 开发指南
 
@@ -198,7 +194,7 @@ export const enum Kind {
 ## 限制条件
 
 1. 仅验证支持 Protobuf 30.2 版本
-2. 主要针对 OpenHarmony 平台设计
+2. 主要针对 HarmonyOS 平台设计
 3. 需要配合 Google 官方 protoc 和 protobuf 运行时库使用
 
 ## 已知问题
