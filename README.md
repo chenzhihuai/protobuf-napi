@@ -37,7 +37,7 @@
 ### 1. 克隆项目及子模块
 
 ```bash
-git clone https://gitcode.com/loongfei/protoc-gen-napi.git
+git clone https://gitcode.com/OpenHarmonyToolkitsPlaza/protoc-gen-napi.git
 cd protoc-gen-napi
 git submodule update --init --recursive
 export PATH=$PATH:$(pwd)
