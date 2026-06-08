@@ -302,7 +302,7 @@ def from_napi_value(field: FieldDP, napi_value: str, pkg_name: str, pool: Descri
         return (
             clear_or_set
             if not need_check
-            else f"if (!NapiUtils::IsUndefined(env, {napi_value}) && !NapiUtils::IsNull(env, {napi_value}))) {{ {clear_or_set} }}"
+            else f"if (!NapiUtils::IsUndefined(env, {napi_value}) && !NapiUtils::IsNull(env, {napi_value})) {{ {clear_or_set} }}"
         )
     if is_scalar(field):
         clear_or_set = f"if (NapiUtils::IsUndefined(env, {napi_value})) {{ impl->clear_{field_name}(); }} else {{ impl->set_{field_name}(NapiUtils::GetScalarValue<{cpp_type}>(env, {napi_value})); }}"
